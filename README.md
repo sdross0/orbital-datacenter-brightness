@@ -6,11 +6,32 @@ Only the brightness model is different.
 
 Shane Ross, Aerospace and Ocean Engineering, Virginia Tech.
 
+**Try your own sky: [sdross0.github.io/orbital-datacenter-brightness](https://sdross0.github.io/orbital-datacenter-brightness/)**
+
+Any latitude, date and time, both brightness models and the real stars, 
+computed in your browser.
+
+On November 25, 2026, the FCC approved SpaceX's request for up to 1,000,000 orbital 
+data center satellites ("Starmind"). This repository models the sun-synchronous half 
+of that filing, 500,000 satellites.
+
 [![Ground-level simulation of the proposed orbital data-center constellation](assets/peak_check.png)](https://youtu.be/YdqN9Zzxl-o)
 
 *Illustrative ground-level rendering from Blacksburg, Virginia. Quantitative results are reported in the table below.*
 
 [Resulting video (4K)](https://youtu.be/YdqN9Zzxl-o)
+
+## In the news
+
+**BBC News**, ["Musk just got approval to build data centres in space. Why?"](https://www.youtube.com/watch?v=lg13N1Vp8qg&t=238s), November 26, 2026. The simulation appears at 3:58.
+
+**Wall Street Journal**, Rebecca Cadenhead, ["Could Orbital Data Centers Ruin the Night Sky?"](https://www.wsj.com/science/space-astronomy/could-orbital-data-centers-ruin-the-night-sky-9462bf2d?st=hT3fst&reflink=desktopwebshare_permalink), November 1, 2026
+
+**Scientific American**, Arielle Frommer, ["Orbital data centers could transform our night sky forever"](https://www.scientificamerican.com/article/orbital-data-centers-could-transform-our-night-sky-forever/), August 20, 2026.
+
+**PCMag**, Michael Kan, ["If orbital data centers take off, brace for giant rings in the sky"](https://www.pcmag.com/news/if-orbital-data-centers-take-off-brace-for-giant-rings-in-the-sky), August 10, 2026
+
+Media may use the visualizations with credit: Simulation: Shane Ross, Virginia Tech.
 
 ## Brightness result
 
