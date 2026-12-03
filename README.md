@@ -23,6 +23,8 @@ of that filing, 500,000 satellites.
 
 ## In the news
 
+**Reuters**, Gianluca Lo Nostro and Mirko Miorelli, "A million satellites? What SpaceX's Starmind could mean for Earth and space", November 27, 2026.
+
 **BBC News**, ["Musk just got approval to build data centres in space. Why?"](https://www.youtube.com/watch?v=lg13N1Vp8qg&t=238s), November 26, 2026. The simulation appears at 3:58.
 
 **Wall Street Journal**, Rebecca Cadenhead, ["Could Orbital Data Centers Ruin the Night Sky?"](https://www.wsj.com/science/space-astronomy/could-orbital-data-centers-ruin-the-night-sky-9462bf2d?st=hT3fst&reflink=desktopwebshare_permalink), November 1, 2026
@@ -388,6 +390,18 @@ of the sky and a stricter test. Peak values under each:
 | best-case mitigation | 334 | 1,405 |
 
 Neither is a correction of the other. They answer different questions.
+
+## Other simulations
+ 
+Independent renders of the same question, with their assumptions as their
+authors describe them. Different models agreeing (or not) is more informative
+than any one of them. Corrections and additions are welcome as an issue or
+pull request.
+
+- **SAT_LIGHT_SIM** ([papereater.itch.io/sat-light-sim](https://papereater.itch.io/sat-light-sim)), [@gottagitmony](https://x.com/gottagitmony). Interactive geometry model of the AI1 satellite (about 70 m span, white radiators) with a solar-array tilt slider and clusters of 8, including the ~30° inclined shells.
+- **SpaceAtlas** ([spaceatlas.tech](https://spaceatlas.tech)), [@ApoStructura](https://x.com/ApoStructura). Physics-based ground view of all 1,000,000 satellites. Solar arrays always face the Sun, radiators edge-on, mirror-like bus; diffuse albedo 0.07 front and 0.05 back, then dimmed a further 2.3 mag for Starlink-style mitigation. Code not yet released. For White Horse Hill, Oxfordshire, on December 9, 2026 with the Sun 11° down, it shows 10,647 visible over the whole sky. This model's optimistic case gives about 3,500 to 3,900 at the same moment for the 500,000 sun-synchronous satellites alone.
+- **A Complete History of the Earth's Sky**, James Guillochon ([interactive site](https://earthsky.astrocrash.net), [write-up](https://hub.valency.io/works/W_bp2brkcc)). Reconstructs the sky across Earth's history; a megaconstellation in the year 2100 is one scenario. Satellites reach about magnitude −0.6 at best and about 5 typically, with brief glints to −4 or −5 off mirrored surfaces, which this model does not include.
+- **Run The Sim**, [@RunTheSimLab](https://x.com/RunTheSimLab). Video "Your sky in 2040," 1,000,000 satellites, with about 41,000 bright enough to see if the arrays shine like today's Starlinks.
 
 ## Declaration of generative AI and AI-assisted technologies
 
