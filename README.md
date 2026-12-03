@@ -23,7 +23,7 @@ of that filing, 500,000 satellites.
 
 ## In the news
 
-**Reuters**, Gianluca Lo Nostro and Mirko Miorelli, "A million satellites? What SpaceX's Starmind could mean for Earth and space", November 27, 2026.
+**Reuters**, Gianluca Lo Nostro and Mirko Miorelli, ["A million satellites? What SpaceX's Starmind could mean for Earth and space"](https://www.reuters.com/business/environment/million-satellites-what-spacexs-starmind-could-mean-earth-space-2026-11-27/), November 27, 2026.
 
 **BBC News**, ["Musk just got approval to build data centres in space. Why?"](https://www.youtube.com/watch?v=lg13N1Vp8qg&t=238s), November 26, 2026. The simulation appears at 3:58.
 
