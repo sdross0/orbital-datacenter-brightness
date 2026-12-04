@@ -27,10 +27,30 @@
   var ZETA = 0.2 * 800.0;           // m^2, albedo x cross-section
   var BOLEY_K = 2.0 * ZETA / (3.0 * Math.PI * Math.PI);
   var MINI_PHASE = [2.630, 0.1065, -0.0005167];   // Mallama et al. 2023, Fig 5
-  var AI1_DELTA_MAG = 2.5 * Math.log10(710.0 / 116.03);
+  var AI1_DELTA_MAG = 2.5 * Math.log10(1000.0 / 116.03);
   var NELM_MAX = 7.93;              // limiting_mag as the sky goes to black
   var ALT_MIN_COUNT = -0.005;       // rad, the whole-sky counting convention
   var SIN_ALT_MIN = Math.sin(ALT_MIN_COUNT);
+
+  // Glints (glints.py, ORIENTATION.md section 6): the solar array as a flat
+  // mirror facing the Sun, off by a fixed pointing error per satellite.
+  var PLATE_V_SUN = -26.74;         // plate.V_SUN
+  var OMEGA_SUN = 6.80e-5;          // sr, solid angle of the Sun's disk
+  var SUN_RADIUS = 0.2666 * DEG;    // its angular radius
+  var GLINT_AREA = 840.0, GLINT_R0 = 0.05;
+
+  // A fixed, repeatable pair of Gaussian numbers for each satellite, so a
+  // satellite keeps its pointing error from one frame to the next.
+  function hash32(x) {
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return (x ^ (x >>> 16)) >>> 0;
+  }
+  function gauss2(id) {
+    var u1 = (hash32(2 * id + 1) + 0.5) / 4294967296, u2 = (hash32(2 * id + 2) + 0.5) / 4294967296;
+    var r = Math.sqrt(-2.0 * Math.log(u1));
+    return [r * Math.cos(2 * Math.PI * u2), r * Math.sin(2 * Math.PI * u2)];
+  }
 
   // twilight.BORTLE: artificial skyglow at the zenith, mag/arcsec2
   var BORTLE = { 1: null, 2: 22.0, 3: 21.5, 4: 20.8, 5: 19.8, 6: 18.8, 7: 18.2, 8: 17.5 };
@@ -296,10 +316,27 @@
     var histB = new Float64Array(NBINS), histM = new Float64Array(NBINS);
     var drawB = local ? new Growable(1 << 17) : null;
     var drawM = local ? new Growable(1 << 15) : null;
+    var drawG = local && opts.glint ? new Growable(1 << 10) : null;
     var c0M = MINI_PHASE[0], c1M = MINI_PHASE[1], c2M = MINI_PHASE[2];
 
+    // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat) }
+    var gOn = !!opts.glint, gSeed = 0, gSig = 0, gLobe = 0, gOmega = OMEGA_SUN, gSig2 = 0;
+    var ax = 0, ay = 0, az0 = 0, bx = 0, by = 0, bz = 0;
+    var nF0 = 0, nF4 = 0, nFv = 0, gBest = Infinity;
+    var histG = gOn ? new Float64Array(NBINS) : null;
+    if (gOn) {
+      gSig = opts.glint.sigma; gLobe = opts.glint.lobe; gSeed = (opts.glint.seed || 0) * 1000003;
+      gOmega = OMEGA_SUN + 2.0 * Math.PI * gLobe * gLobe; gSig2 = gOmega / (2.0 * Math.PI);
+      // two directions at right angles to the Sun, for the pointing error
+      ax = sy; ay = -sx; az0 = 0;
+      var an = Math.sqrt(ax * ax + ay * ay); ax /= an; ay /= an;
+      bx = sy * az0 - sz * ay; by = sz * ax - sx * az0; bz = sx * ay - sy * ax;
+    }
+
+    var idBase = 0;                  // a unique index for each satellite (glints)
     for (var gi = 0; gi < cons.groups.length; gi++) {
       var G = cons.groups[gi], P = G.planes, per = G.per, used = sub.used[gi];
+      if (gi > 0) idBase += cons.groups[gi - 1].nPlanes * cons.groups[gi - 1].per;
       var C0 = G.c0, S0 = G.s0;
       for (var p = 0; p < G.nPlanes; p++) {
         var b = p * 9, a = P[b + 6], nn = P[b + 7];
@@ -342,6 +379,34 @@
           var VM = c0M + c1M * pd + c2M * pd * pd - AI1_DELTA_MAG
             + 5.0 * Math.log10(d / 1000.0) + K_EXT * X;
 
+          // the array as a mirror
+          var VG = Infinity;
+          if (gOn) {
+            var e = gauss2(idBase + p * per + k + gSeed), e1 = e[0] * gSig, e2 = e[1] * gSig;
+            var gx = sx + e1 * ax + e2 * bx, gy = sy + e1 * ay + e2 * by, gz = sz + e1 * az0 + e2 * bz;
+            var gnn = Math.sqrt(gx * gx + gy * gy + gz * gz); gx /= gnn; gy /= gnn; gz /= gnn;
+            var mui = gx * sx + gy * sy + gz * sz, muo = -(gx * vx + gy * vy + gz * vz);
+            if (mui > 0 && muo > 0) {
+              var mx = 2 * mui * gx - sx, my = 2 * mui * gy - sy, mz = 2 * mui * gz - sz;
+              var dl = Math.acos(clip(-(mx * vx + my * vy + mz * vz), -1.0, 1.0));
+              var shape = gLobe > 0 ? Math.exp(-dl * dl / (2.0 * gSig2)) : (dl < SUN_RADIUS ? 1.0 : 0.0);
+              if (shape > 0) {
+                var q = 1.0 - mui, Rf = GLINT_R0 + (1.0 - GLINT_R0) * q * q * q * q * q;
+                var F = Rf * GLINT_AREA * mui / (gOmega * d * d * 1e6) * shape;
+                VG = PLATE_V_SUN - 2.5 * Math.log10(F) + K_EXT * airmassLSM(alt);
+              }
+            }
+            if (VG < vl) {
+              nFv += 1; if (VG < 0) nF0 += 1; if (VG < -4) nF4 += 1;
+              if (VG < gBest) gBest = VG;
+              if (alt > 0) {
+                var azg = mod(Math.atan2(vx * ex + vy * ey + vz * ez, vx * nx + vy * ny + vz * nz),
+                              2 * Math.PI);
+                histG[Math.min(Math.floor(azg / (2 * Math.PI) * NBINS), NBINS - 1)] += 1;
+              }
+            }
+          }
+
           var inB = VB < vl, inM = VM < vl, bin = -1;
           if (inB || inM) {
             nB += inB ? 1 : 0; nM += inM ? 1 : 0;
@@ -353,6 +418,11 @@
               if (inM) histM[bin] += 1;
             }
           }
+          if (gOn && VG < Infinity) {
+            // drawn with the glint added; the counts above stay the diffuse models'
+            VB = -2.5 * Math.log10(Math.pow(10, -0.4 * VB) + Math.pow(10, -0.4 * VG));
+            VM = -2.5 * Math.log10(Math.pow(10, -0.4 * VM) + Math.pow(10, -0.4 * VG));
+          }
           if (local && alt > 0 && (VB < NELM_MAX || VM < NELM_MAX)) {
             // angle from the Sun: cos theta = u . s = -cos phi
             var theta = Math.acos(-cosphi) / DEG;
@@ -362,6 +432,7 @@
               var dN = vx * nx + vy * ny + vz * nz;
               if (VB < lim) drawB.push4(dE, dN, sinAlt, VB);
               if (VM < lim) drawM.push4(dE, dN, sinAlt, VM);
+              if (drawG && VG < lim) drawG.push4(dE, dN, sinAlt, VG);
             }
           }
         }
@@ -371,7 +442,10 @@
       sunEl: sunEl, vlim: vl, scale: sub.scale,
       count: { boley: nB * sub.scale, mini: nM * sub.scale },
       hist: { boley: histB, mini: histM },
-      draw: local ? { boley: drawB, mini: drawM } : null
+      draw: local ? { boley: drawB, mini: drawM } : null,
+      glint: gOn ? { visible: nFv * sub.scale, brighter0: nF0 * sub.scale,
+                     brighter4: nF4 * sub.scale, brightest: gBest, hist: histG,
+                     draw: drawG } : null
     };
   }
 
@@ -439,7 +513,7 @@
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate,
-    evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound,
+    evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }
   };

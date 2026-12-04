@@ -1,0 +1,23 @@
+date,surface,albedo,zeta_m2,deg_off_edge_on,count_alone,count_with_rest,mitigated_reference,peak_min,median_V,brightest_V
+Sep equinox,radiator,0.1,,0.0,0,3604,3576,80,12.66,11.26
+Sep equinox,radiator,0.1,,2.0,370,6195,3576,80,11.75,6.02
+Sep equinox,radiator,0.1,,5.0,3902,9347,3576,80,11.61,5.03
+Sep equinox,radiator,0.5,,0.0,0,3757,3576,80,10.91,9.51
+Sep equinox,radiator,0.5,,2.0,8329,13443,3576,80,10.01,4.27
+Sep equinox,radiator,0.5,,5.0,14689,18416,3576,80,9.86,3.28
+Sep equinox,radiator,0.9,,0.0,0,3944,3576,80,10.27,8.87
+Sep equinox,radiator,0.9,,2.0,12796,16975,3576,80,9.37,3.63
+Sep equinox,radiator,0.9,,5.0,18277,20706,3576,70,8.82,2.18
+Sep equinox,body,,1.0,,151,4167,3576,70,10.7,5.63
+Sep equinox,body,,5.0,,5414,9421,3576,70,8.95,3.88
+Dec solstice,radiator,0.1,,0.0,0,18827,18779,90,13.87,11.38
+Dec solstice,radiator,0.1,,2.0,3565,23296,18779,90,11.63,5.0
+Dec solstice,radiator,0.1,,5.0,12141,28344,18779,90,11.47,4.01
+Dec solstice,radiator,0.5,,0.0,0,19004,18779,90,12.13,9.64
+Dec solstice,radiator,0.5,,2.0,19860,33117,18779,90,9.88,3.25
+Dec solstice,radiator,0.5,,5.0,26707,37530,18779,90,9.73,2.26
+Dec solstice,radiator,0.9,,0.0,0,19194,18779,90,11.49,9.0
+Dec solstice,radiator,0.9,,2.0,24860,36415,18779,90,9.24,2.62
+Dec solstice,radiator,0.9,,5.0,29192,39381,18779,90,9.09,1.62
+Dec solstice,body,,1.0,,9861,23366,18779,90,8.99,4.44
+Dec solstice,body,,5.0,,26172,33264,18779,90,7.24,2.69

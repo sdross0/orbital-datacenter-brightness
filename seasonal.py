@@ -75,7 +75,7 @@ def main():
 
     print("\nThe mitigated column is the one to watch. It is the optimistic")
     print("reference case, and it is not a floor: at the December solstice it")
-    print("is roughly ten times its equinox value.")
+    print("is roughly five times its equinox value.")
 
 
 if __name__ == "__main__":

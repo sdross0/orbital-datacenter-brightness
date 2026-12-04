@@ -246,8 +246,11 @@ def total_of(cons):
 #   Unmitigated mean:                 5.08 +/- 0.08
 #   Total area: 116.03 m2  (104.96 solar arrays + 11.07 antenna panel)
 #
-# AI1 total area 710 m2 (600 array at 250 W/m2 + 110 m2 radiator, from the
-# Starmind AI1 spec sheet), so 6.12x the area, i.e. 1.97 mag brighter.
+# AI1 total area 1,000 m2: an 840 m2 array (210 kW at 250 W/m2) plus a 160 m2
+# radiator, the figures on SpaceX's Starmind page since the August 2026
+# revision of the design. So 8.62x the Mini's area, i.e. 2.34 mag brighter.
+# Until Revision 7 (December 2026) this used the June 2026 design: 710 m2
+# (600 + 110), 6.12x, 1.97 mag. See ASSUMPTIONS.md, Revision 7.
 #
 # IMPORTANT CAVEAT, stated by Mallama in section 1: the Gen2 Mini mitigation
 # is TWO things, an improved reflective layer AND "they adjust the attitude
@@ -257,7 +260,7 @@ def total_of(cons):
 # the 2.79 mag of Mini mitigation does not transfer, and this model is a
 # FLOOR, not a prediction.
 #
-# Also not modelled: specular glints off 600 m2 of flat array. Those only
+# Also not modelled: specular glints off 840 m2 of flat array. Those only
 # push upward.
 # =====================================================================
 
@@ -265,8 +268,8 @@ MINI_PHASE = (2.630, 0.1065, -0.0005167)     # Mallama 2023 Fig 5, mitigated
 MINI_MEAN_MIT = 7.87                          # their Table 2
 MINI_MEAN_UNMIT = 5.08
 MINI_AREA = 116.03
-AI1_AREA = 710.0
-AI1_DELTA_MAG = 2.5 * np.log10(AI1_AREA / MINI_AREA)     # 1.97
+AI1_AREA = 1000.0
+AI1_DELTA_MAG = 2.5 * np.log10(AI1_AREA / MINI_AREA)     # 2.34
 
 
 def mini_v1000(phi_deg):

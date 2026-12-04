@@ -15,6 +15,14 @@ On November 25, 2026, the FCC approved SpaceX's request for up to 1,000,000 orbi
 data center satellites ("Starmind"). This repository models the sun-synchronous half 
 of that filing, 500,000 satellites.
 
+**Revised 4 December 2026.** The mitigated case now uses the AI1 dimensions on
+[SpaceX's Starmind page](https://www.spacex.com/spacexsi/starmind), the August
+2026 design of 1,000 m2, in place of the June design of 710 m2. That makes it
+0.37 magnitude brighter and raises its counts: about 3,600 at the September
+equinox where this file said 1,400, and about 19,000 at the December solstice
+where it said 14,000. The unmitigated case is unchanged. The video and the news
+coverage below predate the change. See Revision 7 in ASSUMPTIONS.md.
+
 [![Ground-level simulation of the proposed orbital data-center constellation](assets/peak_check.png)](https://youtu.be/YdqN9Zzxl-o)
 
 *Illustrative ground-level rendering from Blacksburg, Virginia. Quantitative results are reported in the table below.*
@@ -56,10 +64,11 @@ only reaches its dark-sky value about 90 minutes later.
 | 0 min | 0.0 | -6.90 | 0 | 0 | 0 | *sunset* |
 | 30 min | -6.0 | -0.64 | 151 | 0 | 0 | *first satellite appears* |
 | 45 min | -8.9 | 2.37 | 12,522 | 0 | 13 | |
-| 62 min | -12.3 | 5.39 | 36,136 | 147 | 756 | *mitigated case appears* |
-| 70 min | -13.9 | 6.02 | **37,798** | 692 | 1,539 | *unmitigated peak* |
-| 80 min | -15.8 | 6.41 | 36,308 | **1,405** | 2,376 | *mitigated peak* |
-| 106 min | -20.8 | 6.48 | 24,639 | 10 | 2,565 | *mitigated case gone* |
+| 58 min | -11.5 | 4.70 | 31,463 | 68 | 321 | *mitigated case appears* |
+| 70 min | -13.9 | 6.02 | **37,798** | 2,502 | 1,539 | *unmitigated peak* |
+| 80 min | -15.8 | 6.41 | 36,308 | **3,572** | 2,376 | *mitigated peak* |
+| 106 min | -20.8 | 6.48 | 24,639 | 615 | 2,565 | |
+| 118 min | -23.1 | 6.48 | 19,244 | 5 | 2,562 | *mitigated case gone* |
 | 120 min | -23.5 | 6.48 | 18,569 | 0 | 2,563 | |
 | 150 min | -29.0 | 6.48 | 8,899 | 0 | 2,564 | |
 | 198 min | -37.3 | 6.48 | 104 | 0 | 2,579 | *unmitigated gone* |
@@ -73,33 +82,40 @@ was wrong to present it as one.
 **The two cases are visible for very different lengths of time.** The
 unmitigated case runs from 30 minutes to about 3 hours 20 minutes after sunset,
 some two and a half hours of it with more satellites in the sky than stars. The
-mitigated case is visible for only about 44 minutes, from 62 to 106 minutes.
+mitigated case is visible for about an hour, from 58 to 118 minutes.
 
 **They do not even peak at the same time.** The unmitigated case peaks at 70
 minutes, the mitigated case at 80, because the second is still being uncovered
 by the darkening sky when the first has already begun to be eclipsed.
 
-**At the equinox the mitigated case stays below the stars.** Its maximum of
-about 1,400 is a little over half the 2,565 stars visible once the sky is fully
-dark. The unmitigated case exceeds the stars by more than ten to one at peak.
-This is an equinox result and it does **not** hold through the year. See the
-seasonal table below, which is the strongest reason not to quote a single
-number for the mitigated case.
+**At the equinox the mitigated case is about level with the stars.** Its
+maximum of about 3,600 compares with 2,565 stars once the sky is fully dark, and
+it is above the star count for about 25 minutes, from 64 to 89 minutes after
+sunset. Given the scatter in the next paragraph, read that as comparable to the
+stars, not as a clear excess. The unmitigated case exceeds the stars by more
+than ten to one at peak. This is an equinox result and it does **not** hold
+through the year. See the seasonal table below, which is the strongest reason
+not to quote a single number for the mitigated case. Until the December 2026
+revision this paragraph said the mitigated case stays below the stars at the
+equinox. That was for the June design of AI1 and does not hold for the larger
+August design.
 
-**Read that 1,400 as one significant figure.** The orbital planes draw their
-nodes at random from the assumed spread, and there are only about a hundred of
-them, so the sampling itself moves the mitigated equinox figure: over five
-realisations it runs 835 to 1,766, mean 1,186. Earlier versions of this file
-quoted 1,405 to four digits, which the method does not support. The unmitigated
-column is steady to about 2% and is not affected in the same way. See
-`raan_sensitivity.py` and section 5.2 of ASSUMPTIONS.md.
+**Read that 3,600 to two significant figures at most.** The orbital planes draw
+their nodes at random from the assumed spread, and there are only about a
+hundred of them, so the sampling itself moves the mitigated equinox figure: over
+five realizations the mean is 3,288 with a standard deviation of 486, or 15%.
+The 3,572 in the table is one realization. The unmitigated column is steady to
+about 2% and is not affected in the same way. See `raan_sensitivity.py` and
+section 5.2 of ASSUMPTIONS.md.
 
 Under the stricter reporting conventions of Boley, Lawler & Rein (satellites
 above 10 degrees elevation, V < 5, counts shown only once the Sun is 6 degrees
-down) the unmitigated peak is about 24,200 and the mitigated case is zero at
-every epoch, because the brightest mitigated satellite anywhere in the
-constellation is V = 5.37. Those are the figures to compare against their paper,
-and `counts_twilight.py` prints both conventions side by side.
+down) the unmitigated count at this table's 68-minute peak is about 24,400 and
+the mitigated count is 15, falling to zero by 75 minutes; the brightest
+mitigated satellite at the peak is V = 5.00. Earlier in twilight a flat V < 5
+is a deeper limit than the sky allows, and under it the mitigated count is
+about 1,800 at 38 minutes. Those are the figures to compare against their
+paper, and `counts_twilight.py` prints both conventions side by side.
 
 The gap between the two cases is the main result. Neither column is a
 prediction, and they are not strict mathematical bounds. They are two
@@ -120,32 +136,34 @@ from Blacksburg under a dark sky, at each model's own peak:
 
 | date | unmitigated | mitigated | stars | mitigated / stars | mitigated visible |
 |---|---|---|---|---|---|
-| Jan | 63,523 | 12,165 | 2,192 | 5.6 | 52 to 160 min |
-| Feb | 54,458 | 6,564 | 2,495 | 2.6 | 50 to 132 min |
-| Mar equinox | 37,568 | 1,334 | 2,527 | 0.5 | 62 to 104 min |
-| Apr 20 | 16,965 | 0 | 1,086 | 0 | none |
+| Jan | 63,523 | 16,438 | 2,192 | 7.5 | 50 to 172 min |
+| Feb | 54,458 | 10,309 | 2,495 | 4.1 | 48 to 144 min |
+| Mar equinox | 37,568 | 3,514 | 2,527 | 1.4 | 58 to 116 min |
+| Apr 20 | 16,965 | 144 | 1,978 | 0.1 | 74 to 92 min |
 | May 21 | 2,648 | 0 | 1,160 | 0 | none |
 | Jun solstice | 759 | 0 | 917 | 0 | none |
 | Jul 22 | 2,883 | 0 | 1,310 | 0 | none |
-| Aug 22 | 17,483 | 0 | 1,110 | 0 | none |
-| Sep equinox | 37,803 | 1,401 | 2,376 | 0.6 | 62 to 106 min |
-| Oct | 55,853 | 6,987 | 2,350 | 3.0 | 50 to 134 min |
-| Nov | 63,439 | 12,308 | 2,087 | 5.9 | 52 to 162 min |
-| Dec solstice | 62,272 | **13,745** | 2,602 | **5.3** | 54 to 172 min |
+| Aug 22 | 17,483 | 195 | 1,991 | 0.1 | 72 to 92 min |
+| Sep equinox | 37,803 | 3,576 | 2,376 | 1.5 | 58 to 116 min |
+| Oct | 55,853 | 10,806 | 2,350 | 4.6 | 48 to 146 min |
+| Nov | 63,439 | 16,690 | 2,630 | 6.3 | 50 to 172 min |
+| Dec solstice | 62,272 | **18,779** | 2,602 | **7.2** | 52 to 182 min |
 
 Reproduce with `python3 seasonal.py`, or `python3 seasonal.py 55` for another
-latitude. Each row is one date; the months are sampled, not averaged.
+latitude. Each row is one date; the months are sampled, not averaged. Stars
+are counted at the moment of the mitigated peak, or of the unmitigated peak
+where the mitigated case is zero.
 
-The mitigated case falls to zero between about **13 April and 30 August** at
-this latitude, and it does not fade out gently: it drops from 258 on 2 April
-to 69 on 8 April to nothing by 14 April, and comes back just as fast at the
-end of August.
+The mitigated case falls to zero between about **25 April and 16 August** at
+this latitude, and it goes quickly: 1,750 on 2 April, 490 on 14 April, 39 on
+23 April, nothing by 26 April. It comes back as fast in the second half of
+August.
 
 **This corrects a claim made in earlier versions of this file and in the
 LinkedIn post.** The statement that the optimistic mitigated case never
-approaches the star count is true at an equinox and false for roughly half the
-year. Near the December solstice it outnumbers the stars by about five to one,
-and it stays visible for close to three hours rather than forty minutes.
+approaches the star count is false from the September equinox to the March
+equinox. At the equinoxes it is about level with the stars. Near the December solstice it outnumbers them by
+about seven to one, and it is visible for about two hours rather than one.
 
 The mechanism is phase angle. A dawn-dusk sun-synchronous orbit fixes the
 satellites relative to the day-night line, but not relative to the Sun's
@@ -154,13 +172,13 @@ a solstice the satellites are front-lit at small phase angles, where the
 measured Gen2 Mini phase function is several magnitudes brighter than at the
 side-lit angles of an equinox. The idealized Lambertian sphere has a far weaker
 phase dependence, which is why the unmitigated column moves by a factor of
-about 80 across the year while the mitigated column moves from zero to 13,745.
+about 80 across the year while the mitigated column moves from zero to 18,779.
 
 Two things follow that matter more than the equinox numbers.
 
 **The optimistic case is not a floor.** It is a reference case computed at one
 geometry, and its own seasonal range is larger than the gap between the two
-models at an equinox. Any single quoted value for it, including the 1,405 in
+models at an equinox. Any single quoted value for it, including the 3,572 in
 the table above, is a statement about one date.
 
 **The quiet half of the year is quiet for a reason that will not last.** From
@@ -181,17 +199,17 @@ realisations:
 
 | RAAN spread | equinox | December solstice | ratio |
 |---|---|---|---|
-| +/- 10 deg (used here) | 1,200 | 14,000 | 12 |
-| +/- 30 deg (filed) | 5,600 | 8,300 | 1.5 |
+| +/- 10 deg (used here) | 3,300 | 19,000 | 6 |
+| +/- 30 deg (filed) | 7,900 | 11,000 | 1.4 |
 
-So "about ten times its equinox value at the solstice" is a statement about the
-spread modelled here, not about the filing. The April-to-August disappearance is
-eclipse geometry rather than phase angle and survives the wider spread, but the
-size of the winter peak does not.
+So "about six times its equinox value at the solstice" is a statement about the
+spread modelled here, not about the filing. The summer disappearance is eclipse
+geometry rather than phase angle and survives the wider spread, but the size of
+the winter peak does not.
 
-Taking both the spread and the season together, the mitigated case runs from
-roughly 500 to roughly 15,000 and has no single value. That is a wider
-uncertainty than earlier versions of this file admitted. Reproduce with
+Taking both the spread and the season together, the mitigated peak between an
+equinox and the December solstice runs from roughly 2,600 to roughly 21,000,
+and it has no single value. Reproduce with
 `raan_sensitivity.py`; the full argument is in section 5.1 of ASSUMPTIONS.md.
 
 ## How high in the sky are they?
@@ -202,20 +220,21 @@ overhead alone. The first half is right.
 
 | | equinox, no mitigation | equinox, optimistic | solstice, no mitigation | solstice, optimistic |
 |---|---|---|---|---|
-| median elevation | 16.1 deg | 40.0 deg | 19.2 deg | 40.6 deg |
-| above 30 deg | 18.6% (7,020) | 84.5% (1,185) | 26.3% (16,369) | 77.9% (10,705) |
-| above 60 deg | 1.6% (620) | 7.8% (109) | 4.2% (2,605) | 17.2% (2,366) |
+| median elevation | 16.1 deg | 35.9 deg | 19.2 deg | 38.0 deg |
+| above 30 deg | 18.6% (7,020) | 71.3% (2,552) | 26.3% (16,369) | 70.5% (13,248) |
+| above 60 deg | 1.6% (620) | 7.2% (259) | 4.2% (2,605) | 13.3% (2,503) |
 | highest | 83.3 deg | 69.6 deg | 89.6 deg | 89.3 deg |
 
-They do pile up low, and the median is only 15 to 20 degrees. But the tail is
-long: roughly a fifth to a quarter sit more than 30 degrees up, and near the
+In the unmitigated case they do pile up low, and the median is only 15 to 20
+degrees. But the tail is long: roughly a fifth to a quarter sit more than 30
+degrees up, and near the
 December solstice the ring reaches the zenith.
 
 The counter-intuitive column is the optimistic one. **The better the mitigation,
 the higher the survivors sit.** A faint satellite only clears the naked-eye
 threshold when it is close, and close means overhead, since range and
 extinction both punish the low ones. So the optimistic case is almost entirely a
-high-sky population, median 40 degrees, with essentially nothing below 10. If
+high-sky population, median 36 to 38 degrees, with nothing below 10. If
 mitigation works, what is left is not a glow near the horizon you can turn away
 from. Reproduce with `elevation.py`.
 
@@ -249,16 +268,23 @@ https://github.com/norabolig/odc_sky_impacts
 
 **Mallama et al. 2023**, [arXiv:2306.06657](https://arxiv.org/abs/2306.06657).
 The measured on-orbit phase function of Starlink Gen2 Mini in its brightness
-mitigation mode, scaled to the AI1 array area by making it 1.97 magnitudes 
-brighter; AI1 (710 m2) compared to the Mini's (116 m2) gives ratio 710/116.
+mitigation mode, scaled to the AI1 area by making it 2.34 magnitudes
+brighter; AI1 (1,000 m2) compared to the Mini's (116 m2) gives ratio 1,000/116.
 Implemented in `lsm.observe_empirical`.
+
+The 1,000 m2 is 840 m2 of solar array (210 kW at 250 W/m2) plus 160 m2 of
+radiator, the August 2026 design on
+[SpaceX's Starmind page](https://www.spacex.com/spacexsi/starmind). Until the
+December 2026 revision this file used the June 2026 design, 600 m2 plus 110 m2,
+which gave 1.97 magnitudes. The unmitigated case keeps the 800 m2 of Boley et
+al., which is theirs.
 
 Gen2 Mini is used because it is the latest SpaceX design for which published
 on-orbit photometry was available when this repository was prepared.
 
 **The second column is an optimistic brightness reference case, not a prediction.** 
 It assumes that the measured Gen2 Mini mitigation performance transfers 
-directly to a spacecraft roughly six times larger. [SpaceX states](https://starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf) that Gen2 
+directly to a spacecraft roughly nine times larger. [SpaceX states](https://starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf) that Gen2 
 terminator tracking points the solar arrays away from the Sun and reduces 
 available power by 25%. Whether AI1 can or will use the same maneuver has 
 not been published. Differences in attitude, geometry, materials, and 
@@ -280,11 +306,15 @@ the rest of the spacecraft, which in this calculation is the mitigated case
 above. Orientation of the arrays cannot do better than that, and the array
 optics behind the in-between numbers are not validated. Tilted a few degrees
 the other way, toward the ground, the same arrays would put mirror flashes of
-about magnitude -9 on the night side at almost no cost in power, and could be
+about magnitude -9.5 on the night side at almost no cost in power, and could be
 aimed.
 
+The radiator is treated there too. Held exactly edge-on to the Sun, as SpaceX
+shows it, it adds at most about 10% to the mitigated count. Two degrees off
+edge-on with a gray or white finish, it adds thousands.
+
 Assumptions, tables, glints and caveats are in [ORIENTATION.md](ORIENTATION.md).
-The two cases and every number above are unchanged.
+It changes neither of the two cases above.
 
 ## Constellation
 
@@ -306,7 +336,7 @@ is the "relaxed" case in Boley et al.
 this table comes from the filing; the filed node tolerance is +/- 30 degrees and
 this repository uses +/- 10, inherited from Boley et al. rather than derived. It
 is the largest unforced assumption in the model and it changes the mitigated
-column by an order of magnitude. Run `raan_sensitivity.py` for the sweep.
+column by a factor of two to three. Run `raan_sensitivity.py` for the sweep.
 
 **Not included:** the approximately ~30 degree inclination shells in the same 
 supplement. These results therefore describe only the 500,000-satellite 
@@ -395,6 +425,7 @@ table above are real, not sampling noise.
 | `validate_plate.py` | what the Starlink photometry does and does not test in the plate model |
 | `orientation_fig.py`, `orientation_results.csv` | the orientation figures and their numbers |
 | `orientation_angles.py`, `orientation_aim.csv` | the three-angle schematic, and glints aimed at one observer |
+| `surfaces.py`, `orientation_surfaces.csv` | the radiator and body as surfaces of their own, a sensitivity |
 | `ORIENTATION.md` | array orientation against brightness: model, results, caveats |
 | `ASSUMPTIONS.md` | every assumption, its provenance, and what is not modeled |
 
@@ -417,7 +448,10 @@ of the sky and a stricter test. Peak values under each:
 | no mitigation | 18,339 | 37,798 |
 | best-case mitigation | 334 | 1,405 |
 
-Neither is a correction of the other. They answer different questions.
+Neither is a correction of the other. They answer different questions. The
+video was rendered with the June design of AI1, so its mitigated row is the one
+above; with the August design the whole-sky figure is 3,572, and the video has
+not been re-rendered.
 
 ## Other simulations
  
@@ -427,7 +461,7 @@ than any one of them. Corrections and additions are welcome as an issue or
 pull request.
 
 - **SAT_LIGHT_SIM** ([papereater.itch.io/sat-light-sim](https://papereater.itch.io/sat-light-sim)), [@gottagitmony](https://x.com/gottagitmony). Interactive geometry model of the AI1 satellite (about 70 m span, white radiators) with a solar-array tilt slider and clusters of 8, including the ~30° inclined shells.
-- **SpaceAtlas** ([spaceatlas.tech](https://spaceatlas.tech)), [@ApoStructura](https://x.com/ApoStructura). Physics-based ground view of all 1,000,000 satellites. Solar arrays always face the Sun, radiators edge-on, mirror-like bus; diffuse albedo 0.07 front and 0.05 back, then dimmed a further 2.3 mag for Starlink-style mitigation. Code not yet released. For White Horse Hill, Oxfordshire, on December 9, 2026 with the Sun 11° down, it shows 10,647 visible over the whole sky. This model's optimistic case gives about 3,500 to 3,900 at the same moment for the 500,000 sun-synchronous satellites alone.
+- **SpaceAtlas** ([spaceatlas.tech](https://spaceatlas.tech)), [@ApoStructura](https://x.com/ApoStructura). Physics-based ground view of all 1,000,000 satellites. Solar arrays always face the Sun, radiators edge-on, mirror-like bus; diffuse albedo 0.07 front and 0.05 back, then dimmed a further 2.3 mag for Starlink-style mitigation. Code not yet released. For White Horse Hill, Oxfordshire, on December 9, 2026 with the Sun 11° down, it shows 10,647 visible over the whole sky. This model's optimistic case gives about 4,900 to 5,300 at the same moment for the 500,000 sun-synchronous satellites alone.
 - **A Complete History of the Earth's Sky**, [James Guillochon](https://x.com/spallingerrer) ([interactive site](https://earthsky.astrocrash.net), [write-up](https://hub.valency.io/works/W_bp2brkcc)). Reconstructs the sky across Earth's history; a megaconstellation in the year 2100 is one scenario. Satellites reach about magnitude −0.6 at best and about 5 typically, with brief glints to −4 or −5 off mirrored surfaces, which this model does not include.
 - **Run The Sim**, [@RunTheSimLab](https://x.com/RunTheSimLab). Video ["Your sky in 2040,"](https://x.com/RunTheSimLab/status/2126588540641575166) 1,000,000 satellites, with about 41,000 bright enough to see if the arrays shine like today's Starlinks.
 

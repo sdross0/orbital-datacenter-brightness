@@ -1,224 +1,224 @@
 site,lat,bortle,date,case,label,power,rho_front,floor,count,median_V,peak_min,glints_brighter_than_m4
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1618,3.98,60,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,1818,3.91,60,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,2343,3.42,60,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,2439,3.41,60,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,3577,2.19,50,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,3663,2.19,50,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,4746,1.86,50,0
-Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,4815,1.86,50,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,0,33,3.27,50,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,286,2.91,50,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,737,2.73,50,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1273,2.4,50,0
-Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1894,3.76,60,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,2954,2.26,50,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,4169,2.03,50,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,4244,2.03,50,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,5400,1.67,50,0
+Blacksburg,37.2,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,5468,1.67,50,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,0,92,3.01,50,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,513,2.91,50,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,993,2.53,50,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1565,0.79,40,0
+Blacksburg,37.2,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,0,21,3.29,50,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,246,1.15,40,0
-Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,0,78,3.02,50,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,404,0.92,40,0
+Blacksburg,37.2,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,0,115,2.78,50,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,294,2.94,50,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,1401,6.26,80,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,640,1.0,40,0
-Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,0,40,3.24,50,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,0,146,2.53,50,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,462,2.79,50,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,3576,6.12,80,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,1035,0.91,40,0
+Blacksburg,37.2,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,0,0,,0,0
-Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,1,1401,6.26,80,0
+Blacksburg,37.2,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,1,3576,6.12,80,0
 Blacksburg,37.2,1,Sep equinox,boley,no mitigation (reference),,,,37803,4.03,70,
-Blacksburg,37.2,1,Sep equinox,mini,Mallama-anchored (reference),,,,1401,6.26,80,
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,23821,3.7,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,25139,3.83,80,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,27773,2.93,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,28188,2.88,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,30100,2.33,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,30362,2.31,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,31829,1.7,70,0
-Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,32007,1.69,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,16441,4.3,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,20015,4.54,80,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,21321,3.61,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,22766,3.53,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,24157,3.06,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,25221,3.05,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,26271,2.47,70,0
-Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,27143,2.5,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,11899,4.61,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,17614,4.81,80,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,16092,3.9,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,19451,4.4,80,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,18673,3.34,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,20689,3.36,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,20593,2.75,70,0
-Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,22326,2.83,70,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,6655,5.29,80,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,15550,5.04,80,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,11056,4.4,70,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,16782,4.82,80,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,13275,3.81,70,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,17633,4.63,80,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,14973,3.22,70,0
-Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,18349,4.32,80,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,0,303,5.89,80,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,13856,5.52,90,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,0,2092,5.26,70,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,13953,5.5,90,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,3648,4.72,70,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,14156,5.11,80,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,5047,4.24,70,0
-Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,14426,5.03,80,0
+Blacksburg,37.2,1,Sep equinox,mini,Mallama-anchored (reference),,,,3576,6.12,80,
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,25489,3.42,70,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,28059,3.68,80,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,28993,2.64,70,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,29959,2.91,80,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,30986,2.03,70,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,31761,2.05,70,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,32536,1.27,60,1
+Blacksburg,37.2,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,33095,1.41,70,1
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,18394,4.05,70,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,24294,4.63,80,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,22791,3.34,70,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,26330,4.12,80,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,25253,2.78,70,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,27514,3.6,80,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,27064,2.17,70,0
+Blacksburg,37.2,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,29018,2.3,70,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,13577,4.36,70,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,21958,4.89,80,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,17433,3.63,70,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,23578,4.54,80,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,19676,3.06,70,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,24555,4.18,80,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,21613,2.2,60,0
+Blacksburg,37.2,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,25302,3.66,80,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,8431,4.82,70,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,20257,5.5,90,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,12214,4.11,70,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,21054,4.92,80,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,14161,3.53,70,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,21784,4.74,80,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,15639,2.93,70,0
+Blacksburg,37.2,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,22383,4.52,80,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,0,1082,5.92,80,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,18886,5.59,90,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,0,2817,4.98,70,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,18965,5.58,90,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,4349,4.47,70,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,19029,5.57,90,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,5670,4.06,70,0
+Blacksburg,37.2,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,19083,5.56,90,0
 Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,13745,5.53,90,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,16757,4.1,70,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,19546,4.4,80,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,19994,3.32,70,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,21000,3.74,80,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,21484,2.68,70,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,22270,2.68,70,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,22850,1.86,60,0
-Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,23154,2.03,70,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,10529,4.5,70,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,16264,4.77,80,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,13946,3.78,70,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,17589,4.35,80,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,15782,3.19,70,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,18595,3.93,80,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,17288,2.36,60,0
-Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,19123,3.34,80,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,3821,5.51,80,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,14136,5.48,90,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,6273,4.72,70,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,14567,5.03,80,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,7958,4.14,70,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,15029,4.89,80,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,9068,3.51,70,0
-Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,15492,4.72,80,0
+Blacksburg,37.2,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,18779,5.6,90,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,18148,3.82,70,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,23306,4.51,80,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,20790,3.01,70,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,24416,3.83,80,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,22015,2.36,70,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,24965,3.21,80,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,23790,1.54,60,0
+Blacksburg,37.2,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,25348,2.55,80,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,11845,4.23,70,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,20894,5.37,90,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,14991,3.51,70,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,21689,4.57,80,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,16335,2.88,70,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,22330,4.23,80,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,18289,2.06,60,0
+Blacksburg,37.2,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,22712,3.71,80,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,4675,5.31,80,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,19215,5.58,90,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,7216,4.45,70,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,19569,5.55,90,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,8565,3.85,70,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,19891,5.5,90,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,9463,3.2,70,0
+Blacksburg,37.2,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,20162,5.46,90,0
 Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,0,0,,10,0
-Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,13745,5.53,90,0
+Blacksburg,37.2,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,18779,5.6,90,0
 Blacksburg,37.2,1,Dec solstice,boley,no mitigation (reference),,,,62272,2.89,80,
-Blacksburg,37.2,1,Dec solstice,mini,Mallama-anchored (reference),,,,13745,5.53,90,
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1022,2.92,70,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,1111,2.87,70,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,2219,2.5,70,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,2340,2.52,70,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,4192,1.59,60,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,4286,1.59,60,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,6192,1.24,60,0
-Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,6237,1.23,60,0
+Blacksburg,37.2,1,Dec solstice,mini,Mallama-anchored (reference),,,,18779,5.6,90,
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1329,2.68,70,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,1469,2.64,70,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,3095,1.75,60,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,3283,1.77,60,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,5149,1.44,60,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,5256,1.43,60,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,7208,1.03,60,0
+Leiden,52.2,7,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,7259,1.03,60,0
 Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,0,0,,0,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,0,,0,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,187,2.2,60,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,229,2.14,60,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,785,1.99,60,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,871,2.0,60,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1514,1.6,60,0
-Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,1542,1.58,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,45,3.3,70,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,393,2.04,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,468,2.04,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,1181,1.83,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,1235,1.79,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1806,1.35,60,0
+Leiden,52.2,7,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,1832,1.33,60,0
 Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,0,0,,0,0
 Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,1,0,,0,0
 Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,0,0,,0,0
 Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,1,0,,0,0
-Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,0,0,,0,0
-Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,43,2.31,60,0
-Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,121,1.86,60,0
-Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,127,1.82,60,0
+Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,0,78,2.14,60,0
+Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,95,2.04,60,0
+Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,310,0.74,50,0
+Leiden,52.2,7,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,368,0.74,50,0
 Leiden,52.2,7,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,0,0,,0,0
 Leiden,52.2,7,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,1,0,,0,0
 Leiden,52.2,7,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,0,0,,0,0
@@ -261,12 +261,12 @@ Leiden,52.2,7,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.454
 Leiden,52.2,7,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,1,0,,0,0
 Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,0,0,,0,0
 Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,1,0,,0,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,0,30,2.34,60,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,56,2.25,60,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,252,2.05,60,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,315,2.02,60,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,900,1.88,60,0
-Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,955,1.88,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,0,102,2.11,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,186,2.21,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,533,2.04,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,617,2.0,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,1169,1.69,60,0
+Leiden,52.2,7,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,1213,1.67,60,0
 Leiden,52.2,7,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,0,0,,0,0
 Leiden,52.2,7,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,1,0,,0,0
 Leiden,52.2,7,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,0,0,,0,0
@@ -293,297 +293,297 @@ Leiden,52.2,7,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,0,0,
 Leiden,52.2,7,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,1,0,,0,0
 Leiden,52.2,7,Sep equinox,boley,no mitigation (reference),,,,24115,2.61,80,
 Leiden,52.2,7,Sep equinox,mini,Mallama-anchored (reference),,,,0,,0,
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,11466,3.34,100,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,12802,3.09,100,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,18217,2.8,100,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,18600,2.62,90,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,23273,2.3,90,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,23471,2.21,90,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,27766,1.75,90,0
-Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,27857,1.73,90,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,4682,3.61,110,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,8248,3.34,100,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,12617,3.29,100,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,13472,3.03,100,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,17249,2.81,100,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,17529,2.66,100,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,20749,2.26,90,0
-Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,20856,2.16,90,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,2029,3.69,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,6177,3.44,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,8082,3.47,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,10175,3.19,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,13411,3.13,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,13983,2.89,100,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,17159,2.59,90,0
-Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,17390,2.45,90,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,299,3.79,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,4256,3.53,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,2609,3.58,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,6578,3.4,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,7900,3.56,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,9639,3.22,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,12305,3.08,100,0
-Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,12899,2.79,90,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,14264,3.18,100,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,15233,2.9,100,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,20793,2.55,90,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,21172,2.4,90,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,25588,2.04,90,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,25793,1.97,90,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,29805,1.44,80,0
+Leiden,52.2,7,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,29906,1.4,80,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,7627,3.56,110,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,10497,3.15,100,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,15001,3.09,100,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,15685,2.82,100,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,19048,2.53,100,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,19277,2.4,100,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,22261,1.96,90,0
+Leiden,52.2,7,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,22410,1.88,90,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,3580,3.58,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,8037,3.25,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,11019,3.35,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,12335,2.99,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,15312,2.86,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,15799,2.66,100,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,18842,2.31,90,0
+Leiden,52.2,7,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,19064,2.18,90,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,793,3.88,100,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,5892,3.35,100,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,4613,3.74,110,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,8555,3.22,100,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,10311,3.36,100,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,11593,3.01,100,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,14236,2.77,90,0
+Leiden,52.2,7,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,14682,2.54,90,0
 Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,2931,3.58,100,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,4310,3.42,100,0
 Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,3147,3.56,100,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,237,3.81,110,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,3591,3.53,100,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,1429,3.57,90,0
-Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,4532,3.46,100,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,4615,3.41,100,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,535,3.63,90,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,5217,3.4,100,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,2306,3.36,90,0
+Leiden,52.2,7,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,6439,3.35,100,0
 Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,0,0,,10,0
-Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,0,0,,10,0
-Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,2802,3.59,100,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,6563,3.57,110,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,8466,3.21,100,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,12195,3.09,100,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,12627,2.83,100,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,15337,2.58,90,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,15553,2.43,90,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,18106,1.97,90,0
-Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,18193,1.9,90,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,1915,3.7,110,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,5856,3.37,100,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,7840,3.46,100,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,8777,3.07,100,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,10814,2.9,100,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,11114,2.71,90,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,13340,2.37,90,0
-Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,13517,2.25,90,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,3472,3.52,100,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,699,3.92,110,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,4515,3.42,100,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,3757,3.77,110,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,5927,3.26,100,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,6829,3.23,100,0
-Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,7647,2.98,100,0
+Leiden,52.2,7,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,4146,3.43,100,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,8728,3.43,100,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,10335,3.02,100,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,13709,2.8,100,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,14123,2.59,100,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,16771,2.29,90,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,16964,2.15,90,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,19204,1.66,90,0
+Leiden,52.2,7,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,19303,1.62,90,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,4359,3.79,120,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,7336,3.15,100,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,9463,3.21,100,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,10208,2.83,100,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,12136,2.68,90,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,12492,2.46,90,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,14316,2.05,90,0
+Leiden,52.2,7,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,14503,1.96,90,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,32,4.03,120,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,4887,3.34,100,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,1495,3.98,120,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,5968,3.24,100,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,5438,3.54,100,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,7364,3.09,100,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,7764,2.94,100,0
+Leiden,52.2,7,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,8758,2.75,100,0
 Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,0,0,,10,0
-Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,0,0,,10,0
-Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,0,0,,10,0
-Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,0,0,,10,0
-Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,2802,3.59,100,0
+Leiden,52.2,7,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,4146,3.43,100,0
 Leiden,52.2,7,Dec solstice,boley,no mitigation (reference),,,,45164,2.03,100,
-Leiden,52.2,7,Dec solstice,mini,Mallama-anchored (reference),,,,2802,3.59,100,
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1278,3.79,110,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,3304,2.93,100,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,3515,2.93,100,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,5249,1.85,90,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,5343,1.84,90,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,7347,1.45,90,0
-65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,7411,1.45,90,0
+Leiden,52.2,7,Dec solstice,mini,Mallama-anchored (reference),,,,4146,3.43,100,
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,0,1804,3.05,100,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.02,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,0,4120,2.78,100,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.05,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,0,6267,1.65,90,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.1,1,6369,1.65,90,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,0,8417,1.26,90,0
+65 N,65.0,1,Sep equinox,sun,1 Sun-pointing,1.0,0.2,1,8501,1.26,90,0
 65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,42,2.65,90,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,344,2.53,90,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1095,1.33,80,0
-65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.02,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,0,93,2.38,90,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.05,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,0,619,2.32,90,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.1,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,0,1530,1.13,80,0
+65 N,65.0,1,Sep equinox,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9682,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.1,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,0,80,1.49,80,0
+65 N,65.0,1,Sep equinox,fixed20,"2 Fixed, tilted 20 deg to zenith",0.9239,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8514,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6952,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4916,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_night,"3 Terminator tracking, over the night side",0.6762,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,limb_always,"3 Terminator tracking, whole orbit",0.4545,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,56,2.56,90,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,1649,6.26,160,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,454,1.5,80,0
-65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.05,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,0,181,1.59,80,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.1,1,5064,6.16,160,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,0,844,1.37,80,0
+65 N,65.0,1,Sep equinox,opt90,"4 Optimized, at least 90% power",0.9756,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt75,"4 Optimized, at least 75% power",0.9579,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt50,"4 Optimized, at least 50% power",0.9516,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.02,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.05,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.1,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,0,0,,10,0
-65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,1,1649,6.26,160,0
+65 N,65.0,1,Sep equinox,opt00,"4 Optimized, at least 0% power",0.9515,0.2,1,5064,6.16,160,0
 65 N,65.0,1,Sep equinox,boley,no mitigation (reference),,,,34326,3.19,140,
-65 N,65.0,1,Sep equinox,mini,Mallama-anchored (reference),,,,1649,6.26,160,
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,20246,4.19,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,21604,4.13,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,26375,3.65,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,27036,3.63,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,29742,3.14,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,30162,3.14,190,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,32257,2.25,180,0
-65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,32417,2.56,190,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,10418,4.74,200,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,14948,5.27,220,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,13877,3.99,190,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,16853,4.55,210,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,16462,3.3,180,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,18038,4.03,210,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,19758,2.55,170,0
-65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,19930,2.5,170,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,7744,5.12,210,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,13734,5.48,220,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,10234,4.31,200,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,15335,5.12,220,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,11849,3.72,190,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,16275,4.76,220,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,13290,3.02,180,0
-65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,16954,4.28,220,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,5780,5.56,230,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,12524,5.61,220,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,7941,4.87,230,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,14104,5.38,220,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,9225,4.31,230,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,15212,5.11,220,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,10170,3.72,230,0
-65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,16079,4.78,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,0,511,6.25,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,10432,5.75,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,0,1743,5.71,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,11063,5.69,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,4236,5.64,210,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,11759,5.62,220,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,5900,5.12,210,0
-65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,12512,5.5,220,0
+65 N,65.0,1,Sep equinox,mini,Mallama-anchored (reference),,,,5064,6.16,160,
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,0,22609,4.01,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.02,1,24353,3.98,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,0,28155,3.41,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.05,1,29169,3.42,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,0,31003,2.86,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.1,1,31783,2.89,190,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,0,33353,1.96,180,0
+65 N,65.0,1,Dec solstice,sun,1 Sun-pointing,1.0,0.2,1,33691,2.28,190,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,0,11756,4.43,190,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.02,1,18791,5.34,220,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,0,15028,3.58,180,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.05,1,20218,5.0,220,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,0,18042,2.83,170,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.1,1,21032,4.17,210,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,0,21197,2.28,170,0
+65 N,65.0,1,Dec solstice,fixed10,"2 Fixed, tilted 10 deg to zenith",0.9022,0.2,1,21815,3.59,210,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,0,8765,4.79,200,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.02,1,17707,5.59,230,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,0,11039,4.02,190,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.05,1,19116,5.38,230,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,0,12507,3.43,190,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.1,1,19878,5.12,230,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,0,14130,2.6,170,0
+65 N,65.0,1,Dec solstice,fixed20,"2 Fixed, tilted 20 deg to zenith",0.8694,0.2,1,20443,4.8,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,0,6651,5.31,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.02,1,16521,5.57,220,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,0,8608,4.6,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.05,1,17994,5.53,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,0,9720,4.03,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.1,1,18960,5.37,230,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,0,10625,3.28,190,0
+65 N,65.0,1,Dec solstice,fixed30,"2 Fixed, tilted 30 deg to zenith",0.8101,0.2,1,19710,5.13,230,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,0,926,6.0,220,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.02,1,14320,5.65,220,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,0,3011,5.98,220,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.05,1,14957,5.62,220,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,0,5164,5.4,210,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.1,1,15580,5.58,220,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,0,6468,4.83,210,0
+65 N,65.0,1,Dec solstice,fixed45,"2 Fixed, tilted 45 deg to zenith",0.6759,0.2,1,16266,5.51,220,0
 65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,0,0,,10,0
-65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.02,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,0,0,,10,0
-65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.05,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,0,0,,10,0
-65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.1,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,0,0,,10,0
-65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,fixed60,"2 Fixed, tilted 60 deg to zenith",0.4956,0.2,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.02,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.05,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.1,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_night,"3 Terminator tracking, over the night side",0.6669,0.2,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.02,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.05,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.1,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,0,0,,10,0
-65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,9898,5.77,220,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,9310,4.44,190,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,13421,5.02,210,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,12104,3.78,190,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,14817,4.48,210,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,14596,2.94,170,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,15670,3.97,210,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,17648,2.44,170,0
-65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,17849,2.41,170,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,5820,4.84,200,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,11906,5.53,220,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,7514,4.06,190,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,12750,5.29,220,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,8635,3.49,190,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,13308,5.06,220,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,9660,2.9,180,0
-65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,13746,4.78,220,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,2939,5.6,220,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,10417,5.69,220,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,3996,4.87,210,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,10747,5.6,220,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,4598,4.26,210,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,11000,5.53,220,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,5178,3.74,190,0
-65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,11232,5.43,220,0
+65 N,65.0,1,Dec solstice,limb_always,"3 Terminator tracking, whole orbit",0.4839,0.2,1,13728,5.67,220,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,0,10455,4.21,190,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.02,1,17037,5.41,220,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,0,13341,3.39,180,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.05,1,18030,5.19,220,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,0,16167,2.7,170,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.1,1,18604,4.9,220,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,0,18939,2.18,170,0
+65 N,65.0,1,Dec solstice,opt90,"4 Optimized, at least 90% power",0.9672,0.2,1,19122,3.73,210,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,0,6490,4.58,200,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.02,1,15605,5.54,220,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,0,8095,3.79,190,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.05,1,16359,5.43,220,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,0,9082,3.21,190,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.1,1,16831,5.32,220,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,0,10154,2.62,180,0
+65 N,65.0,1,Dec solstice,opt75,"4 Optimized, at least 75% power",0.9242,0.2,1,17200,5.21,220,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,0,3393,5.33,220,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.02,1,14159,5.63,220,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,0,4315,4.58,210,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.05,1,14428,5.6,220,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,0,4839,4.01,200,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.1,1,14626,5.57,220,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,0,5454,3.45,190,0
+65 N,65.0,1,Dec solstice,opt50,"4 Optimized, at least 50% power",0.8686,0.2,1,14817,5.54,220,0
 65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,0,0,,10,0
-65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.02,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,0,0,,10,0
-65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.05,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,0,0,,10,0
-65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.1,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,0,0,,10,0
-65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,9898,5.77,220,0
+65 N,65.0,1,Dec solstice,opt00,"4 Optimized, at least 0% power",0.8286,0.2,1,13728,5.67,220,0
 65 N,65.0,1,Dec solstice,boley,no mitigation (reference),,,,46704,2.79,240,
-65 N,65.0,1,Dec solstice,mini,Mallama-anchored (reference),,,,9898,5.77,220,
+65 N,65.0,1,Dec solstice,mini,Mallama-anchored (reference),,,,13728,5.67,220,

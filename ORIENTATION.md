@@ -1,7 +1,12 @@
 # Array orientation against brightness
 
-Draft, 4 December 2026. The two reference cases in the README and every
-published number are unchanged. This note adds a third calculation beside them.
+Draft, 4 December 2026. This note adds a third calculation beside the README's
+two reference cases and changes neither.
+
+Revised the same day for SpaceX's August 2026 design of AI1: an 840 m2 array and
+a 160 m2 radiator, where the first draft used 600 and 110 (ASSUMPTIONS.md,
+Revision 7). Section 4 is geometry and did not change. The counts, the flare
+magnitudes and the radiator part of section 7 are new.
 
 The question, asked on X by @wcxsgj and prompted by Scott Manley: **how much sky
 do you get back for how much power given up?**
@@ -23,18 +28,24 @@ its sunlit face. Three results follow, in decreasing order of confidence.
    none of them bright enough to count.
 2. **Counts, with an array albedo that is not validated.** Once the sunlit face
    is hidden, the count is whatever the rest of the spacecraft gives. In this
-   model that is the mitigated reference case by construction: about 1,400 at
-   the September equinox and 13,745 at the December solstice, from Blacksburg
+   model that is the mitigated reference case by construction: about 3,600 at
+   the September equinox and 18,779 at the December solstice, from Blacksburg
    under a dark sky. Orientation cannot go below that here. With Sun-pointing
-   arrays the count is 1,800 to 4,800 at the equinox and 25,000 to 32,000 at the
+   arrays the count is 3,600 to 5,500 at the equinox and 28,000 to 33,000 at the
    solstice, for an array diffuse albedo of 0.02 to 0.20.
 3. **Glints.** In none of the four attitude laws does the mirror reflection of
    the Sun reach the ground. Over the night side it would take only a few
    degrees of tilt the other way, toward the ground, at almost no cost in power,
-   and the flare would be bright: about magnitude -9 to -10 for a perfectly flat
-   array, about -6 for one wavy by a degree (section 6). Done on purpose, an
-   hour after a December sunset about 16,000 satellites above Blacksburg could
-   each aim a flash at it while keeping 90% of their power.
+   and the flare would be bright: about magnitude -9 to -10.5 for a perfectly
+   flat array, about -6 for one wavy by a degree (section 6). Done on purpose,
+   an hour after a December sunset about 16,000 satellites above Blacksburg
+   could each aim a flash at it while keeping 90% of their power.
+4. **The radiator and the body, as a sensitivity.** Held exactly edge-on to the
+   Sun, as SpaceX shows it, the 160 m2 radiator is lit only by the Earth and
+   never reaches naked-eye brightness by itself. Two degrees off edge-on with a
+   gray finish, it alone puts more satellites above the naked-eye limit than
+   the whole mitigated reference case. A body with a few square meters of matte
+   surface does the same (section 7).
 
 The array optics could not be validated against the Starlink photometry, for a
 reason given in section 3. Read the counts in item 2 as a range.
@@ -50,20 +61,22 @@ The same 500,000 sun-synchronous satellites and the same count as the README's
 season table: whole sky, above the horizon, the zenith naked-eye limit from `twilight.py`,
 scanned every 10 minutes for 4 hours after sunset, each case at its own peak.
 `python3 orientation.py check` runs the two reference cases through this code
-and reproduces the published 37,803, 1,401, 62,272 and 13,745 exactly.
+and reproduces the published 37,803, 3,576, 62,272 and 18,779 exactly.
 
 Sites: Blacksburg (37.2 N, dark sky), Leiden (52.2 N, Bortle 7), and 65 N (dark
 sky). Dates: 22 September and 21 December 2026.
 
 One realization of the constellation, as everywhere in this repository. The
-mitigated equinox count is good to about one significant figure
-(ASSUMPTIONS.md 5.2), and so is everything here that sits on it.
+mitigated equinox count scatters by about 15% between realizations
+(ASSUMPTIONS.md 5.2 and Revision 7), and so does everything here that sits on
+it.
 
 ## 2. Model
 
-**The plate** (`plate.py`). One flat plate of 600 m2 per satellite, the array
-area in `lsm.py` (710 m2 total less 110 m2 of radiator). Light reaching an
-observer at distance d, as a fraction of direct sunlight:
+**The plate** (`plate.py`). One flat plate of 840 m2 per satellite: the 210 kW
+array of SpaceX's August 2026 design at its stated 250 W/m2, which is the
+1,000 m2 in `lsm.py` less 160 m2 of radiator. Light reaching an observer at
+distance d, as a fraction of direct sunlight:
 
 - diffuse: rho A (n.s)(n.o) / (pi d^2), only when the Sun and the observer are
   on the same side of the plate. rho is the diffuse albedo of the cell side,
@@ -121,7 +134,7 @@ mean. That brackets the value but does not test the model.
 So the Starlink data confirm the geometry (a plate turned edge-on to the limb
 disappears) and say little about how bright an array front is. The albedo sweep
 of 0.02 to 0.20 stands in for that. For scale, the unmitigated reference case
-uses albedo times area of 160 m2 on a sphere. The plate here has 12 to 120 m2,
+uses albedo times area of 160 m2 on a sphere. The plate here has 17 to 168 m2,
 and shows it to only part of the night side.
 
 ## 4. Geometry: power, and who sees the sunlit face
@@ -188,62 +201,65 @@ Blacksburg, dark sky. "Array front alone" and "with the rest of the spacecraft"
 both give the range over array albedo 0.02 to 0.20. Median V is of the
 satellites counted, at albedo 0.05 with the rest of the spacecraft.
 
-**September equinox.** Reference cases: unmitigated 37,803, mitigated 1,401.
+**September equinox.** Reference cases: unmitigated 37,803, mitigated 3,576.
 
 | attitude | power | array front alone | with the rest of the spacecraft | median V |
 |---|---|---|---|---|
-| 1 Sun-pointing | 100% | 1,618 to 4,746 | 1,818 to 4,815 | 3.4 |
-| 2 Fixed 10 deg | 97% | 33 to 1,273 | 1,401 | 6.3 |
-| 2 Fixed 20 deg | 92% | 0 to 246 | 1,401 | 6.3 |
-| 2 Fixed 30, 45, 60 deg | 85%, 70%, 49% | 0 | 1,401 | 6.3 |
-| 3 Terminator tracking, night side | 68% | 0 | 1,401 | 6.3 |
-| 3 Terminator tracking, whole orbit | 45% | 0 | 1,401 | 6.3 |
-| 4 Optimized, at least 90% | 98% | 0 to 640 | 1,401 | 6.3 |
-| 4 Optimized, at least 75% | 96% | 0 | 1,401 | 6.3 |
-| 4 Optimized, at least 50%, or no floor | 95% | 0 | 1,401 | 6.3 |
+| 1 Sun-pointing | 100% | 1,894 to 5,400 | 3,576 to 5,468 | 6.1 |
+| 2 Fixed 10 deg | 97% | 92 to 1,565 | 3,576 | 6.1 |
+| 2 Fixed 20 deg | 92% | 0 to 404 | 3,576 | 6.1 |
+| 2 Fixed 30, 45, 60 deg | 85%, 70%, 49% | 0 | 3,576 | 6.1 |
+| 3 Terminator tracking, night side | 68% | 0 | 3,576 | 6.1 |
+| 3 Terminator tracking, whole orbit | 45% | 0 | 3,576 | 6.1 |
+| 4 Optimized, at least 90% | 98% | 40 to 1,035 | 3,576 | 6.1 |
+| 4 Optimized, at least 75% | 96% | 0 | 3,576 | 6.1 |
+| 4 Optimized, at least 50%, or no floor | 95% | 0 | 3,576 | 6.1 |
 
-Where the array front alone is not zero but the total is still 1,401, the fronts
-are seen early in twilight and are gone by the time the rest of the spacecraft
-peaks.
+Where the array front alone is not zero but the total is still 3,576, the fronts
+are seen early in twilight and are fewer than the rest of the spacecraft gives
+at its own peak, 80 minutes after sunset. That holds even for Sun-pointing
+arrays of albedo 0.02 and 0.05: their fronts peak at 50 to 60 minutes, at a
+median magnitude of 2 to 4, and the total at its 80-minute peak is the mitigated
+reference alone.
 
-**December solstice.** Reference cases: unmitigated 62,272, mitigated 13,745.
+**December solstice.** Reference cases: unmitigated 62,272, mitigated 18,779.
 
 | attitude | power | array front alone | with the rest of the spacecraft | median V |
 |---|---|---|---|---|
-| 1 Sun-pointing | 100% | 23,821 to 31,829 | 25,139 to 32,007 | 2.9 |
-| 2 Fixed 10 deg | 90% | 16,441 to 26,271 | 20,015 to 27,143 | 3.5 |
-| 2 Fixed 20 deg | 87% | 11,899 to 20,593 | 17,614 to 22,326 | 4.4 |
-| 2 Fixed 30 deg | 81% | 6,655 to 14,973 | 15,550 to 18,349 | 4.8 |
-| 2 Fixed 45 deg | 68% | 303 to 5,047 | 13,856 to 14,426 | 5.5 |
-| 2 Fixed 60 deg | 50% | 0 | 13,745 | 5.5 |
-| 3 Terminator tracking, night side | 67% | 0 | 13,745 | 5.5 |
-| 3 Terminator tracking, whole orbit | 48% | 0 | 13,745 | 5.5 |
-| 4 Optimized, at least 90% | 97% | 16,757 to 22,850 | 19,546 to 23,154 | 3.7 |
-| 4 Optimized, at least 75% | 92% | 10,529 to 17,288 | 16,264 to 19,123 | 4.4 |
-| 4 Optimized, at least 50% | 87% | 3,821 to 9,068 | 14,136 to 15,492 | 5.0 |
-| 4 Optimized, no floor | 83% | 0 | 13,745 | 5.5 |
+| 1 Sun-pointing | 100% | 25,489 to 32,536 | 28,059 to 33,095 | 2.9 |
+| 2 Fixed 10 deg | 90% | 18,394 to 27,064 | 24,294 to 29,018 | 4.1 |
+| 2 Fixed 20 deg | 87% | 13,577 to 21,613 | 21,958 to 25,302 | 4.5 |
+| 2 Fixed 30 deg | 81% | 8,431 to 15,639 | 20,257 to 22,383 | 4.9 |
+| 2 Fixed 45 deg | 68% | 1,082 to 5,670 | 18,886 to 19,083 | 5.6 |
+| 2 Fixed 60 deg | 50% | 0 | 18,779 | 5.6 |
+| 3 Terminator tracking, night side | 67% | 0 | 18,779 | 5.6 |
+| 3 Terminator tracking, whole orbit | 48% | 0 | 18,779 | 5.6 |
+| 4 Optimized, at least 90% | 97% | 18,148 to 23,790 | 23,306 to 25,348 | 3.8 |
+| 4 Optimized, at least 75% | 92% | 11,845 to 18,289 | 20,894 to 22,712 | 4.6 |
+| 4 Optimized, at least 50% | 87% | 4,675 to 9,463 | 19,215 to 20,162 | 5.5 |
+| 4 Optimized, no floor | 83% | 0 | 18,779 | 5.6 |
 
 **The other sites**, with the rest of the spacecraft, albedo 0.02 to 0.20:
 
 | | Leiden Sep | Leiden Dec | 65 N Sep | 65 N Dec |
 |---|---|---|---|---|
 | unmitigated reference | 24,115 | 45,164 | 34,326 | 46,704 |
-| 1 Sun-pointing | 1,111 to 6,237 | 12,802 to 27,857 | 1,649 to 7,411 | 21,604 to 32,417 |
-| 2 Fixed 30 deg | 0 | 4,256 to 12,899 | 1,649 | 12,524 to 16,079 |
-| 2 Fixed 45 deg | 0 | 2,931 to 4,532 | 1,649 | 10,432 to 12,512 |
-| 4 Optimized, at least 90% | 0 to 955 | 8,466 to 18,193 | 1,649 | 13,421 to 17,849 |
-| 4 Optimized, at least 75% | 0 | 5,856 to 13,517 | 1,649 | 11,906 to 13,746 |
-| 4 Optimized, at least 50% | 0 | 3,472 to 7,647 | 1,649 | 10,417 to 11,232 |
-| 4 Optimized, no floor | 0 | 2,802 | 1,649 | 9,898 |
-| 3 Terminator tracking | 0 | 2,802 | 1,649 | 9,898 |
-| mitigated reference | 0 | 2,802 | 1,649 | 9,898 |
+| 1 Sun-pointing | 1,469 to 7,259 | 15,233 to 29,906 | 5,064 to 8,501 | 24,353 to 33,691 |
+| 2 Fixed 30 deg | 0 | 5,892 to 14,682 | 5,064 | 16,521 to 19,710 |
+| 2 Fixed 45 deg | 0 | 4,310 to 6,439 | 5,064 | 14,320 to 16,266 |
+| 4 Optimized, at least 90% | 0 to 1,213 | 10,335 to 19,303 | 5,064 | 17,037 to 19,122 |
+| 4 Optimized, at least 75% | 0 | 7,336 to 14,503 | 5,064 | 15,605 to 17,200 |
+| 4 Optimized, at least 50% | 0 | 4,887 to 8,758 | 5,064 | 14,159 to 14,817 |
+| 4 Optimized, no floor | 0 | 4,146 | 5,064 | 13,728 |
+| 3 Terminator tracking | 0 | 4,146 | 5,064 | 13,728 |
+| mitigated reference | 0 | 4,146 | 5,064 | 13,728 |
 
 At 65 N in December the unmitigated peak falls at the end of the 4-hour scan, so
 the true peak may be later and higher.
 
 **How to read this.** The plate with Sun-pointing arrays lands between the two
-reference cases, near the mitigated one at the equinox and about midway at the
-solstice. That is not a verdict on either reference. The unmitigated case
+reference cases, at or just above the mitigated one at the equinox and a
+quarter to a third of the way up at the solstice. That is not a verdict on either reference. The unmitigated case
 stands for a spacecraft that scatters diffusely in every direction with albedo
 times area of 160 m2. The plate has a dark side, a smaller albedo times area,
 and nothing else on the spacecraft brighter than the Starlink measurement
@@ -259,17 +275,21 @@ The brief's check, `python3 plate.py`: f = R A / (Omega_sun L^2), m = -26.74 -
 | | magnitude |
 |---|---|
 | Iridium, R A = 1.6 m2, 780 km (observed -8 to -9.5) | -8.2 |
-| AI1, 710 m2, R = 0.05, 600 km, perfectly flat | -12.1 |
-| the same, 600 m2 | -12.0 |
-| the same, 710 m2, 1 degree lobe (wavy panels) | -8.5 |
-| the same, 5 degree lobe | -5.0 |
+| AI1, 1,000 m2, R = 0.05, 600 km, perfectly flat | -12.5 |
+| the same, 840 m2 | -12.3 |
+| the same, 1,000 m2, 1 degree lobe (wavy panels) | -8.9 |
+| the same, 5 degree lobe | -5.4 |
 
 **How often.** In the four attitude laws, never. A Sun-pointing array sends
 the mirror ray back toward the Sun. Tilting the normal toward the zenith by an
 angle theta raises the mirror ray to an elevation of e + 2 theta, where e is the
 Sun's elevation at the satellite, so it leaves upward. Across every case, site
-and date in the count run, no satellite had a specular term brighter than
-V = -4.
+and date in the count run, one geometry gave a specular term as bright as
+V = -4, and only just: Sun-pointing arrays at the December solstice from
+Blacksburg, 30 minutes after sunset, when a few satellites at 585 km pass
+within about a degree of the point opposite the Sun, 6 degrees up in the east.
+There the 1 degree lobe of the back-reflection reaches the observer. With the
+600 m2 array of the first draft the same satellites reached -3.6.
 
 The mirror ray reaches the ground only if the array normal is tipped from the
 Sun toward the ground by more than (e + dip)/2, where dip is the depression of
@@ -280,12 +300,12 @@ the glint lands on night ground:
 
 | altitude | Sun at the satellite | tilt toward the ground | power | Sun at the ground | satellite seen at | V, flat | V, 1 deg lobe | V, 5 deg lobe |
 |---|---|---|---|---|---|---|---|---|
-| 600 km | 15 deg below | 10 deg | 98% | 6.3 deg down | 26 deg up | -10.2 | -6.5 | -3.0 |
-| 600 km | 20 deg below | 4 deg | 100% | 7.0 deg down | 15 deg up | -9.2 | -5.6 | -2.1 |
-| 1000 km | 20 deg below | 9 deg | 99% | 6.3 deg down | 24 deg up | -9.1 | -5.4 | -1.9 |
-| 1000 km | 25 deg below | 5 deg | 100% | 8.6 deg down | 19 deg up | -8.7 | -5.0 | -1.6 |
+| 600 km | 15 deg below | 10 deg | 98% | 6.3 deg down | 26 deg up | -10.5 | -6.9 | -3.4 |
+| 600 km | 20 deg below | 4 deg | 100% | 7.0 deg down | 15 deg up | -9.6 | -5.9 | -2.5 |
+| 1000 km | 20 deg below | 9 deg | 99% | 6.3 deg down | 24 deg up | -9.4 | -5.8 | -2.3 |
+| 1000 km | 25 deg below | 5 deg | 100% | 8.6 deg down | 19 deg up | -9.0 | -5.4 | -1.9 |
 
-600 m2, R = 0.05 with Fresnel's rise, extinction included. The smallest tilt in
+840 m2, R = 0.05 with Fresnel's rise, extinction included. The smallest tilt in
 one-degree steps, in the plane of the Earth's center, the satellite and the Sun.
 
 So a night-side flare costs almost no power. It needs only a small error in the
@@ -308,14 +328,14 @@ the evening times of the count run:
 
 | date | after sunset | Sun at the ground | sunlit and up | could aim, keeping 90% of power | median V, flat / 1 deg / 5 deg lobe | could aim, keeping 50% | median V, flat / 1 deg / 5 deg lobe |
 |---|---|---|---|---|---|---|---|
-| Sep equinox | 40 min | 8.0 deg down | 69,403 | 399 | -10.5 / -6.9 / -3.4 | 39,421 | -8.3 / -4.6 / -1.2 |
-| Sep equinox | 60 min | 11.9 deg down | 64,001 | 0 | | 30,610 | -8.1 / -4.5 / -1.0 |
-| Sep equinox | 90 min | 17.7 deg down | 49,709 | 0 | | 17,435 | -7.5 / -3.8 / -0.4 |
-| Dec solstice | 40 min | 7.1 deg down | 67,122 | 21,548 | -8.6 / -5.0 / -1.5 | 65,715 | -8.4 / -4.7 / -1.3 |
-| Dec solstice | 60 min | 10.8 deg down | 68,454 | 15,660 | -9.1 / -5.5 / -2.0 | 62,160 | -8.6 / -4.9 / -1.5 |
-| Dec solstice | 90 min | 16.4 deg down | 67,504 | 6,996 | -9.8 / -6.1 / -2.6 | 50,664 | -8.6 / -5.0 / -1.5 |
+| Sep equinox | 40 min | 8.0 deg down | 69,403 | 399 | -10.9 / -7.2 / -3.8 | 39,421 | -8.7 / -5.0 / -1.6 |
+| Sep equinox | 60 min | 11.9 deg down | 64,001 | 0 | | 30,610 | -8.5 / -4.8 / -1.4 |
+| Sep equinox | 90 min | 17.7 deg down | 49,709 | 0 | | 17,435 | -7.9 / -4.2 / -0.7 |
+| Dec solstice | 40 min | 7.1 deg down | 67,122 | 21,548 | -9.0 / -5.3 / -1.9 | 65,715 | -8.8 / -5.1 / -1.7 |
+| Dec solstice | 60 min | 10.8 deg down | 68,454 | 15,660 | -9.5 / -5.8 / -2.4 | 62,160 | -8.9 / -5.3 / -1.8 |
+| Dec solstice | 90 min | 16.4 deg down | 67,504 | 6,996 | -10.1 / -6.5 / -3.0 | 50,664 | -9.0 / -5.3 / -1.9 |
 
-600 m2, R = 0.05 with Fresnel's rise, extinction included; `python3
+840 m2, R = 0.05 with Fresnel's rise, extinction included; `python3
 orientation.py aim`, which writes `orientation_aim.csv` (also how many are
 brighter than -6). Keeping 90% of the power means the observer lies within 52
 degrees of the Sun's direction as seen from the satellite, so only satellites
@@ -340,17 +360,83 @@ faintly. Blacksburg, counts with the rest of the spacecraft:
 
 | back albedo | terminator tracking, Sep | optimized, no floor, Sep | terminator tracking, Dec | optimized, no floor, Dec |
 |---|---|---|---|---|
-| black | 1,401 | 1,401 | 13,745 | 13,745 |
-| 0.05 | 1,488 | 1,401 | 13,789 | 13,745 |
-| 0.20 | 1,718 | 1,401 | 14,085 | 13,745 |
-| 0.50 | 5,267 | 1,401 | 17,330 | 13,745 |
+| black | 3,576 | 3,576 | 18,779 | 18,779 |
+| 0.05 | 3,933 | 3,576 | 19,057 | 18,779 |
+| 0.20 | 6,767 | 3,576 | 21,270 | 18,779 |
+| 0.50 | 10,025 | 3,576 | 24,193 | 18,779 |
 
-A dark back does not matter. A white one under terminator tracking does. The
+Under terminator tracking a dark back adds 10% in September and 1% in
+December. A lighter one adds much more: at albedo 0.20 the September count
+nearly doubles. Under the optimized law the back adds nothing. The
 likely reason is that an array edge-on to the limb has its back facing down
 across the sunlit edge of the Earth, while the smaller optimized tilt keeps the
 back turned toward the dark side. The mitigated reference already
 contains whatever Starlink's dark backs contribute, so the lower rows count some
 of that twice. Uniform Earth albedo 0.30, no atmosphere.
+
+**The radiator and the body.** `python3 surfaces.py`, which writes
+`orientation_surfaces.csv`. Everywhere else in this note the radiator and the
+body are inside "the rest of the spacecraft". Here each is a surface of its
+own.
+
+SpaceX's drawings and video stills
+([spacex.com/spacexsi/starmind](https://www.spacex.com/spacexsi/starmind)) show
+the arrays facing the Sun, the wingspan along the orbit, and the radiator at
+right angles to the wingspan, edge-on to the Sun. The August design gives it
+160 m2 a side. Held exactly so, it gets no direct sunlight. It is lit by the
+sunlit Earth, and by the Sun only as far as it is turned off edge-on: at 2
+degrees one face gets 3.5% of full sunlight, at 5 degrees 8.7%. The angle
+stands for pointing error and for a panel that is not flat. The finish is
+taken as diffuse, with the albedo swept from dark to white.
+
+Blacksburg, dark sky, each case at its own evening peak. Satellites visible
+with the radiator added to the mitigated reference case, which gives 3,576 in
+September and 18,779 in December with nothing added:
+
+| radiator albedo | Sep, edge-on | Sep, 2 deg off | Sep, 5 deg off | Dec, edge-on | Dec, 2 deg off | Dec, 5 deg off |
+|---|---|---|---|---|---|---|
+| 0.1, dark | 3,604 | 6,195 | 9,347 | 18,827 | 23,296 | 28,344 |
+| 0.5, gray | 3,757 | 13,443 | 18,416 | 19,004 | 33,117 | 37,530 |
+| 0.9, white | 3,944 | 16,975 | 20,706 | 19,194 | 36,415 | 39,381 |
+
+The radiator alone, with the magnitude of the brightest one in parentheses:
+
+| radiator albedo | Sep, edge-on | Sep, 2 deg off | Sep, 5 deg off | Dec, edge-on | Dec, 2 deg off | Dec, 5 deg off |
+|---|---|---|---|---|---|---|
+| 0.1, dark | 0 (11.3) | 370 (6.0) | 3,902 (5.0) | 0 (11.4) | 3,565 (5.0) | 12,141 (4.0) |
+| 0.5, gray | 0 (9.5) | 8,329 (4.3) | 14,689 (3.3) | 0 (9.6) | 19,860 (3.3) | 26,707 (2.3) |
+| 0.9, white | 0 (8.9) | 12,796 (3.6) | 18,277 (2.2) | 0 (9.0) | 24,860 (2.6) | 29,192 (1.6) |
+
+Held exactly edge-on, the radiator does not matter: earthshine on the face in
+view, an hour after sunset, is a median 0.2% of direct sunlight in September
+and 0.02% in December, no radiator reaches naked-eye brightness, and the count
+rises by 1 to 10% in September and under 3% in December. Two degrees off
+edge-on is a different result. A gray radiator alone then gives 8,329 in
+September, more than twice the mitigated reference case. So the "knife-edge"
+attitude does what it is meant to only if it is held to well under a degree
+or two, or if the radiator is dark in visible light. Neither the pointing
+accuracy nor the finish is published.
+
+The body in SpaceX's stills is a truss a few meters across. As a diffuse
+sphere, alone:
+
+| albedo times cross-section | Sep equinox | Dec solstice |
+|---|---|---|
+| 1 m2 | 151 | 9,861 |
+| 5 m2 | 5,414 | 26,172 |
+
+For scale, the whole mitigated reference case is as bright as a diffuse sphere
+of 6.5 m2 at a phase angle of 30 degrees, 1.8 m2 at 60, 1.5 m2 at 90 and 4.7 m2
+at 120. A few square meters of matte surface on the body would be as bright as
+everything the mitigated case assumes for a 1,000 m2 spacecraft.
+
+Three cautions. The mitigated reference is Starlink's whole spacecraft scaled
+by area, so it already holds some light from a body and from whatever radiators
+Starlink has; the first table counts part of that twice, and the body is given
+alone for that reason. Every satellite here is off edge-on by the same angle,
+where real ones would be spread around zero. And SpaceX's renderings are
+credited "Animated by Grok", so the surface finishes in them are not evidence.
+Uniform Earth albedo 0.30, no atmosphere, as above.
 
 **Not modeled.**
 - Forward scattering. Fankhauser et al. (2023) find that once Starlink's arrays
@@ -358,14 +444,15 @@ of that twice. Uniform Earth albedo 0.30, no atmosphere.
   specular chassis, with earthshine adding to it in twilight. Both enter here
   only through the Starlink measurement.
 - Light through or around the arrays (SpaceX's "lampshade").
-- Radiators and bus as plates of their own. 110 m2 of radiator is a large
-  surface whose attitude and finish are not published.
+- A mirror-like finish on the radiator, shadowing between the radiator and
+  the arrays, and the truss and frames of the body. The radiator and body as
+  diffuse surfaces are the sensitivity above; their finish is not published.
 - The two wings as separate plates, shadowing between them, and array flexing.
 - How fast an array can slew, and whether a data center can accept the dips in
   section 4.
 
 **Choices that move the numbers.**
-- Array area 600 m2. The README's mitigated case scales by 710 m2 and the
+- Array area 840 m2. The README's mitigated case scales by 1,000 m2 and the
   unmitigated case uses 800 m2.
 - "Night" is Sun more than 6 degrees down. Observers in civil twilight can see
   sunlit faces under the optimized law, but in the count run none were bright
@@ -385,6 +472,8 @@ of that twice. Uniform Earth albedo 0.30, no atmosphere.
 | `orientation_aim.csv` | the aimed glints in section 6 |
 | `orientation_fig.py` | the two count figures |
 | `orientation_angles.py` | the three-angle schematic in section 6 |
+| `surfaces.py` | the radiator and body as surfaces of their own, section 7 |
+| `orientation_surfaces.csv` | every count in that sensitivity |
 
 ## References
 

@@ -10,6 +10,10 @@ Physically propagated, not generated.
 > **Read Revision 2 at the end of this file first.** It supersedes the
 > constellation, the satellite count and the power figure given below.
 > Only the photometry in section 1 is still current.
+>
+> **Revision 7 (4 December 2026) moves the mitigated case to SpaceX's August
+> 2026 AI1 design.** Mitigated numbers in Revisions 3 to 6 are for the June
+> 2026 design and are kept as they were written.
 
 Everything below Appendix A is superseded. It is kept only so the history of
 the errors is legible.
@@ -846,3 +850,131 @@ New assumptions it introduces, all stated there with their provenance:
 
 The array optics are not validated. The Starlink Gen2 Mini photometry tests
 the geometry of hiding an array, not how bright an exposed one is.
+
+# Revision 7, 4 December 2026: the August 2026 AI1 design
+
+SpaceX has shown two sets of AI1 dimensions. The video on its
+[Starmind page](https://www.spacex.com/spacexsi/starmind) gives one; the text of
+the same page gives a larger one. Reporting dates the first to the presentation
+of June 2026 and the second to a revision of August 2026 (for example
+[optimusk.blog](https://optimusk.blog/blog/starmind-satellite-specs/)). SpaceX's
+page carries no dates. This repository used the first set through Revision 6.
+It now uses the second.
+
+| | June design (video) | August design (page text) |
+|---|---|---|
+| wingspan | 70 m | 75 m |
+| deployed height | 20 m | 30 m |
+| radiator | 110 m2 | 160 m2 |
+| solar array | 150 kW | 210 kW |
+| array area at the stated 250 W/m2 | 600 m2 | 840 m2 |
+| total used for the mitigated case | 710 m2 | 1,000 m2 |
+| ratio to Gen2 Mini (116.03 m2) | 6.12 | 8.62 |
+| mitigated case brighter than the Mini by | 1.97 mag | 2.34 mag |
+
+`assets/Starmind-AI1-satellite.png` is the June design.
+
+## 7.1 What changed
+
+The mitigated case is 0.37 magnitude brighter at every geometry
+(`lsm.AI1_AREA`, and the same constant in `docs/physics.js`). The flat-plate
+array in ORIENTATION.md is 840 m2 where it was 600.
+
+Blacksburg, dark sky, whole sky, each case at its own peak:
+
+| mitigated case | Revisions 3 to 6 | now |
+|---|---|---|
+| September equinox, the realization used throughout | 1,401 | 3,576 |
+| the same, mean and standard deviation over five realizations | 1,186, 349 | 3,288, 486 |
+| December solstice | 13,745 | 18,779 |
+| the same, over five realizations | 14,000, 3% | 19,170, 563 |
+| visible at the equinox, minutes after sunset | 62 to 106 | 58 to 118 |
+| zero at this latitude | 13 April to 30 August | 25 April to 16 August |
+| plane spread of +/- 30 degrees, equinox and solstice | 5,600 and 8,300 | 7,900 and 11,000 |
+| median elevation, equinox and solstice | 40.0 and 40.6 deg | 35.9 and 38.0 deg |
+| at sunset with a flat V < 6 (`counts.py`) | 11,518 | 16,083 |
+| the same, per 0.1 mag of systematic error | 1,255, 10.9% | 1,538, 9.6% |
+
+The 0.37 magnitude is itself a brightness error of the kind `sensitivity.py`
+measures, and the result is what that script said it would be: the mitigated
+count is steep in magnitude because its satellites sit at the naked-eye limit.
+
+## 7.2 What did not change
+
+- The unmitigated case. zeta = 0.2 x 800 m2 is Boley, Lawler & Rein's, and the
+  case is theirs. With 0.2 x 1,000 m2 it would rise by 4 to 7% at the September
+  equinox and 1 to 2% at the December solstice (flat V < 6, 30 to 90 minutes
+  after sunset). Not applied.
+- The constellation, the sky model, the star counts.
+- The geometry in ORIENTATION.md section 4: power under each attitude law, and
+  who sees the sunlit face of an array.
+- `validate_web.py`: the browser version matches the Python in all 25 cases.
+
+## 7.3 Claims that this reverses or weakens
+
+**"At the equinox the mitigated case stays below the stars."** In the README,
+the FAQ, the evening figure, and in what I have said in public. With the August
+design the equinox peak of about 3,600 compares with 2,376 stars at that moment
+and 2,565 in full darkness, and it is above the star count from 64 to 89
+minutes after sunset. With the scatter between realizations it is fairer to say
+the two are comparable. From the September equinox to the March equinox the
+optimistic case is level with the stars or above them.
+
+**"Good to about one significant figure" (5.2).** The scatter between
+realizations at the equinox is now 15% of the mean where it was 29%. More of
+the population clears the threshold, so plane placement matters less. Two
+significant figures at most.
+
+**The plane spread (5.1).** Across the filed range of spreads the mitigated
+equinox count now moves by a factor of 3.0, where it was 12. The solstice is
+5.8 times the equinox at +/- 10 degrees, where it was 12, and 1.4 times at
++/- 30. The summary range of "roughly 500 to roughly 15,000" becomes roughly
+2,600 to roughly 21,000 between an equinox and the December solstice.
+
+**Boley et al.'s conventions.** The README and FAQ said that under their
+conventions (above 10 degrees, V < 5, Sun at least 6 degrees down) the
+mitigated case is zero at every epoch. `counts_twilight.py` did not print that
+even with the June design: it gave 725 at 38 minutes, falling to zero by 60.
+The V = 5.37 quoted as the brightest mitigated satellite was the brightest at
+the 68-minute peak, not at every epoch. With the August design the script
+gives 1,759 at 38 minutes, 15 at 68 and zero from 75. The text now says what
+the script prints.
+
+## 7.4 What predates this revision
+
+The video (its overlay reads 334 in view and 1,405 over the whole sky for the
+mitigated case), the news coverage listed in the README, and my posts before
+this date were all computed with the June design. They are not withdrawn. They
+answer the question for a 710 m2 spacecraft.
+
+## 7.5 The radiator and the body as surfaces of their own
+
+`surfaces.py`, reported in ORIENTATION.md section 7. A sensitivity; it feeds
+nothing else and changes neither reference case. Its assumptions:
+
+- attitude from SpaceX's drawings and video stills: arrays facing the Sun,
+  wingspan along the orbit, radiator at right angles to the wingspan and
+  edge-on to the Sun. The renderings are credited "Animated by Grok", so the
+  surface finishes in them are not evidence;
+- radiator 160 m2 per face, flat, diffuse, albedo 0.1, 0.5 or 0.9;
+- lit by the sunlit Earth (a uniform diffuse sphere of albedo 0.30, no
+  atmosphere), and by the Sun at sin(eps) of full sunlight on one face if the
+  radiator is turned eps off edge-on. eps is 0, 2 or 5 degrees, the same for
+  every satellite, half of them turned each way;
+- the body as a diffuse sphere of albedo times cross-section 1 or 5 m2;
+- no mirror-like finish, and no shadowing between radiator and arrays.
+
+## 7.6 Smaller things found on the way
+
+- `figure_evening.py` still counted stars from the synthetic sky of `stars.py`
+  (2,831 once dark), which section 4.4 retired for the table. It now counts
+  the real stars, as the table does (about 2,600). Only the dashed star curve
+  moved. With the mitigated curve now crossing it, the two had to agree.
+- ORIENTATION.md said no satellite in the count run had a mirror term brighter
+  than V = -4. With the larger array one geometry reaches -4.0: Sun-pointing
+  arrays within about a degree of the point opposite the Sun, low in the east
+  in bright twilight at the December solstice.
+- Earthshine on the array backs matters more than it did. Under terminator
+  tracking a back of albedo 0.20 nearly doubles the September count, where it
+  added about a quarter with the June design. The mitigated count is steep in
+  brightness, and this is the same effect.

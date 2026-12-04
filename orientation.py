@@ -31,7 +31,7 @@ import twilight as T
 
 N_SATS = 500_000
 RELAX = 10.0
-AREA = 600.0                   # m2 of solar array (AI1: 710 m2 less 110 m2 radiator)
+AREA = 840.0                   # m2 of solar array (AI1: 1,000 m2 less 160 m2 radiator)
 NIGHT_DEG = -6.0               # "night side" = Sun more than 6 deg down
 STEP_MIN = 10                  # as sky_view.peak_minutes
 
@@ -39,8 +39,8 @@ SITES = (("Blacksburg", 37.2, 1), ("Leiden", 52.2, 7), ("65 N", 65.0, 1))
 DATES = ((2026, 9, 22, "Sep equinox"), (2026, 12, 21, "Dec solstice"))
 
 # whole sky, 37.2 N, dark site, README "The season matters" table
-PUBLISHED = {("Sep equinox", "boley"): 37803, ("Sep equinox", "mini"): 1401,
-             ("Dec solstice", "boley"): 62272, ("Dec solstice", "mini"): 13745}
+PUBLISHED = {("Sep equinox", "boley"): 37803, ("Sep equinox", "mini"): 3576,
+             ("Dec solstice", "boley"): 62272, ("Dec solstice", "mini"): 18779}
 
 
 def cases(table):
@@ -310,7 +310,7 @@ def run_back(rho_backs=(0.05, 0.2, 0.5), keys=("fixed30", "limb_night", "opt00")
     cs = [c for c in cases(table) if c[0] in keys]
     lat, bortle = 37.2, 1
     fmt = lambda x: "{:,}".format(int(x))
-    print("Earthshine on the array backs. Blacksburg, dark site, 600 m2.\n"
+    print("Earthshine on the array backs. Blacksburg, dark site, 840 m2.\n"
           "Counts at each case's own evening peak; V is for the back alone.\n")
     for y, mo, d, tag in DATES:
         dec, _ = solar.sun(y, mo, d)
@@ -365,12 +365,12 @@ def run_aim(lat=37.2, minutes=(40, 60, 90), keep=(0.9, 0.5), lobes=(0.0, 1.0, 5.
     directions to the Sun and to the observer. The power kept at that moment is
     cos of the angle between normal and Sun. Count how many could do it while
     keeping at least a given share of their power, and how bright the flash is.
-    600 m2, R = 0.05 with Fresnel's rise, extinction included.
+    840 m2, R = 0.05 with Fresnel's rise, extinction included.
     """
     cons, scale = setup()
     fmt = lambda x: "{:,}".format(int(x))
     rows = []
-    print("Glints aimed at one observer at %.1f N, 600 m2, R = 0.05 (Fresnel).\n" % lat)
+    print("Glints aimed at one observer at %.1f N, 840 m2, R = 0.05 (Fresnel).\n" % lat)
     for y, mo, d, tag in DATES:
         dec, _ = solar.sun(y, mo, d)
         s = L.sun_dir(dec)

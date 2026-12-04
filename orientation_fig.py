@@ -126,18 +126,26 @@ def main():
             # direct labels, once per row
             if j == 0:
                 top = max(yf[0], 1)
-                ax.annotate("Sun-pointing", xy=(xf[0], yf[0]), xytext=(-6, 9),
-                            textcoords="offset points", ha="right", color=GRY,
-                            fontsize=9, **kw)
+                flat = yf[0] < 1.05 * nm      # on the floor: the label goes below
+                if flat:
+                    ax.annotate("Sun-pointing", xy=(xf[0], yf[0]), xytext=(4, -7),
+                                textcoords="offset points", ha="right", va="top",
+                                color=GRY, fontsize=9, **kw)
+                else:                         # clear of the angle labels: below the floor
+                    ax.annotate("Sun-pointing", xy=(xf[0], yf[0]),
+                                xytext=(xf[0] + 0.6, nm / 2.0), ha="right", va="top",
+                                color=GRY, fontsize=9,
+                                arrowprops=dict(arrowstyle="-", color=GRY, lw=0.7,
+                                                alpha=0.5, shrinkB=5), **kw)
                 for k, g in zip(range(1, 6), (10, 20, 30, 45, 60)):
                     ax.annotate("%d\N{DEGREE SIGN}" % g, xy=(xf[k], yf[k]),
                                 xytext=(-3, 6), textcoords="offset points",
                                 ha="right", color=GRY, fontsize=8.5, **kw)
             if j == 2:
                 ax.annotate("terminator tracking,\nnight side only",
-                            xy=(xl[0], yl[0]), xytext=(0, 8), textcoords="offset points",
+                            xy=(xl[0], yl[0]), xytext=(0, 5), textcoords="offset points",
                             ha="center", va="bottom", color=GRY, fontsize=8.5, **kw)
-                ax.annotate("whole orbit", xy=(xl[1], yl[1]), xytext=(-4, 8),
+                ax.annotate("whole orbit", xy=(xl[1], yl[1]), xytext=(-4, 5),
                             textcoords="offset points", ha="left", va="bottom",
                             color=GRY, fontsize=8.5, **kw)
             if j == 1:
@@ -153,7 +161,7 @@ def main():
     fig.text(0.098, 0.955, "Turning the arrays: satellites visible against power kept",
              color="#ffffff", fontsize=17, **({"fontproperties": fb} if fb else {}))
     fig.text(0.098, 0.925,
-             "500,000 satellites, 600 m\N{SUPERSCRIPT TWO} flat arrays, naked eye, whole sky, "
+             "500,000 satellites, 840 m\N{SUPERSCRIPT TWO} flat arrays, naked eye, whole sky, "
              "each case at its evening peak.  Circles: array tilted a fixed angle toward the "
              "zenith, 0 (Sun-pointing) to 60\N{DEGREE SIGN}.  Squares: terminator tracking.\n"
              "Marker: array diffuse albedo 0.05; bar: 0.02 to 0.20 (not validated).  "
@@ -240,8 +248,10 @@ def headline(site="Blacksburg"):
         ax.plot(xl, yl, ls="none", marker="s", ms=6.5, mfc=BG, mec=GRY, mew=1.4, zorder=5)
 
         # direct labels
-        ax.annotate("Sun-pointing", xy=(xf[0], yf[0]), xytext=(-2, 11),
-                    textcoords="offset points", ha="right", color=GRY, fontsize=12.5, **kw)
+        flat = yf[0] < 1.05 * nm          # Sun-pointing sits on the floor: label it below
+        ax.annotate("Sun-pointing", xy=(xf[0], yf[0]), xytext=(4, -10) if flat else (-2, 11),
+                    textcoords="offset points", ha="right", va="top" if flat else "baseline",
+                    color=GRY, fontsize=12.5, **kw)
         k_opt = int(np.argmin(xo))
         sav = 100 - xo[k_opt]
         ax.annotate("terminator tracking", xy=(xl[0], yl[0]), xytext=(0, -10),
@@ -250,17 +260,17 @@ def headline(site="Blacksburg"):
         green = ("tilted only where needed:\nhidden from the whole night\nside for %d%% of power"
                  % round(sav))
         if date == "Sep equinox":
-            ax.text(70.5, 2350, "tilted a fixed angle toward the zenith", color=GRY,
-                    fontsize=12.5, ha="center", va="bottom", **kw)
+            ax.text(82.5, nm / 1.12, "tilted a fixed angle\ntoward the zenith", color=GRY,
+                    fontsize=12.5, ha="center", va="top", **kw)
             for k, g in zip(range(2, 6), (20, 30, 45, 60)):
                 ax.annotate("%d\N{DEGREE SIGN}" % g, xy=(xf[k], yf[k]),
                             xytext=(0, 9), textcoords="offset points", ha="center",
                             color=GRY, fontsize=11.5, **kw)
-            ax.annotate(green, xy=(xo[k_opt], yo[k_opt]), xytext=(84, 5200),
+            ax.annotate(green, xy=(xo[k_opt], yo[k_opt]), xytext=(95.2, 1.6 * nm),
                         color=GRN, fontsize=13.5, ha="center", va="bottom",
                         arrowprops=dict(arrowstyle="-", color=GRN, lw=0.9, shrinkB=6), **kw)
         else:
-            ax.text(56, 15600, "tilted a fixed angle\ntoward the zenith", color=GRY,
+            ax.text(58.5, 1.3 * nm, "tilted a fixed angle\ntoward the zenith", color=GRY,
                     fontsize=12.5, ha="center", va="bottom", **kw)
             for k, g in zip(range(1, 6), (10, 20, 30, 45, 60)):
                 ax.annotate("%d\N{DEGREE SIGN}" % g, xy=(xf[k], yf[k]),
@@ -275,7 +285,7 @@ def headline(site="Blacksburg"):
              color="#ffffff", fontsize=21, **kb)
     fig.text(0.085, 0.895,
              "Satellites visible to the naked eye, whole sky, Blacksburg VA (37 N), dark sky, "
-             "at each case's evening peak.  500,000 orbital data centers, 600 m\N{SUPERSCRIPT TWO} "
+             "at each case's evening peak.  500,000 orbital data centers, 840 m\N{SUPERSCRIPT TWO} "
              "flat solar arrays.",
              color=DIM, fontsize=13, va="top", **kw)
     fig.text(0.085, 0.855,

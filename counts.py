@@ -7,7 +7,7 @@ epochs after sunset. Only the brightness model changes between the columns.
     Model A   Boley, Lawler & Rein 2026 eq 2. Lambertian sphere, zeta = 160 m2.
               Their stated no-mitigation reference.
     Model B   Mallama et al. 2023 measured Gen2 Mini phase function in
-              mitigation mode, offset +1.97 mag for the larger AI1 area.
+              mitigation mode, made 2.34 mag brighter for the larger AI1 area.
               A floor, not a prediction. See README.
 
 Requires numpy only.  python3 counts.py
