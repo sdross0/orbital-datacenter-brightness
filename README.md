@@ -278,7 +278,10 @@ at the equinoxes and 17% at the solstices. Terminator tracking over the whole
 night side costs about a third. Once the sunlit face is hidden, what remains is
 the rest of the spacecraft, which in this calculation is the mitigated case
 above. Orientation of the arrays cannot do better than that, and the array
-optics behind the in-between numbers are not validated.
+optics behind the in-between numbers are not validated. Tilted a few degrees
+the other way, toward the ground, the same arrays would put mirror flashes of
+about magnitude -9 on the night side at almost no cost in power, and could be
+aimed.
 
 Assumptions, tables, glints and caveats are in [ORIENTATION.md](ORIENTATION.md).
 The two cases and every number above are unchanged.
@@ -391,6 +394,7 @@ table above are real, not sampling noise.
 | `orientation.py` | counts against power for each array attitude |
 | `validate_plate.py` | what the Starlink photometry does and does not test in the plate model |
 | `orientation_fig.py`, `orientation_results.csv` | the orientation figures and their numbers |
+| `orientation_angles.py`, `orientation_aim.csv` | the three-angle schematic, and glints aimed at one observer |
 | `ORIENTATION.md` | array orientation against brightness: model, results, caveats |
 | `ASSUMPTIONS.md` | every assumption, its provenance, and what is not modeled |
 

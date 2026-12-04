@@ -840,6 +840,9 @@ New assumptions it introduces, all stated there with their provenance:
   case, whatever the array attitude;
 - "night side" means the Sun more than 6 degrees below the horizon;
 - solar magnitude -26.74 in the plate model, against -26.77 in `lsm.py`.
+- glints aimed on purpose (ORIENTATION.md section 6): the array normal set to
+  bisect the directions to the Sun and to one observer, at the instant
+  computed, with no limit on slew rate or pointing accuracy.
 
 The array optics are not validated. The Starlink Gen2 Mini photometry tests
 the geometry of hiding an array, not how bright an exposed one is.
