@@ -151,7 +151,7 @@ def main():
     fig = plt.figure(figsize=(12.8, 7.2), dpi=200)
     fig.patch.set_facecolor(BG)
     W, X0, GAP = 0.315, 0.012, 0.0215
-    heads = (("1. Face the Sun", TXT), ("2. Tilt up a little", GRN), ("3. Tilt down a little", ORA))
+    heads = (("1. Face the Sun", TXT), ("2. Tilt up, over the night side", GRN), ("3. Tilt down a few degrees", ORA))
     for i, mode in enumerate(("sun", "up", "down")):
         x = X0 + i * (W + GAP)
         ax = fig.add_axes([x, 0.40, W, 0.45])
@@ -174,12 +174,13 @@ def main():
                     "December: about " + about(d[("Dec solstice", "sun")]),
                     "September: about " + about(d[("Sep equinox", "sun")]),
                     "(published bright case: %s and %s)" % (about(d[("Dec solstice", "boley")]), about(d[("Sep equinox", "boley")]))],
-            "up": ["Power: %d%% to %d%% less" % tuple(sav),
+            "up": ["Power: %d%% to %d%% less, over the orbit" % tuple(sav),
+                   "A steep tilt, but only while over the night side.",
                    "What people see is the body only,",
                    "December: about " + about(d[("Dec solstice", "opt00")]),
                    "September: about " + about(d[("Sep equinox", "opt00")]),
                    "(= the published dim case)"],
-            "down": ["Power: about full (tilt 4 to 10 degrees)",
+            "down": ["Power: about full",
                      "Night-side flash: magnitude -9 for a flat",
                      "panel, -6 if slightly wavy (Venus is -4.5),",
                      "on a spot 10 to 20 km wide, about a second",
