@@ -824,3 +824,22 @@ almost entirely a high-sky population, median 40 degrees, with essentially
 nothing below 10. If mitigation works, what remains is not a glow around the
 horizon that you can look away from. It is directly above you, and there is
 less of it.
+
+# Revision 6, 4 December 2026: array orientation
+
+A third calculation, beside the two reference cases and changing neither:
+flat-plate solar arrays under four attitude laws, with visible count against
+orbit-average power. Model, validation and results are in ORIENTATION.md. No
+number above this line changes.
+
+New assumptions it introduces, all stated there with their provenance:
+
+- array area 600 m2 as one flat plate, black back, diffuse albedo of the cell
+  side swept over 0.02 to 0.20, 5% specular with a 1 degree lobe;
+- everything that is not the array front taken to be the mitigated reference
+  case, whatever the array attitude;
+- "night side" means the Sun more than 6 degrees below the horizon;
+- solar magnitude -26.74 in the plate model, against -26.77 in `lsm.py`.
+
+The array optics are not validated. The Starlink Gen2 Mini photometry tests
+the geometry of hiding an array, not how bright an exposed one is.

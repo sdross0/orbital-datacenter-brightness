@@ -264,6 +264,25 @@ available power by 25%. Whether AI1 can or will use the same maneuver has
 not been published. Differences in attitude, geometry, materials, and 
 projected area could therefore produce a different result.
 
+### What array orientation alone can do
+
+Both cases above fix the attitude and ask how bright the result is. A separate
+calculation turns the question around: model the solar arrays as flat plates,
+turn them, and ask how much sky comes back for how much power given up.
+
+![Satellites visible against power kept, Blacksburg](assets/orientation_headline.png)
+
+A flat array has a dark side. Tilted only as far as needed, only where needed,
+it hides its sunlit face from the whole night side for 5% of orbit-average power
+at the equinoxes and 17% at the solstices. Terminator tracking over the whole
+night side costs about a third. Once the sunlit face is hidden, what remains is
+the rest of the spacecraft, which in this calculation is the mitigated case
+above. Orientation of the arrays cannot do better than that, and the array
+optics behind the in-between numbers are not validated.
+
+Assumptions, tables, glints and caveats are in [ORIENTATION.md](ORIENTATION.md).
+The two cases and every number above are unchanged.
+
 ## Constellation
 
 The constellation is constructed from the sun-synchronous groups in Table 1 
@@ -368,6 +387,11 @@ table above are real, not sampling noise.
 | `pano.py` | the whole dome as one panorama, for the app |
 | `viewer.py` | the browser viewer: drag to look around, play the motion |
 | `sky_view.py` | the app's bridge to the same physics the video uses |
+| `plate.py` | flat-plate photometry and array attitude laws, for ORIENTATION.md |
+| `orientation.py` | counts against power for each array attitude |
+| `validate_plate.py` | what the Starlink photometry does and does not test in the plate model |
+| `orientation_fig.py`, `orientation_results.csv` | the orientation figures and their numbers |
+| `ORIENTATION.md` | array orientation against brightness: model, results, caveats |
 | `ASSUMPTIONS.md` | every assumption, its provenance, and what is not modeled |
 
 The ground renderer **is** included: `skymodel.py`, `realstars.py` and
