@@ -32,7 +32,9 @@ its sunlit face. Three results follow, in decreasing order of confidence.
    the Sun reach the ground. Over the night side it would take only a few
    degrees of tilt the other way, toward the ground, at almost no cost in power,
    and the flare would be bright: about magnitude -9 to -10 for a perfectly flat
-   array, about -6 for one wavy by a degree (section 6).
+   array, about -6 for one wavy by a degree (section 6). Done on purpose, an
+   hour after a December sunset about 16,000 satellites above Blacksburg could
+   each aim a flash at it while keeping 90% of their power.
 
 The array optics could not be validated against the Starlink photometry, for a
 reason given in section 3. Read the counts in item 2 as a range.
@@ -297,6 +299,39 @@ Sun's image, 10 to 20 km across at these ranges, and passes in a second or two.
 How often real arrays leave the attitudes above is what sets the rate, and
 nothing published says.
 
+**On purpose.** Scott Manley's point: an operator could also aim the glints
+at the ground. Here every sunlit satellite above the observer's horizon turns its
+array so the mirror ray lands on the observer (the normal bisects the
+directions to the Sun and to the observer), and keeps cos of the angle between
+the normal and the Sun as its share of power at that moment. Blacksburg, at
+the evening times of the count run:
+
+| date | after sunset | Sun at the ground | sunlit and up | could aim, keeping 90% of power | median V, flat / 1 deg / 5 deg lobe | could aim, keeping 50% | median V, flat / 1 deg / 5 deg lobe |
+|---|---|---|---|---|---|---|---|
+| Sep equinox | 40 min | 8.0 deg down | 69,403 | 399 | -10.5 / -6.9 / -3.4 | 39,421 | -8.3 / -4.6 / -1.2 |
+| Sep equinox | 60 min | 11.9 deg down | 64,001 | 0 | | 30,610 | -8.1 / -4.5 / -1.0 |
+| Sep equinox | 90 min | 17.7 deg down | 49,709 | 0 | | 17,435 | -7.5 / -3.8 / -0.4 |
+| Dec solstice | 40 min | 7.1 deg down | 67,122 | 21,548 | -8.6 / -5.0 / -1.5 | 65,715 | -8.4 / -4.7 / -1.3 |
+| Dec solstice | 60 min | 10.8 deg down | 68,454 | 15,660 | -9.1 / -5.5 / -2.0 | 62,160 | -8.6 / -4.9 / -1.5 |
+| Dec solstice | 90 min | 16.4 deg down | 67,504 | 6,996 | -9.8 / -6.1 / -2.6 | 50,664 | -8.6 / -5.0 / -1.5 |
+
+600 m2, R = 0.05 with Fresnel's rise, extinction included; `python3
+orientation.py aim`, which writes `orientation_aim.csv` (also how many are
+brighter than -6). Keeping 90% of the power means the observer lies within 52
+degrees of the Sun's direction as seen from the satellite, so only satellites
+in the sky opposite the Sun qualify. Where the sun-synchronous planes put the
+satellites decides it: an hour after sunset at the September equinox none of
+the 500,000 is in that part of Blacksburg's sky, sunlit or not; at the
+December solstice about 19,800 are, 15,700 of them sunlit. Each satellite
+can put its flash on one spot at a time, the Sun's image, 10 to 20 km across,
+for a second or two; the counts are how many could each be pointed at one
+observer at that moment, not how many flashes one would see. Nothing here says anyone would do it.
+
+![One solar array at three angles](assets/orientation_angles.png)
+
+*`python3 orientation_angles.py`. The power cost and counts are section 5's,
+the flare magnitudes the table above.*
+
 ## 7. Sensitivities and limits
 
 **Earthshine on the array backs.** `python3 orientation.py back`. An array
@@ -345,9 +380,11 @@ of that twice. Uniform Earth albedo 0.30, no atmosphere.
 |---|---|
 | `plate.py` | flat-plate photometry, the four attitude laws, the flare formula |
 | `validate_plate.py` | what the Mallama et al. photometry does and does not test |
-| `orientation.py` | `check`, `power`, `counts`, `back` |
+| `orientation.py` | `check`, `power`, `counts`, `back`, `aim` |
 | `orientation_results.csv` | every count in section 5 |
-| `orientation_fig.py` | the two figures |
+| `orientation_aim.csv` | the aimed glints in section 6 |
+| `orientation_fig.py` | the two count figures |
+| `orientation_angles.py` | the three-angle schematic in section 6 |
 
 ## References
 

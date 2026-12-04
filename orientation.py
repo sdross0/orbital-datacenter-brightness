@@ -14,6 +14,8 @@ array changes. See ORIENTATION.md.
     python3 orientation.py counts    naked-eye counts with the plate model
                                      (writes orientation_results.csv)
     python3 orientation.py back      sensitivity: earthshine on the array backs
+    python3 orientation.py aim       glints aimed on purpose at one observer
+                                     (writes orientation_aim.csv)
 
 Requires numpy.
 """
@@ -355,7 +357,69 @@ def run_back(rho_backs=(0.05, 0.2, 0.5), keys=("fixed30", "limb_night", "opt00")
         print()
 
 
+def run_aim(lat=37.2, minutes=(40, 60, 90), keep=(0.9, 0.5), lobes=(0.0, 1.0, 5.0),
+            out="orientation_aim.csv"):
+    """
+    Glints on purpose. Every sunlit satellite above the observer's horizon
+    turns its array so the mirror ray hits the observer: the normal bisects the
+    directions to the Sun and to the observer. The power kept at that moment is
+    cos of the angle between normal and Sun. Count how many could do it while
+    keeping at least a given share of their power, and how bright the flash is.
+    600 m2, R = 0.05 with Fresnel's rise, extinction included.
+    """
+    cons, scale = setup()
+    fmt = lambda x: "{:,}".format(int(x))
+    rows = []
+    print("Glints aimed at one observer at %.1f N, 600 m2, R = 0.05 (Fresnel).\n" % lat)
+    for y, mo, d, tag in DATES:
+        dec, _ = solar.sun(y, mo, d)
+        s = L.sun_dir(dec)
+        for m, lst, el in evening_times(lat, dec):
+            if m not in minutes:
+                continue
+            r_o, u, e, n_ = L.observer(lat, lst)
+            V = {lb: [] for lb in lobes}
+            pw = []
+            for c in cons:
+                pos, rhat, that, hhat, alt = P.state(c, 0.0)
+                rel = pos - r_o
+                dist = np.linalg.norm(rel, axis=1)
+                dirn = rel / dist[:, None]
+                k = L.sunlit(pos, s) & (dirn @ u > 0.0)
+                if not k.any():
+                    continue
+                nb = s - dirn[k]
+                nb /= np.linalg.norm(nb, axis=1)[:, None]
+                ci = nb @ s
+                R = 0.05 + 0.95 * (1 - ci) ** 5
+                ext = L.K_EXT * L.airmass(np.arcsin(np.clip(dirn[k] @ u, -1, 1)))
+                for lb in lobes:
+                    V[lb].append(P.flare_magnitude(R, AREA, dist[k], cos_i=ci, lobe_deg=lb) + ext)
+                pw.append(ci)
+            pw = np.concatenate(pw)
+            W = {lb: np.concatenate(v) for lb, v in V.items()}
+            up = pw.size * scale
+            print("%s, %d min after sunset (Sun %.1f deg): %s sunlit and up" % (tag, m, el, fmt(up)))
+            for p in keep:
+                k = pw >= p
+                row = {"date": tag, "minutes": m, "sun_el": round(el, 1), "sunlit_up": int(up),
+                       "power_min": p, "count": int(k.sum() * scale)}
+                for lb in lobes:
+                    row["brighter_m6_lobe%g" % lb] = int((k & (W[lb] < -6)).sum() * scale)
+                    row["median_V_lobe%g" % lb] = round(float(np.median(W[lb][k])), 1) if k.any() else ""
+                rows.append(row)
+                print("   power >= %d%%: %8s   median V %s" % (
+                    100 * p, fmt(row["count"]),
+                    "  ".join("%g deg %s" % (lb, row["median_V_lobe%g" % lb] if k.any() else "-")
+                              for lb in lobes)), flush=True)
+    with open(out, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print("\nwrote %s" % out)
+
+
 if __name__ == "__main__":
     stage = sys.argv[1] if len(sys.argv) > 1 else "check"
     {"check": run_check, "power": run_power, "counts": run_counts,
-     "back": run_back}[stage]()
+     "back": run_back, "aim": run_aim}[stage]()
