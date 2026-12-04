@@ -76,14 +76,16 @@ def tilt_down():
 
 def panel(ax, mode):
     ax.set_facecolor(BG); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_xlim(-1.30, 1.02); ax.set_ylim(0.32, 1.75)
+    # drawn with the Sun on the right, shown mirrored: sunlight from the left,
+    # as in the usual Sun-Earth rotating frame
+    ax.set_xlim(1.02, -1.30); ax.set_ylim(0.32, 1.75)
     ax.add_patch(Wedge((0, 0), 1, -90, 90, color=DAY, zorder=1))
     ax.add_patch(Wedge((0, 0), 1, 90, 270, color=NIGHT, zorder=1))
-    for y in (0.45, 0.75, 1.25, 1.55):
+    for y in (0.45, 0.75, 1.58):
         x1 = np.sqrt(1 - y * y) if y < 1 else -1.25
         ax.annotate("", xy=(x1 + 0.03, y), xytext=(1.0, y),
                     arrowprops=dict(arrowstyle="-|>", color=SUN, lw=0.8, alpha=0.4, mutation_scale=8), zorder=2)
-    ax.text(0.98, 1.68, "sunlight", color=SUN, alpha=0.85, fontsize=12, ha="right", va="center", **kw)
+    ax.text(0.98, 1.68, "sunlight", color=SUN, alpha=0.85, fontsize=12, ha="left", va="center", **kw)
     ax.text(0.40, 0.36, "day", color=TXT, fontsize=13, ha="center", **kw)
     ax.text(-0.40, 0.36, "night", color=TXT, fontsize=13, ha="center", **kw)
     q = None
@@ -149,7 +151,7 @@ def main():
     fig = plt.figure(figsize=(12.8, 7.2), dpi=200)
     fig.patch.set_facecolor(BG)
     W, X0, GAP = 0.315, 0.012, 0.0215
-    heads = (("1. Face the Sun", TXT), ("2. Tilt up a little", GRN), ("3. Tilt down a little", ORA))
+    heads = (("1. Face the Sun", TXT), ("2. Tilt up, over the night side", GRN), ("3. Tilt down a few degrees", ORA))
     for i, mode in enumerate(("sun", "up", "down")):
         x = X0 + i * (W + GAP)
         ax = fig.add_axes([x, 0.40, W, 0.45])
@@ -158,26 +160,27 @@ def main():
         if mode == "sun":
             ax.text(-0.27, 0.62, "night side sees\nthe lit face", color=SUN, fontsize=13, ha="center", va="center", **kw)
             e = P + 0.42 * r
-            ax.text(e[0] + 0.02, e[1] + 0.05, "mirror glint\nback to the Sun", color="#ffffff", fontsize=12, va="bottom", **kw)
+            ax.text(e[0] + 0.02, e[1] + 0.05, "mirror glint\nback to the Sun", color="#ffffff", fontsize=12, ha="right", va="bottom", **kw)
         elif mode == "up":
             ax.text(-0.27, 0.62, "night side sees\nonly the dark back", color=TXT, fontsize=13, ha="center", va="center", **kw)
             e = P + 0.42 * r
-            ax.text(e[0] + 0.03, e[1] - 0.02, "glint goes\nto space", color="#ffffff", fontsize=12, va="bottom", **kw)
+            ax.text(e[0] + 0.03, e[1] - 0.02, "glint goes\nto space", color="#ffffff", fontsize=12, ha="right", va="bottom", **kw)
         else:
             ax.text(-0.27, 0.62, "night side sees\nthe lit face", color=SUN, fontsize=13, ha="center", va="center", **kw)
-            ax.text(q[0] + 0.07, q[1] + 0.07, "a flash here", color="#ffffff", fontsize=13, va="bottom", **kw)
+            ax.text(q[0] + 0.07, q[1] + 0.07, "a flash here", color="#ffffff", fontsize=13, ha="right", va="bottom", **kw)
         body = {
             "sun": ["Power: full",
                     "Seen at once from Blacksburg VA,",
                     "December: about " + about(d[("Dec solstice", "sun")]),
                     "September: about " + about(d[("Sep equinox", "sun")]),
                     "(published bright case: %s and %s)" % (about(d[("Dec solstice", "boley")]), about(d[("Sep equinox", "boley")]))],
-            "up": ["Power: %d%% to %d%% less" % tuple(sav),
+            "up": ["Power: %d%% to %d%% less, over the orbit" % tuple(sav),
+                   "A steep tilt, but only while over the night side.",
                    "What people see is the body only,",
                    "December: about " + about(d[("Dec solstice", "opt00")]),
                    "September: about " + about(d[("Sep equinox", "opt00")]),
                    "(= the published dim case)"],
-            "down": ["Power: about full (tilt 4 to 10 degrees)",
+            "down": ["Power: about full",
                      "Night-side flash: magnitude -9 for a flat",
                      "panel, -6 if slightly wavy (Venus is -4.5),",
                      "on a spot 10 to 20 km wide, about a second",
