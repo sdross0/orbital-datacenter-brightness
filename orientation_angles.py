@@ -76,14 +76,16 @@ def tilt_down():
 
 def panel(ax, mode):
     ax.set_facecolor(BG); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_xlim(-1.30, 1.02); ax.set_ylim(0.32, 1.75)
+    # drawn with the Sun on the right, shown mirrored: sunlight from the left,
+    # as in the usual Sun-Earth rotating frame
+    ax.set_xlim(1.02, -1.30); ax.set_ylim(0.32, 1.75)
     ax.add_patch(Wedge((0, 0), 1, -90, 90, color=DAY, zorder=1))
     ax.add_patch(Wedge((0, 0), 1, 90, 270, color=NIGHT, zorder=1))
-    for y in (0.45, 0.75, 1.25, 1.55):
+    for y in (0.45, 0.75, 1.58):
         x1 = np.sqrt(1 - y * y) if y < 1 else -1.25
         ax.annotate("", xy=(x1 + 0.03, y), xytext=(1.0, y),
                     arrowprops=dict(arrowstyle="-|>", color=SUN, lw=0.8, alpha=0.4, mutation_scale=8), zorder=2)
-    ax.text(0.98, 1.68, "sunlight", color=SUN, alpha=0.85, fontsize=12, ha="right", va="center", **kw)
+    ax.text(0.98, 1.68, "sunlight", color=SUN, alpha=0.85, fontsize=12, ha="left", va="center", **kw)
     ax.text(0.40, 0.36, "day", color=TXT, fontsize=13, ha="center", **kw)
     ax.text(-0.40, 0.36, "night", color=TXT, fontsize=13, ha="center", **kw)
     q = None
@@ -158,14 +160,14 @@ def main():
         if mode == "sun":
             ax.text(-0.27, 0.62, "night side sees\nthe lit face", color=SUN, fontsize=13, ha="center", va="center", **kw)
             e = P + 0.42 * r
-            ax.text(e[0] + 0.02, e[1] + 0.05, "mirror glint\nback to the Sun", color="#ffffff", fontsize=12, va="bottom", **kw)
+            ax.text(e[0] + 0.02, e[1] + 0.05, "mirror glint\nback to the Sun", color="#ffffff", fontsize=12, ha="right", va="bottom", **kw)
         elif mode == "up":
             ax.text(-0.27, 0.62, "night side sees\nonly the dark back", color=TXT, fontsize=13, ha="center", va="center", **kw)
             e = P + 0.42 * r
-            ax.text(e[0] + 0.03, e[1] - 0.02, "glint goes\nto space", color="#ffffff", fontsize=12, va="bottom", **kw)
+            ax.text(e[0] + 0.03, e[1] - 0.02, "glint goes\nto space", color="#ffffff", fontsize=12, ha="right", va="bottom", **kw)
         else:
             ax.text(-0.27, 0.62, "night side sees\nthe lit face", color=SUN, fontsize=13, ha="center", va="center", **kw)
-            ax.text(q[0] + 0.07, q[1] + 0.07, "a flash here", color="#ffffff", fontsize=13, va="bottom", **kw)
+            ax.text(q[0] + 0.07, q[1] + 0.07, "a flash here", color="#ffffff", fontsize=13, ha="right", va="bottom", **kw)
         body = {
             "sun": ["Power: full",
                     "Seen at once from Blacksburg VA,",
