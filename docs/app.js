@@ -24,6 +24,9 @@
   // the video's peak brightness at every zoom and screen size.
   var PIX_REF = Math.pow(95.0 * 3600.0 / 1672.0, 2);
   var SIGMA_SAT = 1.0, SIGMA_STAR = 1.15;
+  // Width of the drawn points relative to the video. 1.0 matches the video;
+  // smaller is sharper. Override with &sharp=1 in the link to compare.
+  var SHARP = 0.55;
 
   function $(id) { return document.getElementById(id); }
   function fmt(x) { return Math.round(x).toLocaleString("en-US"); }
@@ -64,6 +67,7 @@
     if ((v = num("fov", 20, 120)) !== null) S.fov = v;
     if ((v = num("el", -10, 89.5)) !== null) { S.el = v; elFromHash = true; }
     if ((v = num("az", 0, 360)) !== null) { S.az = v; autoAim = false; }
+    if ((v = num("sharp", 0.3, 1.5)) !== null) SHARP = v;
   })();
 
   var hashTimer = null;
@@ -185,14 +189,14 @@
   var VS_PTS = "#version 300 es\nprecision highp float;\n" + GLSL_COMMON + "\n" + [
     "layout(location=0) in vec3 aDir; layout(location=1) in float aMag; layout(location=2) in vec3 aCol;",
     "uniform vec3 uFwd, uRight, uUp; uniform vec2 uTan;",
-    "uniform float uFluxK, uSigma, uMaxR;",
+    "uniform float uFluxK, uSigma, uMaxR, uCull;",
     "out float vPeak; out vec3 vCol; out float vSize;",
     "void main() {",
     "  float z = dot(aDir, uFwd);",
     "  float peak = uFluxK * exp2(-1.3287712379549449 * (aMag - 21.7));",
     "  float r = min(uSigma * sqrt(2.0 * log(max(peak / 0.0015, 1.0))), uMaxR);",
     "  float alt = asin(clamp(aDir.z, -1.0, 1.0)) / DEG;",
-    "  bool hide = z <= 0.02 || r < 0.35 || alt < ridge(atan(aDir.x, aDir.y));",
+    "  bool hide = z <= 0.02 || r < uCull || alt < ridge(atan(aDir.x, aDir.y));",
     "  vec2 ndc = vec2(dot(aDir, uRight), dot(aDir, uUp)) / (max(z, 0.02) * uTan);",
     "  gl_Position = hide ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(ndc, 0.0, 1.0);",
     "  vSize = 2.0 * ceil(r) + 1.0;",
@@ -303,7 +307,15 @@
     var ctx = P.skyContext(sa.el, P.BORTLE[S.bortle]);
     var exposure = 0.028 * Math.pow(Math.pow(10, -0.4 * (21.7 - R.szen)), 0.72);
     var direct = floatOK ? 0 : 1;
-    var cssW = W / dpr, sigmaK = Math.max(dpr * clamp(cssW / 1400, 0.5, 1.25), 0.9);
+    // Point spread. The eye resolves about 1 arcmin, far finer than a pixel
+    // at these fields of view, so points are drawn as tight as the screen
+    // allows without shimmering. Peak brightness is unchanged; only the halo
+    // shrinks. The counts are not affected.
+    var cssW = W / dpr, sigmaK = Math.max(SHARP * dpr * clamp(cssW / 1400, 0.5, 1.25), 0.7);
+    // Keep the same set of faint points drawn whatever SHARP is, so the
+    // picture still matches the counts: the cull scales with the width.
+    var sigmaK0 = Math.max(dpr * clamp(cssW / 1400, 0.5, 1.25), 0.9);
+    var cullR = 0.35 * sigmaK / sigmaK0;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, floatOK ? fbo : null);
     gl.viewport(0, 0, W, H);
@@ -327,6 +339,7 @@
     function pts(buffer, n, sigmaRef, colBuf, col) {
       if (!n) return;
       gl.uniform1f(u.uSigma, sigmaRef * sigmaK);
+      gl.uniform1f(u.uCull, cullR);
       gl.uniform1f(u.uFluxK, exposure / PIX_REF / (2 * Math.PI * sigmaRef * sigmaRef));
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
