@@ -102,6 +102,7 @@
   // The night for this latitude and date. Time is minutes after sunset, or
   // after local solar noon where the Sun does not set or rise.
   var N = null;
+  var antiUsed = false;   // has "Look opposite the Sun" been used this visit (it glows until then)
   function computeNight() {
     var ymd = S.date.split("-").map(Number);
     var sun = P.sun(ymd[0], ymd[1], ymd[2]);
@@ -527,6 +528,8 @@
 
     var gi = $("glintInfo"), g = R.e.glint;
     $("glintRow2").style.display = S.glint >= 0 ? "" : "none";
+    $("btnAntiSky").style.display = S.glint >= 0 ? "" : "none";
+    $("btnAntiSky").classList.toggle("cue", S.glint >= 0 && !antiUsed);
     if (!g) gi.textContent = "";
     else if (g.visible < 0.5) gi.innerHTML = "No satellite is flashing visibly at this moment.";
     else gi.innerHTML = "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
@@ -722,25 +725,27 @@
         var md = YEAR_DATES[mi];
         if (!acc) {
           var sun = P.sun(y0, md[0], md[1]), ss = P.sunset(lat, sun.dec);
-          acc = { sun: sun, ss: ss, b: 0, m: -1, mT: null, bT: null, st: {} };
-          // no sunset: the sky never darkens (midnight sun, nothing visible) or there is no evening
-          // to have a peak (polar night: drawn as a gap and named)
-          if (ss.kind !== "normal") { year.data[mi] = { b: 0, m: 0, s: 0, kind: ss.kind }; acc = null; mi++; continue; }
+          // no sunset: either the sky never darkens (midnight sun, nothing visible), or it never
+          // brightens (polar night): no evening to have a peak, so the busiest hour of the whole day,
+          // every 30 minutes from noon, as the night curve runs then
+          if (ss.kind === "midnight_sun") { year.data[mi] = { b: 0, m: 0, s: 0, kind: ss.kind }; mi++; continue; }
+          var polar = ss.kind === "polar_night";
+          acc = { sun: sun, ref: polar ? 12 : ss.lst, polar: polar, b: 0, m: -1, mT: null, bT: null };
         }
-        var lst = acc.ss.lst + minute / 60;
+        var lst = acc.ref + minute / 60;
         if (P.sunAltAz(lat, lst, acc.sun.dec).el <= 0) {
           var e = P.evaluate(c, { lat: lat, lst: lst, dec: acc.sun.dec, art: art, sub: sub, local: false });
           if (e.count.boley > acc.b) { acc.b = e.count.boley; acc.bT = lst; }
           if (e.count.mini > acc.m) { acc.m = e.count.mini; acc.mT = lst; }
         }
-        minute += 10;
-        if (minute > 240) {
+        minute += acc.polar ? 30 : 10;
+        if (minute > (acc.polar ? 1410 : 240)) {
           var tS = acc.m > 0 ? acc.mT : acc.bT, s = 0;
           if (tS !== null) s = P.evaluateStars(stars, { lat: lat, lst: tS, dec: acc.sun.dec, raSun: acc.sun.ra,
                                                         art: art, countOnly: true }).count;
-          year.data[mi] = { b: acc.b, m: Math.max(acc.m, 0), s: s, kind: "normal",
-                            bT: acc.bT === null ? null : Math.round((acc.bT - acc.ss.lst) * 60),
-                            mT: acc.mT === null ? null : Math.round((acc.mT - acc.ss.lst) * 60) };
+          year.data[mi] = { b: acc.b, m: Math.max(acc.m, 0), s: s, kind: acc.polar ? "polar_night" : "normal",
+                            bT: acc.bT === null ? null : Math.round((acc.bT - acc.ref) * 60),
+                            mT: acc.mT === null ? null : Math.round((acc.mT - acc.ref) * 60) };
           acc = null; minute = 0; mi++;
         }
       }
@@ -753,23 +758,14 @@
   }
   // Peaks and lows of the shown model through the year, as buttons. The year is symmetric about the
   // solstices, so there are usually two of each; months are a circle (December runs into January),
-  // a run of equal values counts once (its middle month), and polar-night months are left out.
+  // and a run of equal values counts once (its middle month). Polar-night months count at their
+  // busiest hour of the day.
   function yearExtremes() {
     var k = S.model === "boley" ? "b" : "m", d = year.data, none = { peaks: [], lows: [] };
     if (!year.done) return none;
-    function polar(i) { return !d[i] || d[i].kind === "polar_night"; }
-    // Arcs of months between polar nights (the whole year as a circle when there is none). Polar-night
-    // months have no evening peak to compare, and the sky beside them stays busy, so a month next to
-    // one can be a peak of its arc but never a low.
-    var start = -1, circle = true;
-    for (var i = 0; i < 12; i++) if (polar(i)) { circle = false; if (!polar((i + 1) % 12)) start = (i + 1) % 12; }
+    var circle = true;
     var arcs = [];
-    if (circle) arcs.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-    else if (start >= 0) {
-      var cur = [];
-      for (var j = 0; j < 12; j++) { var m = (start + j) % 12; if (polar(m)) { if (cur.length) arcs.push(cur); cur = []; } else cur.push(m); }
-      if (cur.length) arcs.push(cur);
-    }
+    arcs.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     var peaks = [], lows = [];
     arcs.forEach(function (arc) {
       // runs of equal values (within 1%, or both zero) count as one month: the middle one
@@ -803,8 +799,7 @@
     var tt = !v ? null : v[mine] > 0 ? v[mine + "T"] : v[other] > 0 ? v[other + "T"] : null;
     S.date = S.date.slice(0, 4) + "-" + (md[0] < 10 ? "0" : "") + md[0] + "-" + md[1];
     $("date").value = S.date;
-    if (tt !== null && tt !== undefined) S.t = tt;
-    nightChanged();
+    nightChanged(tt !== null && tt !== undefined ? tt : undefined);
   }
   function drawYearJumps() {
     var box = $("yearJump"), ex = yearExtremes(), html = [];
@@ -825,12 +820,12 @@
     var d = year.data, padT = 10, padB = 20, rug = { m: 8, b: 14, s: 20 };   // rug rows below the axis
     var yBot = h - padB - 26;
     function X(doy) { return g.padL + doy / 365 * g.span; }
-    function shown(i) { return d[i] && d[i].kind !== "polar_night"; }
+    function shown(i) { return !!d[i]; }
     // the scale runs from the power of ten below the smallest count to the one above the largest:
     // a zero has no place on a log scale and is marked under the axis instead
     var vmax = 1, vmin = Infinity;
     d.forEach(function (v) {
-      if (!v || v.kind === "polar_night") return;
+      if (!v) return;
       [v.b, v.m, v.s].forEach(function (x) { if (x >= 1) { vmax = Math.max(vmax, x); vmin = Math.min(vmin, x); } });
     });
     var top = Math.max(2, Math.ceil(Math.log10(vmax * 1.05)));
@@ -844,16 +839,22 @@
       out.push("<text x='" + (g.padL - 6) + "' y='" + (yy + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
         fmt(Math.pow(10, e)) + "</text>");
     }
+    // polar-night months, counted at the busiest hour of the day: a quiet band behind them
+    var anyPolar = false;
+    YEAR_DATES.forEach(function (md, i) {
+      if (!d[i] || d[i].kind !== "polar_night") return;
+      anyPolar = true;
+      var x = X(dayOfYear(md)), x0 = Math.max(g.padL, x - g.span / 24), x1 = Math.min(w - g.padR, x + g.span / 24);
+      out.push("<rect x='" + x0.toFixed(1) + "' y='" + padT + "' width='" + (x1 - x0).toFixed(1) + "' height='" +
+        (yBot - padT + 22) + "' fill='#101726'/>");
+    });
+    $("yearNote").textContent = anyPolar ? "Shaded: polar night, at the busiest hour of the day." : "";
     // the date shown
     var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
     out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + (yBot + 22) + "' stroke='#e8eef8'/>");
     YEAR_DATES.forEach(function (md, i) {
       out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (h - 5) + "' fill='#8b97a8' font-size='10.5' text-anchor='middle'>" +
         MONTH_INITIAL[i] + "</text>");
-      if (d[i] && d[i].kind === "polar_night")
-        out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (padT + 22) + "' fill='#8b97a8' font-size='10' text-anchor='middle' style='paint-order:stroke' stroke='#05070c' stroke-width='4'>" +
-          "polar</text><text x='" + X(dayOfYear(md)) + "' y='" + (padT + 34) + "' fill='#8b97a8' font-size='10' text-anchor='middle' " +
-          "style='paint-order:stroke' stroke='#05070c' stroke-width='4'>night</text>");
     });
     var half = g.span / 24, zeroText = [];
     function line(key, color, dash, width) {
@@ -864,6 +865,13 @@
       });
       if (dd) out.push("<path d='" + dd + "' fill='none' stroke='" + color + "' stroke-width='" + width + "'" +
         (dash ? " stroke-dasharray='3 3'" : "") + "/>");
+      // a month with some whose neighbors have none would draw no line at all: a dot instead
+      YEAR_DATES.forEach(function (md, i) {
+        function has(j) { return j >= 0 && j < 12 && shown(j) && d[j][key] >= 1; }
+        if (has(i) && !has(i - 1) && !has(i + 1))
+          out.push("<circle cx='" + X(dayOfYear(md)).toFixed(1) + "' cy='" + Y(d[i][key]).toFixed(1) + "' r='" +
+            (width + 1.2) + "' fill='" + color + "'/>");
+      });
       // months with none: a bar in the series' color under the axis, and a dotted drop to it from
       // each neighboring month that has some
       var yr = yBot + rug[key], run = null, runs = [];
@@ -940,9 +948,10 @@
     if (resetOrbit !== false) orbitT = 0;
     needEval = true; writeHash();
   }
-  function nightChanged() {
+  function nightChanged(tKeep) {
     var old = N; N = computeNight();
     if (old && old.kind !== N.kind) S.t = N.kind === "normal" ? 80 : 720;
+    if (tKeep !== undefined) S.t = tKeep;
     S.t = clamp(S.t, N.lo, N.hi);
     var tr = $("time"); tr.min = N.lo; tr.max = N.hi; tr.value = S.t;
     startCurve(); drawYear();
@@ -1034,11 +1043,14 @@
     $("grid").addEventListener("change", function () { S.grid = this.checked; dirty = true; });
     $("glint").addEventListener("change", function () { S.glint = Number(this.value); physicsChanged(false); });
     $("glintLobe").addEventListener("change", function () { S.glintLobe = Number(this.value); physicsChanged(false); });
-    $("btnAnti").addEventListener("click", function () {
+    function lookAnti() {
       if (!R) return;
+      antiUsed = true; $("btnAntiSky").classList.remove("cue");
       S.az = mod(R.sun.az / DEG + 180, 360);
       S.el = clamp(-R.sun.el, 15, 60); viewChanged();
-    });
+    }
+    $("btnAnti").addEventListener("click", lookAnti);
+    $("btnAntiSky").addEventListener("click", lookAnti);
     $("motion").addEventListener("change", function () { S.motion = this.value; orbitT = 0; needEval = true; });
     $("btnPlay").addEventListener("click", function () {
       playing = !playing; this.textContent = playing ? "Pause" : "Play";
@@ -1049,6 +1061,8 @@
       var az = P.ringAzimuth(R.e.hist[S.model], S.fov);
       if (az !== null) { S.az = az; viewChanged(); }
     });
+    // iPhones cannot put a page element in fullscreen: no button there
+    if (!$("skywrap").requestFullscreen) $("btnFull").style.display = "none";
     $("btnFull").addEventListener("click", function () {
       var el = $("skywrap");
       if (document.fullscreenElement) document.exitFullscreen();
