@@ -45,7 +45,9 @@ def _font(size):
 
 
 def subsample(cons, n_want, n_full=500_000):
-    """Thin the constellation to n_want satellites by slicing each plane."""
+    """Thin the constellation to n_want satellites: in each plane keep `per` of them,
+    evenly spaced round the orbit (indices floor(i * n / per)). Taking the first
+    `per` instead left each plane with one short arc of satellites."""
     if n_want >= n_full:
         return cons, n_full / L.total_of(cons)
     out = []
@@ -53,7 +55,8 @@ def subsample(cons, n_want, n_full=500_000):
     for c in cons:
         per = max(int(round(c["th0"].shape[1] * frac)), 1)
         d = dict(c)
-        d["th0"] = c["th0"][:, :per]
+        n = c["th0"].shape[1]
+        d["th0"] = c["th0"][:, (np.arange(per) * n) // per]
         d["total"] = c["th0"].shape[0] * per
         out.append(d)
     tot = sum(c["total"] for c in out)

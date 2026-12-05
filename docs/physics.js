@@ -241,7 +241,8 @@
     return { spread: Number(spreadKey), groups: groups, total: total };
   }
 
-  /** sky_view.subsample: first `used` satellites of each plane, and the scale. */
+  /** sky_view.subsample: `used` satellites of each plane, evenly spaced round it (indices
+   *  floor(i per / used)), and the scale. */
   function subsample(cons, nWant) {
     var nFull = 500000, used = [], tot = 0;
     if (nWant >= nFull) {
@@ -345,7 +346,8 @@
         var ct = 1, st = 0;
         if (t !== 0) { ct = Math.cos(nn * t); st = Math.sin(nn * t); }
         var base = p * per;
-        for (var k = 0; k < used; k++) {
+        for (var i = 0; i < used; i++) {
+          var k = used === per ? i : Math.floor(i * per / used);
           var cc = C0[base + k], ss = S0[base + k], c, sn;
           if (t !== 0) { c = cc * ct - ss * st; sn = ss * ct + cc * st; }
           else { c = cc; sn = ss; }
