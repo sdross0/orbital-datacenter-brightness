@@ -45,12 +45,13 @@
   .chip { position: absolute; padding: 2px 4px; font-size: .82rem; color: var(--text); pointer-events: none;
     font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 10px rgba(0,0,0,.8); }
   #chipWhen { top: 10px; left: 10px; }
+  #chipWhen .speed { letter-spacing: .01em; }
   #chipView { top: 10px; right: 10px; text-align: right; }
   #chipCursor { bottom: 10px; left: 10px; color: var(--dim); display: none; }
   @media (max-width: 640px) {
     header { padding: 12px 14px 2px; } h1 { font-size: 1.1rem; } .sub { font-size: .82rem; }
     main { padding: 8px 12px 18px; }
-    #chipView { top: 48px; left: 10px; right: auto; text-align: left; }
+    #chipView { top: 66px; left: 10px; right: auto; text-align: left; }
     #skywrap { height: 50vh; min-height: 280px; }
     #boxWhen .lab { display: none; }
     #skyButtons button { font-size: .78rem; padding: 4px 8px; }
@@ -365,7 +366,8 @@
   equinox moves by about 30%, so read it to one significant figure.</p>
   <p><b>Motion.</b> "Satellites moving" advances the orbits and holds the clock. "The night passing" runs
   the clock and holds the orbits, because at that speed each satellite would lap the sky every few
-  seconds and all you would see is flicker; any one moment of it is statistically the same sky.</p>
+  seconds and all you would see is flicker; any one moment of it is statistically the same sky. While
+  playing, the speed is shown in the corner of the sky, so a screen recording carries it.</p>
   <p><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
   longitude. The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
   in its dark-sky parks), city centers at 8, the brightest class here. Any city at the same latitude sees the same
@@ -391,8 +393,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-05b"></script>
-<script src="physics.js?v=2026-12-05b"></script>
-<script src="app.js?v=2026-12-05b"></script>
+<script src="data.js?v=2026-12-05c"></script>
+<script src="physics.js?v=2026-12-05c"></script>
+<script src="app.js?v=2026-12-05c"></script>
 </body>
 </html>
