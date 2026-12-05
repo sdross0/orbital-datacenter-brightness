@@ -755,16 +755,17 @@
       out.push("<text x='" + (g.padL - 6) + "' y='" + (yy + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
         fmt(Math.pow(10, e)) + "</text>");
     }
+    // the date shown
+    var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
+    out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + (yBot + 22) + "' stroke='#e8eef8'/>");
     YEAR_DATES.forEach(function (md, i) {
       out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (h - 5) + "' fill='#8b97a8' font-size='10.5' text-anchor='middle'>" +
         MONTH_INITIAL[i] + "</text>");
       if (d[i] && d[i].kind === "polar_night")
-        out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (padT + 22) + "' fill='#8b97a8' font-size='10' text-anchor='middle'>" +
-          "polar</text><text x='" + X(dayOfYear(md)) + "' y='" + (padT + 34) + "' fill='#8b97a8' font-size='10' text-anchor='middle'>night</text>");
+        out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (padT + 22) + "' fill='#8b97a8' font-size='10' text-anchor='middle' style='paint-order:stroke' stroke='#05070c' stroke-width='4'>" +
+          "polar</text><text x='" + X(dayOfYear(md)) + "' y='" + (padT + 34) + "' fill='#8b97a8' font-size='10' text-anchor='middle' " +
+          "style='paint-order:stroke' stroke='#05070c' stroke-width='4'>night</text>");
     });
-    // the date shown
-    var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
-    out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + (yBot + 22) + "' stroke='#e8eef8'/>");
     var half = g.span / 24, zeroText = [];
     function line(key, color, dash, width) {
       var dd = "", pen = false;
@@ -882,6 +883,18 @@
     $("date").addEventListener("change", function () {
       if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) { S.date = this.value; nightChanged(); }
     });
+    // step a month at a time, keeping the day of the month (Jan 31 -> Feb 28 -> Mar 31)
+    var monthDay = null;
+    function shiftMonth(k) {
+      var p = S.date.split("-").map(Number), y = p[0], m = p[1] - 1 + k;
+      if (monthDay === null || Math.min(monthDay, 28) > p[2] || (monthDay !== p[2] && p[2] < 28)) monthDay = p[2];
+      y += Math.floor(m / 12); m = mod(m, 12);
+      var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), d = Math.min(monthDay, last);
+      S.date = y + "-" + (m < 9 ? "0" : "") + (m + 1) + "-" + (d < 10 ? "0" : "") + d;
+      $("date").value = S.date; nightChanged();
+    }
+    $("datePrev").addEventListener("click", function () { shiftMonth(-1); });
+    $("dateNext").addEventListener("click", function () { shiftMonth(1); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-md]"), function (b) {
       b.addEventListener("click", function () {
         var md = b.dataset.md.split("-").map(Number), y = S.date.slice(0, 4);

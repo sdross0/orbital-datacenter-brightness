@@ -185,25 +185,28 @@
         <label class="small" for="place">Place</label>
         <select id="place" aria-label="Preset places: sets latitude and light pollution">
           <option value="">Your own (set below)</option>
-          <optgroup label="Dark-sky sites">
-            <option value="19.8|1">Mauna Kea, Hawaii (19.8&deg; N)</option>
-            <option value="41.7|1">Cherry Springs, Pennsylvania (41.7&deg; N)</option>
+          <optgroup label="Dark-sky sites, north to south">
+            <option value="68.4|1">Abisko, Sweden (68.4&deg; N)</option>
             <option value="53.4|4">Lauwersmeer, Netherlands (53.4&deg; N)</option>
-            <option value="58.8|1">Churchill, Manitoba (58.8&deg; N)</option>
+            <option value="41.7|1">Cherry Springs, Pennsylvania (41.7&deg; N)</option>
+            <option value="28.8|1">La Palma, Canary Islands (28.8&deg; N)</option>
+            <option value="19.8|1">Mauna Kea, Hawaii (19.8&deg; N)</option>
             <option value="-30.2|1">Rubin Observatory, Chile (30.2&deg; S)</option>
+            <option value="-44|1">Aoraki Mackenzie, New Zealand (44.0&deg; S)</option>
           </optgroup>
-          <optgroup label="Cities">
-            <option value="19.1|8">Mumbai (19.1&deg; N)</option>
-            <option value="40.7|8">New York (40.7&deg; N)</option>
-            <option value="51.5|8">London (51.5&deg; N)</option>
+          <optgroup label="Cities, north to south">
             <option value="59.3|8">Stockholm (59.3&deg; N)</option>
+            <option value="51.5|8">London (51.5&deg; N)</option>
+            <option value="40.7|8">New York (40.7&deg; N)</option>
+            <option value="19.1|8">Mumbai (19.1&deg; N)</option>
             <option value="-33.9|8">Sydney (33.9&deg; S)</option>
           </optgroup>
         </select>
       </div>
       <div class="row">
         <label class="small" for="lat">Latitude</label>
-        <input type="number" id="lat" min="-89" max="89" step="0.1" aria-label="Latitude in degrees, negative for south">
+        <input type="number" id="lat" min="-90" max="90" step="5" title="The arrows move 5 degrees; type any value"
+          aria-label="Latitude in degrees, negative for south. The arrows move 5 degrees; type any value.">
         <span class="small" id="latNS">&deg; N</span>
         <button id="btnGeo" title="Uses your latitude only. Nothing leaves your browser.">Use my location</button>
       </div>
@@ -225,9 +228,11 @@
           <option value="night">The night passing, 1,440x</option>
         </select>
       </div>
-      <div class="row">
-        <label class="small" for="date">Night beginning</label>
+      <div class="small" style="margin-top:8px"><label for="date">Night beginning</label></div>
+      <div class="row" style="margin-top:3px; flex-wrap:nowrap">
+        <button id="datePrev" title="One month earlier" aria-label="One month earlier">&#9666; month</button>
         <input type="date" id="date">
+        <button id="dateNext" title="One month later" aria-label="One month later">month &#9656;</button>
       </div>
       <div class="row links small">
         <button data-md="3-20">Mar equinox</button><button data-md="6-21">Jun solstice</button>
