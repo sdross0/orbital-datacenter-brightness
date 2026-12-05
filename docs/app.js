@@ -732,63 +732,87 @@
   function drawYear() {
     var svg = $("year");
     if (!svg) return;
-    var w = svg.clientWidth || 600, h = svg.clientHeight || 120, g = yearGeom(w);
-    var padT = 10, padB = 20, zeroGap = 12;
+    var w = svg.clientWidth || 600, h = svg.clientHeight || 140, g = yearGeom(w);
+    var d = year.data, padT = 10, padB = 20, rug = { m: 8, b: 14, s: 20 };   // rug rows below the axis
+    var yBot = h - padB - 26;
     function X(doy) { return g.padL + doy / 365 * g.span; }
-    var vmax = 1;
-    year.data.forEach(function (d) { if (d) vmax = Math.max(vmax, d.b, d.m, d.s); });
-    var top = Math.max(4, Math.ceil(Math.log10(vmax * 1.05)));
-    var yZero = h - padB, yOne = h - padB - zeroGap;
-    function Y(v) { return v < 1 ? yZero : padT + (1 - Math.log10(v) / top) * (yOne - padT); }
+    function shown(i) { return d[i] && d[i].kind !== "polar_night"; }
+    // the scale runs from the power of ten below the smallest count to the one above the largest:
+    // a zero has no place on a log scale and is marked under the axis instead
+    var vmax = 1, vmin = Infinity;
+    d.forEach(function (v) {
+      if (!v || v.kind === "polar_night") return;
+      [v.b, v.m, v.s].forEach(function (x) { if (x >= 1) { vmax = Math.max(vmax, x); vmin = Math.min(vmin, x); } });
+    });
+    var top = Math.max(2, Math.ceil(Math.log10(vmax * 1.05)));
+    var lo = isFinite(vmin) ? Math.floor(Math.log10(vmin)) : top - 2;
+    if (top - lo < 2) lo = top - 2;
+    function Y(v) { return padT + (top - Math.log10(v)) / (top - lo) * (yBot - padT); }
     var out = [];
-    for (var e = 1; e <= top; e++) {
+    for (var e = lo; e <= top; e++) {
       var yy = Y(Math.pow(10, e));
       out.push("<line x1='" + g.padL + "' x2='" + (w - g.padR) + "' y1='" + yy + "' y2='" + yy + "' stroke='#121822'/>");
       out.push("<text x='" + (g.padL - 6) + "' y='" + (yy + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
         fmt(Math.pow(10, e)) + "</text>");
     }
-    out.push("<text x='" + (g.padL - 6) + "' y='" + (yZero + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>0</text>");
     YEAR_DATES.forEach(function (md, i) {
-      var x = X(dayOfYear(md));
-      out.push("<text x='" + x + "' y='" + (h - 5) + "' fill='#8b97a8' font-size='10.5' text-anchor='middle'>" +
+      out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (h - 5) + "' fill='#8b97a8' font-size='10.5' text-anchor='middle'>" +
         MONTH_INITIAL[i] + "</text>");
-    });
-    // the date shown
-    var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
-    out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + yZero + "' stroke='#e8eef8'/>");
-    function line(key, color, dash, width, text, dy) {
-      var d = "", last = null, pen = false;
-      YEAR_DATES.forEach(function (md, i) {
-        var v = year.data[i];
-        if (!v || v.kind === "polar_night") { pen = false; return; }
-        d += (pen ? "L" : "M") + X(dayOfYear(md)).toFixed(1) + " " + Y(v[key]).toFixed(1); pen = true;
-        last = [X(dayOfYear(md)), Y(v[key])];
-      });
-      if (!d) return;
-      out.push("<path d='" + d + "' fill='none' stroke='" + color + "' stroke-width='" + width + "'" +
-        (dash ? " stroke-dasharray='3 3'" : "") + "/>");
-      if (year.done) out.push("<text x='" + (w - g.padR + 10) + "' y='" + (last[1] + 4 + dy) + "' fill='" + color +
-        "' font-size='11'>" + text + "</text>");
-    }
-    var d = year.data;
-    YEAR_DATES.forEach(function (md, i) {
       if (d[i] && d[i].kind === "polar_night")
         out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (padT + 22) + "' fill='#8b97a8' font-size='10' text-anchor='middle'>" +
           "polar</text><text x='" + X(dayOfYear(md)) + "' y='" + (padT + 34) + "' fill='#8b97a8' font-size='10' text-anchor='middle'>night</text>");
     });
-    // keep the three end labels apart (at the last month drawn)
-    var li = 11;
-    while (li > 0 && (!d[li] || d[li].kind === "polar_night")) li--;
-    var ends = year.done ? [["b", Y(d[li].b)], ["m", Y(d[li].m)], ["s", Y(d[li].s)]] : [];
-    ends.sort(function (a, b) { return a[1] - b[1]; });
-    var off = { b: 0, m: 0, s: 0 };
-    for (var k = 1; k < ends.length; k++) {
-      var gap = (ends[k][1] + off[ends[k][0]]) - (ends[k - 1][1] + off[ends[k - 1][0]]);
-      if (gap < 12) off[ends[k][0]] += 12 - gap;
+    // the date shown
+    var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
+    out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + (yBot + 22) + "' stroke='#e8eef8'/>");
+    var half = g.span / 24, zeroText = [];
+    function line(key, color, dash, width) {
+      var dd = "", pen = false;
+      YEAR_DATES.forEach(function (md, i) {
+        if (!shown(i) || d[i][key] < 1) { pen = false; return; }
+        dd += (pen ? "L" : "M") + X(dayOfYear(md)).toFixed(1) + " " + Y(d[i][key]).toFixed(1); pen = true;
+      });
+      if (dd) out.push("<path d='" + dd + "' fill='none' stroke='" + color + "' stroke-width='" + width + "'" +
+        (dash ? " stroke-dasharray='3 3'" : "") + "/>");
+      // months with none: a bar in the series' color under the axis, and a dotted drop to it from
+      // each neighboring month that has some
+      var yr = yBot + rug[key], run = null, runs = [];
+      YEAR_DATES.forEach(function (md, i) {
+        var zero = shown(i) && d[i][key] < 1, x = X(dayOfYear(md));
+        if (zero) { if (!run) run = [x - half, x]; run[1] = x + half; }
+        if ((!zero || i === 11) && run) { runs.push(run); run = null; }
+        if (!zero || !shown(i)) return;
+        [i - 1, i + 1].forEach(function (j) {
+          if (j < 0 || j > 11 || !shown(j) || d[j][key] < 1) return;
+          out.push("<line x1='" + X(dayOfYear(YEAR_DATES[j])).toFixed(1) + "' y1='" + Y(d[j][key]).toFixed(1) +
+            "' x2='" + x.toFixed(1) + "' y2='" + yr + "' stroke='" + color + "' stroke-width='1' stroke-dasharray='1 3'/>");
+        });
+      });
+      runs.forEach(function (r) {
+        out.push("<line x1='" + Math.max(r[0], g.padL).toFixed(1) + "' x2='" + Math.min(r[1], w - g.padR).toFixed(1) +
+          "' y1='" + yr + "' y2='" + yr + "' stroke='" + color + "' stroke-width='3'/>");
+      });
+      if (runs.length) zeroText.push([key, color, yr]);
     }
-    line("s", "#cfd8e8", true, 1.2, "stars", off.s);
-    line("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3, "optimistic mitigation", off.m);
-    line("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3, "no mitigation", off.b);
+    line("s", "#cfd8e8", true, 1.2);
+    line("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
+    line("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3);
+    // labels in the right margin: each series at its last month drawn, kept apart
+    if (year.done) {
+      var names = { b: "no mitigation", m: "optimistic mitigation", s: "stars" };
+      var colors = { b: "#ff9a3c", m: "#7ab8ff", s: "#cfd8e8" }, ends = [];
+      ["b", "m", "s"].forEach(function (k) {
+        for (var i = 11; i >= 0; i--) if (shown(i) && d[i][k] >= 1) { ends.push([k, Y(d[i][k])]); return; }
+      });
+      ends.sort(function (p, q) { return p[1] - q[1]; });
+      for (var k = 1; k < ends.length; k++) if (ends[k][1] - ends[k - 1][1] < 12) ends[k][1] = ends[k - 1][1] + 12;
+      ends.forEach(function (en) {
+        out.push("<text x='" + (w - g.padR + 10) + "' y='" + (en[1] + 4) + "' fill='" + colors[en[0]] +
+          "' font-size='11'>" + names[en[0]] + "</text>");
+      });
+      if (zeroText.length) out.push("<text x='" + (w - g.padR + 10) + "' y='" + (yBot + 17) +
+        "' fill='#8b97a8' font-size='11'>none visible</text>");
+    }
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.innerHTML = out.join("");
   }

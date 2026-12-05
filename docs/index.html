@@ -26,7 +26,14 @@
   h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 4px; letter-spacing: .005em; }
   .sub { color: var(--dim); margin: 0; max-width: 64rem; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; padding: 10px 22px 22px; }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) {
+    /* one column: the time controls go right under the sky, then the numbers, then the rest */
+    main { display: flex; flex-direction: column; gap: 0; }
+    main > section, main > aside { display: contents; }
+    #skywrap { order: 1; } #boxWhen { order: 2; border-top: 0; padding-top: 10px; } #boxNums { order: 3; border-top: 1px solid var(--rule); padding-top: 12px; }
+    #curveBox { order: 4; border-top: 1px solid var(--rule); } #yearBox { order: 5; } #boxWhere { order: 6; }
+    #boxModel { order: 7; } #boxGlint { order: 8; } #boxMore { order: 9; }
+  }
 
   /* ---------- the sky */
   #skywrap { position: relative; width: 100%; height: min(68vh, 760px); min-height: 360px;
@@ -41,9 +48,11 @@
   #chipView { top: 10px; right: 10px; text-align: right; }
   #chipCursor { bottom: 10px; left: 10px; color: var(--dim); display: none; }
   @media (max-width: 640px) {
-    header { padding: 14px 14px 4px; } h1 { font-size: 1.2rem; } main { padding: 8px 12px 18px; }
-    #chipView { top: auto; bottom: 52px; right: 10px; }
-    #skywrap { height: 62vh; }
+    header { padding: 12px 14px 2px; } h1 { font-size: 1.1rem; } .sub { font-size: .82rem; }
+    main { padding: 8px 12px 18px; }
+    #chipView { top: 48px; left: 10px; right: auto; text-align: left; }
+    #skywrap { height: 50vh; min-height: 280px; }
+    #boxWhen .lab { display: none; }
     #skyButtons button { font-size: .78rem; padding: 4px 8px; }
   }
   #skyButtons { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; }
@@ -96,7 +105,7 @@
   #ratio { margin: 8px 0 0; font-size: .95rem; }
   #curve { width: 100%; height: 150px; display: block; cursor: crosshair; }
   #curveBox { border-top: 0; padding-top: 10px; }
-  #year { width: 100%; height: 130px; display: block; cursor: pointer; }
+  #year { width: 100%; height: 150px; display: block; cursor: pointer; }
   details summary { cursor: pointer; color: var(--dim); font-size: .85rem; }
   details[open] summary { margin-bottom: 8px; }
 
@@ -156,7 +165,7 @@
   </section>
 
   <aside>
-    <div class="box">
+    <div class="box" id="boxNums">
       <div class="lab">Visible at this moment</div>
       <table class="num">
         <thead><tr><th></th><th>whole sky</th><th>in this view</th></tr></thead>
@@ -169,7 +178,7 @@
       <p id="ratio"></p>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
-    <div class="box">
+    <div class="box" id="boxWhere">
       <div class="lab">Where</div>
       <div class="row">
         <label class="small" for="place">Place</label>
@@ -200,12 +209,14 @@
       <div class="small" style="margin-top:6px">A place sets latitude and light pollution. Longitude does not
         matter (see the notes).</div>
     </div>
-    <div class="box">
+    <div class="box" id="boxWhen">
       <div class="lab">When</div>
-      <input type="range" id="time" min="0" max="720" step="1" aria-label="Time of night">
-      <div class="readout" id="timeReadout"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button id="btnPlay" style="min-width:4.2rem">Play</button>
+        <input type="range" id="time" min="0" max="720" step="1" aria-label="Time of night" style="flex:1">
+      </div>
+      <div class="readout" id="timeReadout" style="margin-top:4px"></div>
       <div class="row">
-        <button id="btnPlay">Play</button>
         <select id="motion" aria-label="What moves">
           <option value="sats1">Satellites moving, real time</option>
           <option value="sats10">Satellites moving, 10x</option>
@@ -222,7 +233,7 @@
         <button data-md="9-22">Sep equinox</button><button data-md="12-21">Dec solstice</button>
       </div>
     </div>
-    <div class="box">
+    <div class="box" id="boxModel">
       <div class="lab">Brightness model</div>
       <div class="seg" id="modelSeg">
         <button data-model="boley">No mitigation</button>
@@ -231,7 +242,7 @@
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
     </div>
-    <div class="box">
+    <div class="box" id="boxGlint">
       <div class="lab">Glints from the solar arrays <span class="small">(trial)</span></div>
       <div class="row">
         <label class="small" for="glint">Pointing error</label>
@@ -254,7 +265,7 @@
       <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed a little off the Sun.
         Watch in real time, looking opposite the Sun, near sunset or sunrise in winter. How it works: the notes.</p>
     </div>
-    <div class="box">
+    <div class="box" id="boxMore">
       <details>
         <summary>More settings</summary>
         <div class="row">
