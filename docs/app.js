@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-09-27";
+  var VERSION = "2026-12-05";
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -18,7 +18,7 @@
   var BORTLE_NAMES = { 1: "1, pristine dark site", 2: "2, dark site", 3: "3, rural",
     4: "4, rural to suburban", 5: "5, suburban", 6: "6, bright suburban",
     7: "7, suburban to urban", 8: "8, city" };
-  var MOTION = { sats10: { kind: "sats", speed: 10 }, sats60: { kind: "sats", speed: 60 },
+  var MOTION = { sats1: { kind: "sats", speed: 1 }, sats10: { kind: "sats", speed: 10 }, sats60: { kind: "sats", speed: 60 },
                  night: { kind: "night", speed: 1440 } };
   // frame.py reference: 95 degrees across 1,672 pixels. Point sources keep
   // the video's peak brightness at every zoom and screen size.
@@ -46,8 +46,11 @@
   function fatal(msg) { var f = $("fatal"); f.textContent = msg; f.hidden = false; }
 
   // ------------------------------------------------------------- state
-  var S = { lat: 37.2, date: todayISO(), t: 80, model: "boley", bortle: 1, n: 500000,
-            spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10" };
+  // Which brightness model shows first is chosen at random, so neither is presented as the
+  // expected outcome; a shared link keeps the one it was made with (m=).
+  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", bortle: 1, n: 500000,
+            spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
+            glint: -1, glintLobe: 0 };
   var autoAim = true, elFromHash = false;
 
   (function readHash() {
@@ -68,6 +71,8 @@
     if ((v = num("el", -10, 89.5)) !== null) { S.el = v; elFromHash = true; }
     if ((v = num("az", 0, 360)) !== null) { S.az = v; autoAim = false; }
     if ((v = num("sharp", 0.3, 1.5)) !== null) SHARP = v;
+    if ([0, 0.5, 1, 2, 5].indexOf(parseFloat(q.g)) >= 0) S.glint = parseFloat(q.g);
+    if (q.gw === "1" || q.gw === "0") S.glintLobe = Number(q.gw);
   })();
 
   var hashTimer = null;
@@ -76,7 +81,8 @@
     hashTimer = setTimeout(function () {
       var s = "lat=" + S.lat + "&date=" + S.date + "&t=" + Math.round(S.t) + "&m=" + S.model +
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
-        "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov);
+        "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
+        (S.glint >= 0 ? "&g=" + S.glint + "&gw=" + S.glintLobe : "");
       history.replaceState(null, "", "#" + s);
     }, 300);
   }
@@ -96,6 +102,7 @@
   // The night for this latitude and date. Time is minutes after sunset, or
   // after local solar noon where the Sun does not set or rise.
   var N = null;
+  var antiUsed = false;   // has "Look opposite the Sun" been used this visit (it glows until then)
   function computeNight() {
     var ymd = S.date.split("-").map(Number);
     var sun = P.sun(ymd[0], ymd[1], ymd[2]);
@@ -116,7 +123,8 @@
   var R = null, orbitT = 0;
   function evaluateNow() {
     var c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle];
-    var opts = { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: art, sub: sub, local: true };
+    var opts = { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: art, sub: sub, local: true,
+                 glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG } : null };
     var e = P.evaluate(c, opts);
     var st = P.evaluateStars(stars, { lat: S.lat, lst: lstNow(), dec: N.dec, raSun: N.ra, art: art });
     var sa = P.sunAltAz(S.lat, lstNow(), N.dec);
@@ -376,6 +384,30 @@
   function drawOverlay(cam) {
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.clearRect(0, 0, W, H);
+    // Glints: the GL points keep their physical peak brightness, which a
+    // screen cannot show for a flash of magnitude -5 to -12. A glow, sized by
+    // magnitude, marks them. Drawn, not measured.
+    var gd = R && R.e.glint && R.e.glint.draw;
+    if (gd && gd.n) {
+      octx.globalCompositeOperation = "lighter";
+      for (var gi = 0; gi < gd.n; gi += 4) {
+        var dv = [gd.a[gi], gd.a[gi + 1], gd.a[gi + 2]], V = gd.a[gi + 3];
+        var altg = Math.asin(clamp(dv[2], -1, 1)) / DEG, azg = Math.atan2(dv[0], dv[1]);
+        if (altg < ridgeDeg(azg)) continue;
+        var pp = project(cam, dv);
+        if (!pp) continue;
+        var rad = clamp(2.5 * Math.pow(10, -0.1 * (V - 2)), 2.5, 20) * dpr;
+        var a0 = clamp(0.3 + 0.05 * (2 - V), 0.3, 0.85);
+        var grd = octx.createRadialGradient(pp[0], pp[1], 0, pp[0], pp[1], rad);
+        grd.addColorStop(0, "rgba(255,255,250," + a0 + ")");
+        grd.addColorStop(0.1, "rgba(255,250,235," + (0.6 * a0) + ")");
+        grd.addColorStop(0.3, "rgba(255,240,220," + (0.1 * a0) + ")");
+        grd.addColorStop(1, "rgba(255,240,220,0)");
+        octx.fillStyle = grd;
+        octx.beginPath(); octx.arc(pp[0], pp[1], rad, 0, 2 * Math.PI); octx.fill();
+      }
+      octx.globalCompositeOperation = "source-over";
+    }
     var fs = Math.round(12.5 * dpr);
     octx.font = fs + "px system-ui, -apple-system, Helvetica, Arial, sans-serif";
     octx.textAlign = "center"; octx.textBaseline = "top";
@@ -479,6 +511,7 @@
 
     var msg = $("msg"), show = "";
     if (N.kind === "midnight_sun") show = "The Sun does not set here on this date. The sky never gets dark enough to see these.";
+    else if (R.e.glint) show = "";              // glint mode: flashes come and go; the panel below says how many
     else if (el > -3 && nSel < 0.5) show = "The sky is still too bright. Move later into the night.";
     else if (nSel < 0.5 && curve.done) {
       var anyTonight = Object.keys(curve.data).some(function (t) {
@@ -492,6 +525,17 @@
       else show = "Nothing from " + name + " is visible at this moment. The curve below shows when it is.";
     }
     msg.textContent = show; msg.style.display = show ? "block" : "none";
+
+    var gi = $("glintInfo"), g = R.e.glint;
+    $("glintRow2").style.display = S.glint >= 0 ? "" : "none";
+    $("btnAntiSky").style.display = S.glint >= 0 ? "" : "none";
+    $("btnAntiSky").classList.toggle("cue", S.glint >= 0 && !antiUsed);
+    if (!g) gi.textContent = "";
+    else if (g.visible < 0.5) gi.innerHTML = "No satellite is flashing visibly at this moment.";
+    else gi.innerHTML = "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
+      fmt(g.brighter0) + " brighter than magnitude 0, " + fmt(g.brighter4) +
+      " brighter than Venus (&minus;4). Brightest " + (g.brightest < 0 ? "&minus;" : "") +
+      Math.abs(g.brightest).toFixed(1) + ".";
 
     var aimable = R.e.hist[S.model] && P.ringAzimuth(R.e.hist[S.model], S.fov) !== null;
     $("btnAim").disabled = !aimable;
@@ -540,7 +584,7 @@
       curve.done = i >= order.length;
       $("curveStatus").textContent = curve.done ? "" : "computing… " + Math.round(100 * i / order.length) + "%";
       if (curve.done || performance.now() - lastDraw > 250) { drawCurve(); lastDraw = performance.now(); }
-      if (curve.done) updatePanels();
+      if (curve.done) { updatePanels(); startYear(); }
       if (!curve.done) setTimeout(work, 0);
     }
     setTimeout(work, 0);
@@ -556,12 +600,25 @@
       if (half === null || t <= half) { if (!eve || v > eve.v) eve = { t: t, v: v }; }
       else { if (!morn || v > morn.v) morn = { t: t, v: v }; }
     });
-    return { eve: eve, morn: morn };
+    // the low: the least between the two peaks (the whole curve where there is one peak); where
+    // that is a stretch with none visible, its middle
+    var lo = eve ? eve.t : N.lo, hi = morn ? morn.t : N.hi, low = null;
+    if (eve && morn) {
+      var vmin = Infinity;
+      ts.forEach(function (t) { if (t >= lo && t <= hi) vmin = Math.min(vmin, curve.data[t][k]); });
+      var at = ts.filter(function (t) { return t >= lo && t <= hi && curve.data[t][k] <= vmin; });
+      if (at.length) low = { t: at[Math.floor(at.length / 2)], v: vmin };
+    } else if (eve) {
+      var vm = Infinity, best = [];
+      ts.forEach(function (t) { var v = curve.data[t][k]; if (v < vm) { vm = v; best = [t]; } else if (v === vm) best.push(t); });
+      if (best.length) low = { t: best[Math.floor(best.length / 2)], v: vm };
+    }
+    return { eve: eve, morn: morn, low: low };
   }
 
   function drawCurve() {
     var svg = $("curve"), w = svg.clientWidth || 600, h = svg.clientHeight || 130;
-    var padL = 54, padR = 20, padT = 8, padB = 22;
+    var padL = 54, padR = 20, padT = 14, padB = 22;
     var ts = Object.keys(curve.data).map(Number).sort(function (a, b) { return a - b; });
     function X(t) { return padL + (t - N.lo) / (N.hi - N.lo) * (w - padL - padR); }
     var vmax = 1;
@@ -573,7 +630,7 @@
     yt.forEach(function (v) {
       var y = Y(v);
       out.push("<line x1='" + padL + "' x2='" + (w - padR) + "' y1='" + y + "' y2='" + y +
-        "' stroke='#1b2230' stroke-width='1'/>");
+        "' stroke='#121822' stroke-width='1'/>");
       out.push("<text x='" + (padL - 6) + "' y='" + (y + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
         fmt(v) + "</text>");
     });
@@ -609,14 +666,257 @@
     path("s", "#cfd8e8", true, 1.2);
     path("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
     path("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3);
+    // labels on the data, not in a legend. Each satellite curve is named where its evening
+    // stretch ends, in the empty middle of the night; the stars at the middle, above their line.
+    var placed = [];
+    function label(key, text, color) {
+      var pt = null, half = (N.lo + N.hi) / 2, started = false;
+      for (var i = 0; i < ts.length; i++) {
+        var v = curve.data[ts[i]][key];
+        if (key === "s") { if (v >= 1 && (!pt || Math.abs(ts[i] - half) < Math.abs(pt[0] - half))) pt = [ts[i], v]; continue; }
+        if (v >= 1) { pt = [ts[i], v]; started = true; }
+        else if (started) break;
+      }
+      if (!pt) return;
+      var x = X(pt[0]), y = Y(pt[1]), anchor = "start", wtxt = 6.2 * text.length;
+      if (key === "s") { anchor = "middle"; y -= 6; }
+      else { x += 6; y += 4; if (x + wtxt > w - padR) { x -= 12; anchor = "end"; } }
+      var x0 = anchor === "start" ? x : anchor === "end" ? x - wtxt : x - wtxt / 2, x1 = x0 + wtxt;
+      for (var tries = 0; tries < 6 && placed.some(function (b) {
+        return x0 < b[1] && x1 > b[0] && y - 10 < b[3] && y + 2 > b[2]; }); tries++) y -= 13;
+      placed.push([x0, x1, y - 10, y + 2]);
+      out.push("<text x='" + x.toFixed(1) + "' y='" + y.toFixed(1) + "' fill='" + color + "' font-size='11' text-anchor='" +
+        anchor + "' style='paint-order:stroke' stroke='#05070c' stroke-width='3'>" + text + "</text>");
+    }
+    label("b", "no mitigation", "#ff9a3c");
+    label("m", "optimistic mitigation", "#7ab8ff");
+    label("s", "stars", "#cfd8e8");
     var xc = X(S.t);
     out.push("<line x1='" + xc + "' x2='" + xc + "' y1='" + padT + "' y2='" + (h - padB) + "' stroke='#e8eef8' stroke-width='1'/>");
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.innerHTML = out.join("");
     var pk = curvePeaks();
-    $("btnPeakEve").disabled = !pk.eve; $("btnPeakMorn").disabled = !pk.morn;
+    $("btnPeakEve").disabled = !pk.eve; $("btnPeakMorn").disabled = !pk.morn; $("btnLow").disabled = !pk.low;
+    $("btnLow").textContent = N.kind === "normal" ? "Overnight low" : "Low";
     $("btnPeakEve").textContent = N.kind === "normal" ? "Evening peak" : "Peak";
     $("btnPeakMorn").style.display = N.kind === "normal" ? "" : "none";
+  }
+
+  // ------------------------------------------------- through the year
+  // The evening peak on twelve dates, as seasonal.py computes it: whole sky, minutes 0 to 240
+  // after sunset in steps of 10, each model at its own peak, the stars at the mitigated peak.
+  // It depends on latitude, light pollution and the constellation, not on the date.
+  var YEAR_DATES = [[1, 20], [2, 19], [3, 20], [4, 20], [5, 21], [6, 21], [7, 22], [8, 22], [9, 22],
+                    [10, 23], [11, 22], [12, 21]];
+  var MONTH_INITIAL = "JFMAMJJASOND";
+  var year = { key: null, data: [], job: 0, done: false };
+  function dayOfYear(md) { return (Date.UTC(2026, md[0] - 1, md[1]) - Date.UTC(2026, 0, 1)) / 864e5; }
+  function yearKey() { return [S.lat, S.bortle, S.n, S.spread].join("|"); }
+  function startYear() {
+    var key = yearKey();
+    if (key === year.key) { drawYear(); return; }
+    year = { key: key, data: [], job: year.job + 1, done: false };
+    var job = year.job, c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle];
+    var lat = S.lat, y0 = Number(S.date.slice(0, 4)), mi = 0, minute = 0, acc = null, lastDraw = 0;
+    function work() {
+      if (job !== year.job) return;
+      var t0 = performance.now();
+      while (mi < 12 && performance.now() - t0 < 14) {
+        var md = YEAR_DATES[mi];
+        if (!acc) {
+          var sun = P.sun(y0, md[0], md[1]), ss = P.sunset(lat, sun.dec);
+          // no sunset: either the sky never darkens (midnight sun, nothing visible), or it never
+          // brightens (polar night): no evening to have a peak, so the busiest hour of the whole day,
+          // every 30 minutes from noon, as the night curve runs then
+          if (ss.kind === "midnight_sun") { year.data[mi] = { b: 0, m: 0, s: 0, kind: ss.kind }; mi++; continue; }
+          var polar = ss.kind === "polar_night";
+          acc = { sun: sun, ref: polar ? 12 : ss.lst, polar: polar, b: 0, m: -1, mT: null, bT: null };
+        }
+        var lst = acc.ref + minute / 60;
+        if (P.sunAltAz(lat, lst, acc.sun.dec).el <= 0) {
+          var e = P.evaluate(c, { lat: lat, lst: lst, dec: acc.sun.dec, art: art, sub: sub, local: false });
+          if (e.count.boley > acc.b) { acc.b = e.count.boley; acc.bT = lst; }
+          if (e.count.mini > acc.m) { acc.m = e.count.mini; acc.mT = lst; }
+        }
+        minute += acc.polar ? 30 : 10;
+        if (minute > (acc.polar ? 1410 : 240)) {
+          var tS = acc.m > 0 ? acc.mT : acc.bT, s = 0;
+          if (tS !== null) s = P.evaluateStars(stars, { lat: lat, lst: tS, dec: acc.sun.dec, raSun: acc.sun.ra,
+                                                        art: art, countOnly: true }).count;
+          year.data[mi] = { b: acc.b, m: Math.max(acc.m, 0), s: s, kind: acc.polar ? "polar_night" : "normal",
+                            bT: acc.bT === null ? null : Math.round((acc.bT - acc.ref) * 60),
+                            mT: acc.mT === null ? null : Math.round((acc.mT - acc.ref) * 60) };
+          acc = null; minute = 0; mi++;
+        }
+      }
+      year.done = mi >= 12;
+      $("yearStatus").textContent = year.done ? "" : "computing… " + Math.round(100 * mi / 12) + "%";
+      if (year.done || performance.now() - lastDraw > 400) { drawYear(); lastDraw = performance.now(); }
+      if (!year.done) setTimeout(work, 0);
+    }
+    setTimeout(work, 0);
+  }
+  // Peaks and lows of the shown model through the year, as buttons. The year is symmetric about the
+  // solstices, so there are usually two of each; months are a circle (December runs into January),
+  // and a run of equal values counts once (its middle month). Polar-night months count at their
+  // busiest hour of the day.
+  function yearExtremes() {
+    var k = S.model === "boley" ? "b" : "m", d = year.data, none = { peaks: [], lows: [] };
+    if (!year.done) return none;
+    var circle = true;
+    var arcs = [];
+    arcs.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    var peaks = [], lows = [];
+    arcs.forEach(function (arc) {
+      // runs of equal values (within 1%, or both zero) count as one month: the middle one
+      var runs = [];
+      arc.forEach(function (m) {
+        var v = d[m][k], r = runs[runs.length - 1];
+        if (r && (v === r.v || (r.v > 0 && Math.abs(v - r.v) <= 0.01 * r.v))) r.m.push(m); else runs.push({ v: v, m: [m] });
+      });
+      if (circle && runs.length > 1) {
+        var f = runs[0], l = runs[runs.length - 1];
+        if (f.v === l.v || (l.v > 0 && Math.abs(f.v - l.v) <= 0.01 * l.v)) { runs.shift(); l.m = l.m.concat(f.m); }
+      }
+      var n = runs.length;
+      if (n < 2) return;
+      runs.forEach(function (r, j) {
+        var a = circle ? runs[(j - 1 + n) % n].v : (j > 0 ? runs[j - 1].v : null),
+            b = circle ? runs[(j + 1) % n].v : (j < n - 1 ? runs[j + 1].v : null),
+            mid = r.m[Math.floor((r.m.length - 1) / 2)], edge = a === null || b === null;
+        if ((a === null || r.v > a) && (b === null || r.v > b)) peaks.push({ i: mid, v: r.v });
+        if (!edge && r.v < a && r.v < b) lows.push({ i: mid, v: r.v, from: r.m[0], to: r.m[r.m.length - 1] });
+      });
+    });
+    peaks.sort(function (p, q) { return q.v - p.v; }); lows.sort(function (p, q) { return p.v - q.v; });
+    function byMonth(p, q) { return p.i - q.i; }
+    return { peaks: peaks.slice(0, 2).sort(byMonth), lows: lows.slice(0, 2).sort(byMonth) };
+  }
+  var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function goMonth(i) {
+    var md = YEAR_DATES[i], v = year.data[i], mine = S.model === "boley" ? "b" : "m", other = mine === "b" ? "m" : "b";
+    // the strip is read at each month's evening peak; where this model shows none, at the other's
+    var tt = !v ? null : v[mine] > 0 ? v[mine + "T"] : v[other] > 0 ? v[other + "T"] : null;
+    S.date = S.date.slice(0, 4) + "-" + (md[0] < 10 ? "0" : "") + md[0] + "-" + md[1];
+    $("date").value = S.date;
+    nightChanged(tt !== null && tt !== undefined ? tt : undefined);
+  }
+  function drawYearJumps() {
+    var box = $("yearJump"), ex = yearExtremes(), html = [];
+    function btn(p, kind) {
+      var name = MONTH_SHORT[p.i];
+      if (kind === "low" && p.v === 0 && p.to !== p.from) name = MONTH_SHORT[p.from] + "&ndash;" + MONTH_SHORT[p.to] + " (none)";
+      return "<button data-ym='" + p.i + "' data-yk='" + kind + "'>" + name + "</button>";
+    }
+    if (ex.peaks.length) html.push((ex.peaks.length > 1 ? "peaks " : "peak ") + ex.peaks.map(function (p) { return btn(p, "peak"); }).join(""));
+    if (ex.lows.length) html.push((ex.lows.length > 1 ? "lows " : "low ") + ex.lows.map(function (p) { return btn(p, "low"); }).join(""));
+    box.innerHTML = html.join(" &middot; ");
+  }
+  function yearGeom(w) { var padL = 54, padR = 150; return { padL: padL, padR: padR, span: w - padL - padR }; }
+  function drawYear() {
+    var svg = $("year");
+    if (!svg) return;
+    var w = svg.clientWidth || 600, h = svg.clientHeight || 140, g = yearGeom(w);
+    var d = year.data, padT = 10, padB = 20, rug = { m: 8, b: 14, s: 20 };   // rug rows below the axis
+    var yBot = h - padB - 26;
+    function X(doy) { return g.padL + doy / 365 * g.span; }
+    function shown(i) { return !!d[i]; }
+    // the scale runs from the power of ten below the smallest count to the one above the largest:
+    // a zero has no place on a log scale and is marked under the axis instead
+    var vmax = 1, vmin = Infinity;
+    d.forEach(function (v) {
+      if (!v) return;
+      [v.b, v.m, v.s].forEach(function (x) { if (x >= 1) { vmax = Math.max(vmax, x); vmin = Math.min(vmin, x); } });
+    });
+    var top = Math.max(2, Math.ceil(Math.log10(vmax * 1.05)));
+    var lo = isFinite(vmin) ? Math.floor(Math.log10(vmin)) : top - 2;
+    if (top - lo < 2) lo = top - 2;
+    function Y(v) { return padT + (top - Math.log10(v)) / (top - lo) * (yBot - padT); }
+    var out = [];
+    for (var e = lo; e <= top; e++) {
+      var yy = Y(Math.pow(10, e));
+      out.push("<line x1='" + g.padL + "' x2='" + (w - g.padR) + "' y1='" + yy + "' y2='" + yy + "' stroke='#121822'/>");
+      out.push("<text x='" + (g.padL - 6) + "' y='" + (yy + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
+        fmt(Math.pow(10, e)) + "</text>");
+    }
+    // polar-night months, counted at the busiest hour of the day: a quiet band behind them
+    var anyPolar = false;
+    YEAR_DATES.forEach(function (md, i) {
+      if (!d[i] || d[i].kind !== "polar_night") return;
+      anyPolar = true;
+      var x = X(dayOfYear(md)), x0 = Math.max(g.padL, x - g.span / 24), x1 = Math.min(w - g.padR, x + g.span / 24);
+      out.push("<rect x='" + x0.toFixed(1) + "' y='" + padT + "' width='" + (x1 - x0).toFixed(1) + "' height='" +
+        (yBot - padT + 22) + "' fill='#101726'/>");
+    });
+    $("yearNote").textContent = anyPolar ? "Shaded: polar night, at the busiest hour of the day." : "";
+    // the date shown
+    var ymd = S.date.split("-").map(Number), xd = X(dayOfYear([ymd[1], ymd[2]]));
+    out.push("<line x1='" + xd + "' x2='" + xd + "' y1='" + padT + "' y2='" + (yBot + 22) + "' stroke='#e8eef8'/>");
+    YEAR_DATES.forEach(function (md, i) {
+      out.push("<text x='" + X(dayOfYear(md)) + "' y='" + (h - 5) + "' fill='#8b97a8' font-size='10.5' text-anchor='middle'>" +
+        MONTH_INITIAL[i] + "</text>");
+    });
+    var half = g.span / 24, zeroText = [];
+    function line(key, color, dash, width) {
+      var dd = "", pen = false;
+      YEAR_DATES.forEach(function (md, i) {
+        if (!shown(i) || d[i][key] < 1) { pen = false; return; }
+        dd += (pen ? "L" : "M") + X(dayOfYear(md)).toFixed(1) + " " + Y(d[i][key]).toFixed(1); pen = true;
+      });
+      if (dd) out.push("<path d='" + dd + "' fill='none' stroke='" + color + "' stroke-width='" + width + "'" +
+        (dash ? " stroke-dasharray='3 3'" : "") + "/>");
+      // a month with some whose neighbors have none would draw no line at all: a dot instead
+      YEAR_DATES.forEach(function (md, i) {
+        function has(j) { return j >= 0 && j < 12 && shown(j) && d[j][key] >= 1; }
+        if (has(i) && !has(i - 1) && !has(i + 1))
+          out.push("<circle cx='" + X(dayOfYear(md)).toFixed(1) + "' cy='" + Y(d[i][key]).toFixed(1) + "' r='" +
+            (width + 1.2) + "' fill='" + color + "'/>");
+      });
+      // months with none: a bar in the series' color under the axis, and a dotted drop to it from
+      // each neighboring month that has some
+      var yr = yBot + rug[key], run = null, runs = [];
+      YEAR_DATES.forEach(function (md, i) {
+        var zero = shown(i) && d[i][key] < 1, x = X(dayOfYear(md));
+        if (zero) { if (!run) run = [x - half, x]; run[1] = x + half; }
+        if ((!zero || i === 11) && run) { runs.push(run); run = null; }
+        if (!zero || !shown(i)) return;
+        [i - 1, i + 1].forEach(function (j) {
+          if (j < 0 || j > 11 || !shown(j) || d[j][key] < 1) return;
+          var xe = Math.min(Math.max(j < i ? x - half : x + half, g.padL), w - g.padR);   // the end of the bar
+          out.push("<line x1='" + X(dayOfYear(YEAR_DATES[j])).toFixed(1) + "' y1='" + Y(d[j][key]).toFixed(1) +
+            "' x2='" + xe.toFixed(1) + "' y2='" + yr + "' stroke='" + color + "' stroke-width='1' stroke-dasharray='1 3'/>");
+        });
+      });
+      runs.forEach(function (r) {
+        out.push("<line x1='" + Math.max(r[0], g.padL).toFixed(1) + "' x2='" + Math.min(r[1], w - g.padR).toFixed(1) +
+          "' y1='" + yr + "' y2='" + yr + "' stroke='" + color + "' stroke-width='3'/>");
+      });
+      if (runs.length) zeroText.push([key, color, yr]);
+      if (runs.length && zeroText.length === 1)
+        out.push("<text x='" + (g.padL - 6) + "' y='" + (yBot + 18) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>0</text>");
+    }
+    line("s", "#cfd8e8", true, 1.2);
+    line("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
+    line("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3);
+    // labels in the right margin: each series at its last month drawn, kept apart
+    if (year.done) {
+      var names = { b: "no mitigation", m: "optimistic mitigation", s: "stars" };
+      var colors = { b: "#ff9a3c", m: "#7ab8ff", s: "#cfd8e8" }, ends = [];
+      ["b", "m", "s"].forEach(function (k) {
+        for (var i = 11; i >= 0; i--) if (shown(i) && d[i][k] >= 1) { ends.push([k, Y(d[i][k])]); return; }
+      });
+      ends.sort(function (p, q) { return p[1] - q[1]; });
+      for (var k = 1; k < ends.length; k++) if (ends[k][1] - ends[k - 1][1] < 12) ends[k][1] = ends[k - 1][1] + 12;
+      ends.forEach(function (en) {
+        out.push("<text x='" + (w - g.padR + 10) + "' y='" + (en[1] + 4) + "' fill='" + colors[en[0]] +
+          "' font-size='11'>" + names[en[0]] + "</text>");
+      });
+      if (zeroText.length) out.push("<text x='" + (w - g.padR + 10) + "' y='" + (yBot + 17) +
+        "' fill='#8b97a8' font-size='11'>none visible</text>");
+    }
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.innerHTML = out.join("");
+    drawYearJumps();
   }
 
   // -------------------------------------------------------- the loop
@@ -648,12 +948,13 @@
     if (resetOrbit !== false) orbitT = 0;
     needEval = true; writeHash();
   }
-  function nightChanged() {
+  function nightChanged(tKeep) {
     var old = N; N = computeNight();
     if (old && old.kind !== N.kind) S.t = N.kind === "normal" ? 80 : 720;
+    if (tKeep !== undefined) S.t = tKeep;
     S.t = clamp(S.t, N.lo, N.hi);
     var tr = $("time"); tr.min = N.lo; tr.max = N.hi; tr.value = S.t;
-    startCurve();
+    startCurve(); drawYear();
     physicsChanged();
   }
   function viewChanged() { dirty = true; updatePanels(); writeHash(); }
@@ -666,7 +967,8 @@
     $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
     $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
     $("motion").value = S.motion;
-    latHint();
+    $("glint").value = String(S.glint); $("glintLobe").value = String(S.glintLobe);
+    latHint(); placeSync();
     function segUpdate() {
       Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
         b.classList.toggle("on", b.dataset.model === S.model);
@@ -680,6 +982,18 @@
     $("date").addEventListener("change", function () {
       if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) { S.date = this.value; nightChanged(); }
     });
+    // step a month at a time, keeping the day of the month (Jan 31 -> Feb 28 -> Mar 31)
+    var monthDay = null;
+    function shiftMonth(k) {
+      var p = S.date.split("-").map(Number), y = p[0], m = p[1] - 1 + k;
+      if (monthDay === null || Math.min(monthDay, 28) > p[2] || (monthDay !== p[2] && p[2] < 28)) monthDay = p[2];
+      y += Math.floor(m / 12); m = mod(m, 12);
+      var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), d = Math.min(monthDay, last);
+      S.date = y + "-" + (m < 9 ? "0" : "") + (m + 1) + "-" + (d < 10 ? "0" : "") + d;
+      $("date").value = S.date; nightChanged();
+    }
+    $("datePrev").addEventListener("click", function () { shiftMonth(-1); });
+    $("dateNext").addEventListener("click", function () { shiftMonth(1); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-md]"), function (b) {
       b.addEventListener("click", function () {
         var md = b.dataset.md.split("-").map(Number), y = S.date.slice(0, 4);
@@ -690,26 +1004,34 @@
     $("lat").addEventListener("change", function () {
       var v = parseFloat(this.value);
       if (!isFinite(v)) { this.value = S.lat; return; }
-      S.lat = Math.round(clamp(v, -89, 89) * 10) / 10; this.value = S.lat; latHint(); nightChanged();
+      S.lat = Math.round(clamp(v, -89, 89) * 10) / 10; this.value = S.lat; latHint(); placeSync(); nightChanged();
+    });
+    $("place").addEventListener("change", function () {
+      if (!this.value) return;
+      var v = this.value.split("|");
+      S.lat = Number(v[0]); S.bortle = Number(v[1]);
+      $("lat").value = S.lat; $("bortle").value = S.bortle;
+      $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
+      latHint(); nightChanged();
     });
     $("btnGeo").addEventListener("click", function () {
       var btn = this;
       if (!navigator.geolocation) { btn.textContent = "Not available"; return; }
       btn.textContent = "Locating…";
       navigator.geolocation.getCurrentPosition(function (pos) {
-        S.lat = Math.round(pos.coords.latitude * 10) / 10; $("lat").value = S.lat; latHint();
+        S.lat = Math.round(pos.coords.latitude * 10) / 10; $("lat").value = S.lat; latHint(); placeSync();
         btn.textContent = "Use my location"; nightChanged();
       }, function () { btn.textContent = "Location unavailable"; },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 });
     });
     Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
       b.addEventListener("click", function () {
-        S.model = b.dataset.model; segUpdate(); dirty = true; updatePanels(); drawCurve(); writeHash();
+        S.model = b.dataset.model; segUpdate(); dirty = true; updatePanels(); drawCurve(); drawYear(); writeHash();
       });
     });
     $("bortle").addEventListener("input", function () {
       S.bortle = Number(this.value); $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
-      startCurve(); physicsChanged();
+      placeSync(); startCurve(); physicsChanged();
     });
     $("nsats").addEventListener("change", function () { S.n = Number(this.value); startCurve(); physicsChanged(); });
     $("spread").addEventListener("change", function () {
@@ -719,6 +1041,16 @@
       S.fov = Number(this.value); $("fovOut").textContent = Math.round(S.fov) + "°"; viewChanged();
     });
     $("grid").addEventListener("change", function () { S.grid = this.checked; dirty = true; });
+    $("glint").addEventListener("change", function () { S.glint = Number(this.value); physicsChanged(false); });
+    $("glintLobe").addEventListener("change", function () { S.glintLobe = Number(this.value); physicsChanged(false); });
+    function lookAnti() {
+      if (!R) return;
+      antiUsed = true; $("btnAntiSky").classList.remove("cue");
+      S.az = mod(R.sun.az / DEG + 180, 360);
+      S.el = clamp(-R.sun.el, 15, 60); viewChanged();
+    }
+    $("btnAnti").addEventListener("click", lookAnti);
+    $("btnAntiSky").addEventListener("click", lookAnti);
     $("motion").addEventListener("change", function () { S.motion = this.value; orbitT = 0; needEval = true; });
     $("btnPlay").addEventListener("click", function () {
       playing = !playing; this.textContent = playing ? "Pause" : "Play";
@@ -729,6 +1061,8 @@
       var az = P.ringAzimuth(R.e.hist[S.model], S.fov);
       if (az !== null) { S.az = az; viewChanged(); }
     });
+    // iPhones cannot put a page element in fullscreen: no button there
+    if (!$("skywrap").requestFullscreen) $("btnFull").style.display = "none";
     $("btnFull").addEventListener("click", function () {
       var el = $("skywrap");
       if (document.fullscreenElement) document.exitFullscreen();
@@ -741,6 +1075,19 @@
     }
     $("btnPeakEve").addEventListener("click", function () { jump("eve"); });
     $("btnPeakMorn").addEventListener("click", function () { jump("morn"); });
+    $("btnLow").addEventListener("click", function () { jump("low"); });
+    $("yearJump").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (b) goMonth(Number(b.dataset.ym));
+    });
+    $("year").addEventListener("click", function (ev) {
+      var r = this.getBoundingClientRect(), g = yearGeom(r.width), doy = (ev.clientX - r.left - g.padL) / g.span * 365;
+      var best = 0;
+      YEAR_DATES.forEach(function (d, i) { if (Math.abs(dayOfYear(d) - doy) < Math.abs(dayOfYear(YEAR_DATES[best]) - doy)) best = i; });
+      var d = YEAR_DATES[best];
+      S.date = S.date.slice(0, 4) + "-" + (d[0] < 10 ? "0" : "") + d[0] + "-" + d[1];
+      $("date").value = S.date; nightChanged();
+    });
     $("curve").addEventListener("click", function (ev) {
       var svg = this, r = svg.getBoundingClientRect(), w = r.width, padL = 54, padR = 20;
       var t = N.lo + (ev.clientX - r.left - padL) / (w - padL - padR) * (N.hi - N.lo);
@@ -803,9 +1150,17 @@
 
     new ResizeObserver(resize).observe(wrap);
     document.addEventListener("fullscreenchange", resize);
-    window.addEventListener("resize", function () { drawCurve(); });
+    window.addEventListener("resize", function () { drawCurve(); drawYear(); });
   }
 
+  // The place menu shows a preset only while latitude and light pollution both match it.
+  function placeSync() {
+    var sel = $("place"), want = S.lat + "|" + S.bortle, hit = "";
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (o.value && o.value.split("|").map(Number).join("|") === want) hit = o.value;
+    });
+    sel.value = hit;
+  }
   function latHint() {
     $("latNS").textContent = "\u00B0 " + (S.lat >= 0 ? "N" : "S") + (S.lat < 0 ? " (" + Math.abs(S.lat) + "\u00B0 south)" : "");
   }

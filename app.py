@@ -26,7 +26,7 @@ st.set_page_config(page_title="Orbital data centers in the night sky",
 # Bump this whenever the physics changes. A stale copy of this app once showed
 # satellites in August that the corrected model says are not there, and there
 # was no way to tell from the screen which version had produced the picture.
-VERSION = "2026-08-16"
+VERSION = "2026-12-04"
 
 # The panorama runs all the way to the zenith. Satellites do pass through it,
 # and it is the darkest part of the sky, so it is where they show up best.
@@ -396,8 +396,9 @@ with a 10 degree spread in ascending node. The roughly half of the filing near
 
 **Optimistic mitigation** uses the measured on-orbit brightness of a Starlink
 Gen2 Mini in its darkening mode (Mallama et al. 2023, arXiv:2306.06657),
-scaled up for AI1's larger area. It assumes mitigation transfers to a
-spacecraft roughly six times bigger, which is an assumption, not a measurement.
+scaled up for AI1's larger area (1,000 m2, SpaceX's August 2026 design). It
+assumes mitigation transfers to a spacecraft roughly nine times bigger, which is
+an assumption, not a measurement.
 
 **Season matters more than you would guess**, especially for the optimistic
 model. Near a solstice the geometry front-lights the satellites at small phase

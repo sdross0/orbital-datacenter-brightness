@@ -16,14 +16,18 @@ hardware, scaled up for the larger spacecraft.
 
 So the blue column is not the optimistic-because-hopeful case. It is the
 optimistic-because-measured case. The open question is whether that
-performance transfers to a satellite roughly six times larger with a
+performance transfers to a satellite roughly nine times larger with a
 different shape.
 
 ## Musk said the radiator is knife-edge to the Sun. Doesn't that solve it?
 
-Reference is the video you can find at the SpaceX Starmind site: https://www.spacex.com/spacexai/starmind
+Reference is the video you can find at the SpaceX Starmind site: https://www.spacex.com/spacexsi/starmind
 
-[![Proposed Starmind AI1 satellite](assets/Starmind-AI1-satellite.png)](https://www.spacex.com/spacexai/starmind)
+[![Proposed Starmind AI1 satellite](assets/Starmind-AI1-satellite.png)](https://www.spacex.com/spacexsi/starmind)
+
+*The June 2026 design, from that video. The page's text now gives the August
+2026 design: 75 m wingspan, 30 m deployed height, a 160 m2 radiator and a
+210 kW array. The numbers in this repository use the August design.*
 
 It's a good design choice. The
 same description has the solar arrays held face-on to the Sun, and the
@@ -31,6 +35,12 @@ arrays are the large area. A radiator presenting its edge contributes very
 little reflecting surface either way. The array orientation is what drives
 the brightness, and pointing arrays at the Sun is what a data center in
 orbit has to do to make power.
+
+How exactly the edge is held matters. ORIENTATION.md, section 7, treats the
+radiator as a surface of its own. Held exactly edge-on to the Sun it is lit only
+by the Earth and adds at most about 10% to the mitigated count. Turned 2
+degrees off edge-on, with a gray or white finish, it adds thousands. The finish
+and the pointing accuracy are not published.
 
 
 
@@ -86,9 +96,9 @@ threshold. Correcting for how bright the twilight sky actually is
 (`twilight.py`), nothing is visible in either case for roughly the first 25
 minutes after sunset. The unmitigated count then climbs to a peak near 68
 minutes and is still around 18,000 two hours out, reaching zero at about
-3 hours 20 minutes. At an equinox the mitigated count never exceeds about
-1,400, which is fewer than the stars visible at the same moment, and is gone
-by two hours.
+3 hours 20 minutes. At an equinox the mitigated count peaks at about 3,600,
+about level with the stars visible at the same moment, and is gone by two
+hours.
 
 So the effect does not land at sunset, when nobody could see it anyway. It
 lands in the window when the sky is dark enough to observe.
@@ -106,18 +116,18 @@ model at its own peak:
 
 | date | unmitigated | mitigated | stars | mitigated visible for |
 |---|---|---|---|---|
-| Mar equinox | 37,568 | 1,334 | 2,527 | 42 min |
+| Mar equinox | 37,568 | 3,514 | 2,527 | 58 min |
 | Jun solstice | 759 | 0 | 917 | not at all |
-| Sep equinox | 37,803 | 1,401 | 2,376 | 44 min |
-| Dec solstice | 62,272 | **13,745** | 2,602 | **118 min** |
+| Sep equinox | 37,803 | 3,576 | 2,376 | 58 min |
+| Dec solstice | 62,272 | **18,779** | 2,602 | **130 min** |
 
-*Mitigated equinox figures in this table are single-realisation values and carry about 30% scatter from the random placement of orbital planes; read them as one significant figure. See section 5.2 of ASSUMPTIONS.md.*
+*Mitigated equinox figures in this table are single-realisation values and carry about 15% scatter from the random placement of orbital planes; read them to two significant figures at most. See section 5.2 and Revision 7 of ASSUMPTIONS.md.*
 
-Between about 13 April and 30 August the mitigated case is never visible at
+Between about 25 April and 16 August the mitigated case is never visible at
 all from this latitude, because those satellites spend the night in Earth's
-shadow. From October through February it exceeds the star count, by roughly
-five to one near the December solstice, and stays up for close to three hours
-rather than forty minutes.
+shadow. From September through March it matches or exceeds the star count, by
+roughly seven to one near the December solstice, and is visible for about two
+hours rather than one.
 
 The mechanism is phase angle. A dawn-dusk orbit is fixed relative to the
 day-night line but not relative to the Sun's declination, so the
@@ -129,7 +139,9 @@ in reflected light, and it falls almost entirely on the mitigated column
 because the idealized Lambertian sphere has a much weaker phase dependence.
 
 **This corrects something I said publicly.** I described the optimistic case
-as staying below the star count. It does at an equinox. It is not a floor, and
+as staying below the star count. With the June 2026 design of AI1 it did at an
+equinox. With the August design, used here since December 2026, it is about
+level with the stars even then. It is not a floor, and
 its own seasonal range is larger than the gap between the two models on the
 date the video shows. Run `seasonal.py` to reproduce the table.
 
@@ -144,7 +156,7 @@ December solstice a quarter are, and the ring reaches the zenith. "On the
 horizon" describes where most of them are, not where they stop.
 
 The optimistic column runs the other way, which surprises most people. Its
-median is 40 degrees and essentially none of it is below 10. A faint satellite
+median is 36 to 38 degrees and none of it is below 10. A faint satellite
 only clears the naked-eye limit when it is close, and close means overhead,
 since range and atmospheric extinction both punish the low ones. **The better
 the mitigation, the higher in the sky the survivors sit.** If mitigation works,
@@ -159,9 +171,9 @@ constellation comes from SpaceX's filing; that one is inherited from Boley et
 al.'s "relaxed" case at +/- 10 degrees, while SpaceX filed +/- 30.
 
 It barely touches the unmitigated column and it moves the mitigated column by
-about a factor of twelve at an equinox. It also damps the seasonal swing: at
-+/- 10 the optimistic case is roughly twelve times larger at the December
-solstice than at an equinox, and at the filed +/- 30 it is only about 1.5 times
+about a factor of three at an equinox. It also damps the seasonal swing: at
++/- 10 the optimistic case is roughly six times larger at the December
+solstice than at an equinox, and at the filed +/- 30 it is only about 1.4 times
 larger. Run `raan_sensitivity.py`, and see section 5.1 of ASSUMPTIONS.md for
 what that does to claims made in earlier versions of this repository.
 
@@ -242,7 +254,7 @@ into separate points higher up. It is geometry, not a rendering effect.
 
 Averaged a different way, over all satellites visible anywhere above the
 horizon at sunset, the density works out to 3.2 per square degree under the
-no-mitigation model and 0.56 under the mitigated one.
+no-mitigation model and 0.78 under the mitigated one.
 
 Run `spacing.py` to reproduce these.
 
@@ -254,9 +266,9 @@ question is which loses more.
 
 | limiting magnitude | site | stars | no-mitigation | mitigated |
 |---|---|---|---|---|
-| V < 6 | dark rural | 1,612 | 66,316 | 11,518 |
-| V < 5 | outer suburb | 515 | 59,035 | 3,026 |
-| V < 4 | suburban | 165 | 46,270 | 206 |
+| V < 6 | dark rural | 1,612 | 66,316 | 16,082 |
+| V < 5 | outer suburb | 515 | 59,035 | 5,395 |
+| V < 4 | suburban | 165 | 46,270 | 1,052 |
 | V < 3 | inner city | 59 | 33,663 | 0 |
 
 Light pollution separates the two models rather than equalising them. The
@@ -268,11 +280,13 @@ The same holds with the twilight correction applied. At the unmitigated peak,
 
 | site | naked-eye limit | unmitigated | mitigated | stars | ratio |
 |---|---|---|---|---|---|
-| pristine, Bortle 1 | 5.89 | 27,567 | 550 | 1,394 | 20:1 |
-| rural, Bortle 3 | 5.64 | 26,784 | 191 | 1,052 | 25:1 |
-| rural/suburban, Bortle 4 | 5.46 | 26,036 | 36 | 872 | 30:1 |
-| suburban, Bortle 5 | 5.06 | 24,557 | 0 | 553 | 44:1 |
+| pristine, Bortle 1 | 5.89 | 27,567 | 2,092 | 1,394 | 20:1 |
+| rural, Bortle 3 | 5.64 | 26,784 | 792 | 1,052 | 25:1 |
+| rural/suburban, Bortle 4 | 5.46 | 26,036 | 435 | 872 | 30:1 |
+| suburban, Bortle 5 | 5.06 | 24,557 | 27 | 553 | 44:1 |
 | city, Bortle 8 | 3.49 | 13,995 | 0 | 94 | 149:1 |
+
+The ratio is unmitigated satellites to stars.
 
 Stars fall away faster than bright satellites do, so the satellites become a
 larger share of what is left, not a smaller one. Kyba et al. (2023, Science
@@ -304,16 +318,18 @@ at sunset:
 
 | systematic error | unmitigated | optimistic mitigated |
 |---|---|---|
-| 0.5 mag brighter | 68,283 | 18,570 |
-| 0.1 mag brighter | 66,771 | 12,716 |
-| as modeled | 66,316 | 11,518 |
-| 0.1 mag fainter | 65,848 | 10,210 |
-| 0.5 mag fainter | 63,656 | 6,364 |
-| 1.0 mag fainter | 59,035 | 3,026 |
+| 0.5 mag brighter | 68,283 | 24,396 |
+| 0.1 mag brighter | 66,771 | 18,042 |
+| as modeled | 66,316 | 16,083 |
+| 0.1 mag fainter | 65,848 | 14,746 |
+| 0.5 mag fainter | 63,656 | 9,832 |
+| 1.0 mag fainter | 59,035 | 5,396 |
 
 Locally that is about 445 satellites per 0.1 mag in the unmitigated case,
-0.7% of its count, against about 1,255 per 0.1 mag in the mitigated case,
-10.9% of its count.
+0.7% of its count, against about 1,540 per 0.1 mag in the mitigated case,
+9.6% of its count. The December 2026 move from the June to the August design
+of AI1 is a case in point: 0.37 magnitude brighter, and the mitigated equinox
+peak went from about 1,400 to about 3,600.
 
 The reason is where each population sits relative to the naked-eye
 threshold. Unmitigated, the satellites are far brighter than V = 6, so
@@ -348,9 +364,11 @@ It also reports counts under the stricter conventions of Boley, Lawler & Rein:
 satellites above 10 degrees elevation rather than merely above the horizon,
 V < 5 rather than V < 6, and counts shown only once the Sun is 6 degrees or
 more below the horizon. Those are the numbers to compare against their paper.
-Under their conventions the unmitigated peak is about 24,000 and the mitigated
-case is zero at every epoch, because the brightest mitigated satellite
-anywhere in the constellation is V = 5.37.
+Under their conventions the unmitigated count at the 68-minute peak is about
+24,000 and the mitigated count is 15, zero from 75 minutes on; the brightest
+mitigated satellite at the peak is V = 5.00. Earlier in twilight, where a flat
+V < 5 is deeper than the sky allows, the mitigated count under those
+conventions is about 1,800 at 38 minutes.
 
 ## Isn't the simulation just tuned to look alarming?
 

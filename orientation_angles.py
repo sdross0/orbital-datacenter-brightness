@@ -181,7 +181,7 @@ def main():
                    "September: about " + about(d[("Sep equinox", "opt00")]),
                    "(= the published dim case)"],
             "down": ["Power: about full",
-                     "Night-side flash: magnitude -9 for a flat",
+                     "Night-side flash: magnitude -9.5 for a flat",
                      "panel, -6 if slightly wavy (Venus is -4.5),",
                      "on a spot 10 to 20 km wide, about a second",
                      "or two. Each satellite can aim at one place."],

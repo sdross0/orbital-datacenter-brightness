@@ -3,12 +3,15 @@ The evening, plotted: how many satellites are visible to the unaided eye as a
 function of time after sunset, under both brightness models, against the stars.
 
 A table cannot show this well. The mitigated case is visible for only about
-44 minutes, and the two models peak at different times, so anything coarser
+an hour, and the two models peak at different times, so anything coarser
 than a few minutes hides the shape.
 
 The naked-eye limit is recomputed at every step from the solar elevation
 (twilight.py), so the curves fold together three things: the sky darkening,
 the satellites entering eclipse, and the geometry of the ring.
+
+Stars are the real ones above Blacksburg on the date (sky_view, HYG catalogue),
+as in the README's table.
 
 Writes assets/evening.png. Requires numpy and matplotlib.
 """
@@ -20,7 +23,8 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 import lsm as L
 import twilight as T
-import stars as ST
+import sky_view as SV
+import solar
 
 N_SATS, LAT, DEC = 500_000, 37.23, 0.0
 MINS = np.arange(0.0, 201.0, 2.0)
@@ -41,8 +45,8 @@ def font(bold=False):
 def sweep():
     cons = L.build_sso(N_SATS, relax_deg=10.0)
     scale = N_SATS / L.total_of(cons)
-    alt_s, az_s, mag_s = ST.sample_sky(m_limit=7.5)
-    V_star = mag_s + L.K_EXT * L.airmass(alt_s)
+    dec_s, ra_s = solar.sun(2026, 9, 22)
+    sunset = solar.sunset_lst(37.2, dec_s)
     s = L.sun_dir(DEC)
     un, mi, st, vl = [], [], [], []
     for m in MINS:
@@ -61,7 +65,7 @@ def sweep():
                 else:
                     b += ok.sum() * scale
         un.append(a); mi.append(b); vl.append(lim)
-        st.append(int((V_star < lim).sum()))
+        st.append(SV.star_counts_zenith(37.2, dec_s, ra_s, sunset, m, 1)[1])
     return map(np.array, (un, mi, st, vl))
 
 
@@ -115,15 +119,19 @@ def main():
                  arrowprops=dict(arrowstyle="-", color=ORA, lw=1.0, alpha=.5))
     ax1.annotate("optimistic mitigated reference\nvisible only %.0f to %.0f min, peak %s"
                  % (lo, hi, f"{mi.max():,.0f}"),
-                 xy=(pk, mi.max()), xytext=(108, 60), color=BLU,
+                 xy=(hi - 6, mi[MINS == hi - 6][0]), xytext=(hi + 5, 30), color=BLU,
                  fontsize=11.5, fontproperties=fp,
                  arrowprops=dict(arrowstyle="-", color=BLU, lw=1.0, alpha=.5))
-    ax1.annotate("stars (%s once dark)" % f"{st[-1]:,}", xy=(140, st[-1]),
-                 xytext=(120, 700), color=STG, fontsize=11, fontproperties=fp,
+    ax1.annotate("stars (about %s once dark)" % f"{round(int(st[-1]), -2):,}", xy=(140, st[-1]),
+                 xytext=(124, 600), color=STG, fontsize=11, fontproperties=fp,
                  arrowprops=dict(arrowstyle="-", color=STG, lw=1.0, alpha=.5))
     ax1.text(158, 26000, "unmitigated exceeds the stars\nfor about two and a half hours",
              ha="center", color=ORA, fontsize=10, fontproperties=fp, alpha=.85)
-    ax1.text(pk, 2.6, "mitigated never\nreaches the stars", ha="center",
+    over = MINS[mi > st]
+    note = ("mitigated never\nreaches the stars" if over.size == 0 else
+            "mitigated above the stars\nfor about %d minutes"
+            % (5 * round((over.max() - over.min() + 2) / 5)))
+    ax1.text(pk, 2.6, note, ha="center",
              color=BLU, fontsize=10, fontproperties=fp, alpha=.85)
 
     ax0.set_title("What the evening actually looks like", color="#ffffff",

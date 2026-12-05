@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbital data centers in your night sky</title>
-<meta name="description" content="What SpaceX's proposed orbital data center constellation would look like from the ground, for any latitude, date and time. Two published brightness models, real stars, computed in your browser.">
+<meta name="description" content="What the sun-synchronous ring of SpaceX's Starmind orbital data centers, 500,000 of the 1,000,000 approved, would look like from the ground, for any latitude, date and time. Two published brightness models, real stars, computed in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What would orbital data centers look like from your sky?">
-<meta property="og:description" content="500,000 satellites from SpaceX's FCC filing, two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
+<meta property="og:description" content="500,000 Starmind satellites in SpaceX's sun-synchronous ring, half of the 1,000,000 the FCC approved, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
 <meta property="og:image" content="https://sdross0.github.io/orbital-datacenter-brightness/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,7 +26,14 @@
   h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 4px; letter-spacing: .005em; }
   .sub { color: var(--dim); margin: 0; max-width: 64rem; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; padding: 10px 22px 22px; }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) {
+    /* one column: the time controls go right under the sky, then the numbers, then the rest */
+    main { display: flex; flex-direction: column; gap: 0; }
+    main > section, main > aside { display: contents; }
+    #skywrap { order: 1; } #boxWhen { order: 2; border-top: 0; padding-top: 10px; } #boxNums { order: 3; border-top: 1px solid var(--rule); padding-top: 12px; }
+    #curveBox { order: 4; border-top: 1px solid var(--rule); } #yearBox { order: 5; } #boxWhere { order: 6; }
+    #boxModel { order: 7; } #boxGlint { order: 8; } #boxMore { order: 9; }
+  }
 
   /* ---------- the sky */
   #skywrap { position: relative; width: 100%; height: min(68vh, 760px); min-height: 360px;
@@ -35,28 +42,39 @@
   #skywrap:fullscreen { height: 100vh; border-radius: 0; }
   #sky, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #overlay { pointer-events: none; }
-  .chip { position: absolute; background: rgba(5, 8, 14, .62); padding: 5px 9px; border-radius: 4px;
-    font-size: .82rem; color: var(--text); pointer-events: none; font-variant-numeric: tabular-nums; }
+  .chip { position: absolute; padding: 2px 4px; font-size: .82rem; color: var(--text); pointer-events: none;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 10px rgba(0,0,0,.8); }
   #chipWhen { top: 10px; left: 10px; }
   #chipView { top: 10px; right: 10px; text-align: right; }
   #chipCursor { bottom: 10px; left: 10px; color: var(--dim); display: none; }
   @media (max-width: 640px) {
-    header { padding: 14px 14px 4px; } h1 { font-size: 1.2rem; } main { padding: 8px 12px 18px; }
-    #chipView { top: auto; bottom: 52px; right: 10px; }
-    #skywrap { height: 62vh; }
+    header { padding: 12px 14px 2px; } h1 { font-size: 1.1rem; } .sub { font-size: .82rem; }
+    main { padding: 8px 12px 18px; }
+    #chipView { top: 48px; left: 10px; right: auto; text-align: left; }
+    #skywrap { height: 50vh; min-height: 280px; }
+    #boxWhen .lab { display: none; }
     #skyButtons button { font-size: .78rem; padding: 4px 8px; }
   }
-  #skyButtons { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; }
+  #skyButtons { position: absolute; bottom: 10px; right: 10px; left: 10px; display: flex; gap: 6px;
+    justify-content: flex-end; flex-wrap: wrap; pointer-events: none; }
+  /* glints on: the button that turns to them glows until it is first used */
+  #btnAntiSky.cue { border-color: #ffd98a; animation: cue 1.6s ease-in-out infinite; }
+  @keyframes cue { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 217, 138, 0); }
+                   50% { box-shadow: 0 0 10px 3px rgba(255, 217, 138, .55); } }
+  @media (prefers-reduced-motion: reduce) {
+    #btnAntiSky.cue { animation: none; box-shadow: 0 0 8px 2px rgba(255, 217, 138, .45); } }
   #skyButtons button { pointer-events: auto; }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
     border-radius: 6px; color: var(--text); display: none; pointer-events: none; }
 
   /* ---------- controls */
-  aside { display: flex; flex-direction: column; gap: 14px; }
-  .box { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; }
-  .lab { font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--dim);
-    margin: 0 0 6px; }
+  aside { display: flex; flex-direction: column; gap: 0; }
+  /* groups are separated by space and a hairline, not by boxes */
+  .box { padding: 12px 0 14px; border-top: 1px solid var(--rule); }
+  aside > .box:first-child { border-top: 0; padding-top: 0; }
+  .lab { font-size: .86rem; font-weight: 600; color: var(--text); margin: 0 0 6px; }
+  .lab .small { font-weight: 400; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
   input[type=number], input[type=date], select {
@@ -80,8 +98,8 @@
 
   /* ---------- numbers */
   table.num { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  table.num th { font-size: .66rem; letter-spacing: .09em; text-transform: uppercase; color: var(--dim);
-    font-weight: 500; text-align: right; padding: 0 0 4px; }
+  table.num th { font-size: .78rem; color: var(--dim); font-weight: 400; text-align: right; padding: 0 0 4px;
+    border-bottom: 1px solid var(--rule); }
   table.num th:first-child { text-align: left; }
   table.num td { padding: 2px 0 2px 14px; text-align: right; font-size: .95rem; }
   table.num td:first-child { padding-left: 0; }
@@ -90,15 +108,19 @@
   table.num td:first-child { white-space: nowrap; }
   table.num tr.sel td:first-child { font-size: .86rem; font-weight: 600; }
   .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-star { color: var(--star); }
-  #ratio { margin: 8px 0 0; font-size: .9rem; }
-  #curve { width: 100%; height: 130px; display: block; cursor: crosshair; }
+  table.num tbody tr:first-child td { padding-top: 5px; }
+  #ratio { margin: 8px 0 0; font-size: .95rem; }
+  #curve { width: 100%; height: 150px; display: block; cursor: crosshair; }
+  #curveBox { border-top: 0; padding-top: 10px; }
+  #year { width: 100%; height: 150px; display: block; cursor: pointer; }
   details summary { cursor: pointer; color: var(--dim); font-size: .85rem; }
   details[open] summary { margin-bottom: 8px; }
 
   /* ---------- notes */
-  #notes { padding: 0 22px 30px; max-width: 64rem; }
-  #notes h2 { font-size: 1.05rem; margin: 22px 0 6px; }
-  #notes p { margin: 0 0 10px; color: #c3cddb; }
+  #notes { padding: 8px 22px 30px; max-width: 80rem; }
+  #notes h2 { font-size: 1.05rem; margin: 22px 0 10px; }
+  #notes .cols { columns: 2 30rem; column-gap: 3rem; }
+  #notes p { margin: 0 0 10px; color: #c3cddb; break-inside: avoid; max-width: 40rem; }
   footer { padding: 0 22px 30px; color: var(--faint); font-size: .8rem; }
   noscript, #fatal { display: block; margin: 20px; color: #ffb4a0; }
 </style>
@@ -106,10 +128,10 @@
 <body>
 <header>
   <h1>What would orbital data centers look like from your sky?</h1>
-  <p class="sub">The sun-synchronous half of SpaceX's proposed orbital data center constellation,
-  500,000 satellites, propagated for your latitude, date and time and drawn with two published
-  brightness models and the real stars. Everything is computed in your browser. Drag the sky to look
-  around.</p>
+  <p class="sub">500,000 of SpaceX's Starmind satellites, the sun-synchronous ring alone, at their computed
+  positions for your latitude, date and time, drawn with two published brightness models beside the real stars.
+  <b>The FCC approved 1,000,000.</b> The other 500,000, in shells at lower inclination (about 30&deg;), are not
+  included here, so what you see is a floor. Computed in your browser. Drag the sky to look around.</p>
 </header>
 <noscript>This page needs JavaScript and WebGL 2.</noscript>
 <div id="fatal" hidden></div>
@@ -124,76 +146,41 @@
       <div class="chip" id="chipCursor"></div>
       <div id="msg"></div>
       <div id="skyButtons">
+        <button id="btnAntiSky" title="Turn to where glints flash: low in the sky opposite the Sun" style="display:none">Look opposite the Sun</button>
         <button id="btnAim" title="Turn to the fullest part of the sky at this moment">Aim at densest sky</button>
         <button id="btnFull" title="Fullscreen">Fullscreen</button>
       </div>
     </div>
 
-    <div class="box" style="margin-top:14px">
+    <div class="box" id="curveBox">
       <div class="row" style="justify-content:space-between">
-        <div class="lab" style="margin:0">Satellites visible across the whole sky, through the night</div>
-        <div class="small" id="curveStatus"></div>
+        <div class="lab" style="margin:0">Visible across the whole sky, through the night
+          <span class="small">(log scale; click to go to a time)</span></div>
+        <div class="row small">
+          <span id="curveStatus"></span>
+          <span class="links"><button id="btnPeakEve">Evening peak</button><button id="btnPeakMorn">Morning peak</button><button id="btnLow">Overnight low</button></span>
+        </div>
       </div>
       <svg id="curve" role="img" aria-label="Whole-sky satellite and star counts through the night. Click to jump to a time."></svg>
-      <div class="row small">
-        <span><span class="c-boley">&#9644;</span> no mitigation</span>
-        <span><span class="c-mini">&#9644;</span> optimistic mitigation</span>
-        <span><span class="c-star">&#9476;</span> stars</span>
-        <span style="margin-left:auto" class="links">
-          <button id="btnPeakEve">Evening peak</button><button id="btnPeakMorn">Morning peak</button>
-        </span>
+    </div>
+    <div class="box" id="yearBox">
+      <div class="row" style="justify-content:space-between">
+        <div class="lab" style="margin:0">Through the year, at the evening peak
+          <span class="small">(whole sky, this place; click to go to a date)</span></div>
+        <div class="row small">
+          <span><span id="yearStatus"></span><span id="yearNote"></span></span>
+          <span class="links" id="yearJump"></span>
+        </div>
       </div>
+      <svg id="year" role="img" aria-label="Evening peak whole-sky counts on twelve dates through the year. Click to go to a date."></svg>
     </div>
   </section>
 
   <aside>
-    <div class="box">
-      <div class="lab">When</div>
-      <input type="range" id="time" min="0" max="720" step="1" aria-label="Time of night">
-      <div class="readout" id="timeReadout"></div>
-      <div class="row">
-        <button id="btnPlay">Play</button>
-        <select id="motion" aria-label="What moves">
-          <option value="sats10">Satellites moving, 10x</option>
-          <option value="sats60">Satellites moving, 60x</option>
-          <option value="night">The night passing, 1,440x</option>
-        </select>
-      </div>
-      <div class="row">
-        <label class="small" for="date">Night beginning</label>
-        <input type="date" id="date">
-      </div>
-      <div class="row links small">
-        <button data-md="3-20">Mar equinox</button><button data-md="6-21">Jun solstice</button>
-        <button data-md="9-22">Sep equinox</button><button data-md="12-21">Dec solstice</button>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="lab">Where</div>
-      <div class="row">
-        <label class="small" for="lat">Latitude</label>
-        <input type="number" id="lat" min="-89" max="89" step="0.1" aria-label="Latitude in degrees, negative for south">
-        <span class="small" id="latNS">&deg; N</span>
-        <button id="btnGeo" title="Uses your latitude only. Nothing leaves your browser.">Use my location</button>
-      </div>
-      <div class="small" style="margin-top:6px">Negative for south. Longitude does not matter: this
-        constellation is fixed to the Sun, so only latitude and sun time do.</div>
-    </div>
-
-    <div class="box">
-      <div class="lab">Brightness model</div>
-      <div class="seg" id="modelSeg">
-        <button data-model="boley">No mitigation</button>
-        <button data-model="mini">Optimistic mitigation</button>
-      </div>
-      <div class="lab" style="margin-top:12px">Light pollution <span id="bortleName" style="text-transform:none;letter-spacing:0"></span></div>
-      <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
-    </div>
-
-    <div class="box">
+    <div class="box" id="boxNums">
+      <div class="lab">Visible at this moment</div>
       <table class="num">
-        <thead><tr><th></th><th>whole sky</th><th>in view</th></tr></thead>
+        <thead><tr><th></th><th>whole sky</th><th>in this view</th></tr></thead>
         <tbody>
           <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td></tr>
           <tr id="rowMini" class="c-mini"><td>Optimistic mitigation</td><td id="nMini"></td><td id="vMini"></td></tr>
@@ -203,8 +190,102 @@
       <p id="ratio"></p>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
-
-    <div class="box">
+    <div class="box" id="boxWhere">
+      <div class="lab">Where</div>
+      <div class="row">
+        <label class="small" for="place">Place</label>
+        <select id="place" aria-label="Preset places: sets latitude and light pollution">
+          <option value="">Your own (set below)</option>
+          <optgroup label="Dark-sky sites, north to south">
+            <option value="68.4|1">Abisko, Sweden (68.4&deg; N)</option>
+            <option value="53.4|4">Lauwersmeer, Netherlands (53.4&deg; N)</option>
+            <option value="41.7|1">Cherry Springs, Pennsylvania (41.7&deg; N)</option>
+            <option value="28.8|1">La Palma, Canary Islands (28.8&deg; N)</option>
+            <option value="19.8|1">Mauna Kea, Hawaii (19.8&deg; N)</option>
+            <option value="-30.2|1">Rubin Observatory, Chile (30.2&deg; S)</option>
+            <option value="-44|1">Aoraki Mackenzie, New Zealand (44.0&deg; S)</option>
+          </optgroup>
+          <optgroup label="Cities, north to south">
+            <option value="59.3|8">Stockholm (59.3&deg; N)</option>
+            <option value="51.5|8">London (51.5&deg; N)</option>
+            <option value="40.7|8">New York (40.7&deg; N)</option>
+            <option value="19.1|8">Mumbai (19.1&deg; N)</option>
+            <option value="1.3|8">Singapore (1.3&deg; N)</option>
+            <option value="-23.5|8">S&atilde;o Paulo (23.5&deg; S)</option>
+            <option value="-33.9|8">Sydney (33.9&deg; S)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="row">
+        <label class="small" for="lat">Latitude</label>
+        <input type="number" id="lat" min="-90" max="90" step="5" title="The arrows move 5 degrees; type any value"
+          aria-label="Latitude in degrees, negative for south. The arrows move 5 degrees; type any value.">
+        <span class="small" id="latNS">&deg; N</span>
+        <button id="btnGeo" title="Uses your latitude only. Nothing leaves your browser.">Use my location</button>
+      </div>
+      <div class="small" style="margin-top:6px">A place sets latitude and light pollution. Longitude does not
+        matter (see the notes).</div>
+    </div>
+    <div class="box" id="boxWhen">
+      <div class="lab">When</div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button id="btnPlay" style="min-width:4.2rem">Play</button>
+        <input type="range" id="time" min="0" max="720" step="1" aria-label="Time of night" style="flex:1">
+      </div>
+      <div class="readout" id="timeReadout" style="margin-top:4px"></div>
+      <div class="row">
+        <select id="motion" aria-label="What moves">
+          <option value="sats1">Satellites moving, real time</option>
+          <option value="sats10">Satellites moving, 10x</option>
+          <option value="sats60">Satellites moving, 60x</option>
+          <option value="night">The night passing, 1,440x</option>
+        </select>
+      </div>
+      <div class="small" style="margin-top:8px"><label for="date">Night beginning</label></div>
+      <div class="row" style="margin-top:3px; flex-wrap:nowrap">
+        <button id="datePrev" title="One month earlier" aria-label="One month earlier">&#9666; month</button>
+        <input type="date" id="date">
+        <button id="dateNext" title="One month later" aria-label="One month later">month &#9656;</button>
+      </div>
+      <div class="row links small">
+        <button data-md="3-20">Mar equinox</button><button data-md="6-21">Jun solstice</button>
+        <button data-md="9-22">Sep equinox</button><button data-md="12-21">Dec solstice</button>
+      </div>
+    </div>
+    <div class="box" id="boxModel">
+      <div class="lab">Brightness model</div>
+      <div class="seg" id="modelSeg">
+        <button data-model="boley">No mitigation</button>
+        <button data-model="mini">Optimistic mitigation</button>
+      </div>
+      <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
+      <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
+    </div>
+    <div class="box" id="boxGlint">
+      <div class="lab">Glints from the solar arrays <span class="small">(trial)</span></div>
+      <div class="row">
+        <label class="small" for="glint">Pointing error</label>
+        <select id="glint">
+          <option value="-1">Off</option>
+          <option value="0">None: arrays exactly on the Sun</option>
+          <option value="0.5">0.5&deg;</option><option value="1">1&deg;</option>
+          <option value="2">2&deg;</option><option value="5">5&deg;</option>
+        </select>
+      </div>
+      <div class="row" id="glintRow2">
+        <label class="small" for="glintLobe">Panels</label>
+        <select id="glintLobe">
+          <option value="0">optically flat</option>
+          <option value="1">slightly wavy (1&deg;)</option>
+        </select>
+        <button id="btnAnti">Look opposite the Sun</button>
+      </div>
+      <div class="small" id="glintInfo" style="margin-top:6px"></div>
+      <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed a little off the Sun.
+        Watch in real time, looking opposite the Sun, near sunset or sunrise in winter. How it works: the notes.</p>
+    </div>
+    <div class="box" id="boxMore">
       <details>
         <summary>More settings</summary>
         <div class="row">
@@ -212,7 +293,7 @@
           <select id="nsats">
             <option value="1000">1,000</option><option value="10000">10,000</option>
             <option value="50000">50,000</option><option value="100000">100,000</option>
-            <option value="250000">250,000</option><option value="500000">500,000 (as filed)</option>
+            <option value="250000">250,000</option><option value="500000">500,000 (the ring, as filed)</option>
           </select>
         </div>
         <div class="row">
@@ -240,20 +321,25 @@
 
 <section id="notes">
   <h2>What this is</h2>
+  <div class="cols">
   <p><b>Orbits.</b> The sun-synchronous groups in Table 1 of SpaceX's 29 May 2026 supplement to the FCC
   (ICFS File No. SAT-LOA-20260108-00016): 500,000 satellites between 565 and 1,002 km in dawn-dusk
-  orbits, which keep them sunlit while the ground below is already dark. The roughly half of the filing
-  near 30 degrees inclination is not included, so these counts are a floor for the full filing.</p>
+  orbits, which keep them sunlit while the ground below is already dark. These are SpaceX's Starmind orbital
+  data centers. The FCC approved 1,000,000; the other 500,000, in shells near 30 degrees inclination, are not
+  included, so every count here is a floor for the full constellation.</p>
   <p><b>No mitigation</b> is the idealized reflector from Boley, Lawler &amp; Rein 2026
   (<a href="https://arxiv.org/abs/2608.02757">arXiv:2608.02757</a>), their equation 2. It is what these
   do if nobody tries to darken them.</p>
   <p><b>Optimistic mitigation</b> is the measured on-orbit brightness of a Starlink Gen2 Mini in its
   darkening mode (Mallama et al. 2023, <a href="https://arxiv.org/abs/2306.06657">arXiv:2306.06657</a>),
-  scaled up for the larger spacecraft. It assumes that mitigation transfers to a satellite roughly six
-  times bigger, which is an assumption, not a measurement.</p>
+  scaled up for the larger spacecraft (1,000 m<sup>2</sup>, SpaceX's August 2026 design). It assumes that
+  mitigation transfers to a satellite roughly nine times bigger, which is an assumption, not a
+  measurement.</p>
   <p><b>Neither is a prediction.</b> The gap between them is the point. SpaceX has not published an
   expected brightness for these spacecraft, and one published magnitude and phase function would
-  collapse the range.</p>
+  collapse the range. Which model the page shows first is chosen at random on each visit, so that
+  neither is presented as the expected outcome; the table always gives both. For the same reason the
+  charts offer their lows as well as their peaks.</p>
   <p><b>Sky brightness</b> follows the Sun through twilight, calibrated to measurement at the zenith and
   modeled in shape across the rest of the sky, with artificial skyglow added from the light pollution
   setting. A satellite or star is drawn only if it is bright enough to see against the sky at its own
@@ -265,13 +351,26 @@
   solstice the geometry lights the satellites almost face-on, where the measured phase function is
   several magnitudes brighter than at the side-lit angles of an equinox. How large that swing is depends
   on the orbital plane spread: it is large at the &plusmn;10 degrees used by default and much smaller at
-  the &plusmn;30 degrees SpaceX filed.</p>
+  the &plusmn;30 degrees SpaceX filed. The strip "Through the year" shows the swing for the chosen place: the
+  evening peak on twelve dates, computed as in the repository's <code>seasonal.py</code>, which it matches.</p>
   <p><b>Precision.</b> The satellites' positions within each orbital plane are one random realization.
   The no-mitigation counts are steady to about 2% between realizations; the optimistic count near an
   equinox moves by about 30%, so read it to one significant figure.</p>
   <p><b>Motion.</b> "Satellites moving" advances the orbits and holds the clock. "The night passing" runs
   the clock and holds the orbits, because at that speed each satellite would lap the sky every few
   seconds and all you would see is flicker; any one moment of it is statistically the same sky.</p>
+  <p><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
+  longitude. The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
+  in its dark-sky parks), city centers at 8, the brightest class here. Any city at the same latitude sees the same
+  sky.</p>
+  <p><b>Glints (trial).</b> The two models treat each satellite as a dull average. A flat solar array is also a
+  mirror. Facing the Sun exactly, it sends sunlight straight back toward the Sun, where no one on the night side
+  can see it. A small pointing error lets the reflection land on the ground as a flash a few seconds long. Each
+  satellite here gets a fixed random error of the size chosen; 840 m<sup>2</sup> of array, 5% mirror reflectance.
+  Flashes are added to the satellites drawn; the counts in the table are the models' alone. Nothing published
+  says how well these arrays will be pointed. Flashes come in winter (November to January in the north, May to
+  July in the south), in the first hour or so after sunset and before sunrise, low in the sky opposite the Sun. A
+  screen cannot show magnitude &minus;5 to &minus;12, so each flash is drawn as a glow sized by its magnitude.</p>
   <p><b>Sun time, not clock time.</b> Times here are local solar time: noon is when the Sun is highest.
   Your clock can differ by an hour or more depending on where you sit in your time zone, and another hour
   in summer.</p>
@@ -279,6 +378,7 @@
   it: every count here matches the Python to the satellite for the same inputs
   (<code>validate_web.py</code>). Code, assumptions and every correction:
   <a href="https://github.com/sdross0/orbital-datacenter-brightness">github.com/sdross0/orbital-datacenter-brightness</a>.</p>
+  </div>
 </section>
 <footer>Shane Ross, Virginia Tech &middot; <span id="version"></span></footer>
 

@@ -24,8 +24,9 @@ unit normal n on the cell side.
     V = -26.74 - 2.5 log10(E / E_sun) + k X(alt)
 
 Not modelled: the bus, the radiators (held edge-on to the Sun, so a flat
-radiator has no sunlit face), wing-on-wing shadowing, light through the array
-(SpaceX's "lampshade"), and edges. Earthshine on the back of the array is
+radiator has no sunlit face; surfaces.py asks what happens when it is not
+exactly so), wing-on-wing shadowing, light through the array (SpaceX's
+"lampshade"), and edges. Earthshine on the back of the array is
 available as a separate term (earthshine_back) so its size can be stated.
 """
 
@@ -295,12 +296,12 @@ if __name__ == "__main__":
     # The checks the brief asks for.
     print("Iridium, R A = 1.6 m2 at 780 km      %6.2f   (observed -8 to -9.5)"
           % flare_magnitude(1.0, 1.6, 780.0))
-    print("AI1, 710 m2, R = 0.05, 600 km        %6.2f   (full Moon -12.7)"
-          % flare_magnitude(0.05, 710.0, 600.0))
+    print("AI1, 1,000 m2, R = 0.05, 600 km      %6.2f   (full Moon -12.7)"
+          % flare_magnitude(0.05, 1000.0, 600.0))
     print("same, lobe 1 deg                     %6.2f"
-          % flare_magnitude(0.05, 710.0, 600.0, lobe_deg=1.0))
+          % flare_magnitude(0.05, 1000.0, 600.0, lobe_deg=1.0))
     print("same, lobe 5 deg                     %6.2f"
-          % flare_magnitude(0.05, 710.0, 600.0, lobe_deg=5.0))
+          % flare_magnitude(0.05, 1000.0, 600.0, lobe_deg=5.0))
     t = HideTable(-6.0)
     print("\nTilt needed to hide the sunlit side from ground with the Sun 6 deg down")
     print("%8s" % "Sun el" + "".join("%10.0f km" % a for a in t.alts))
