@@ -957,13 +957,26 @@
     startCurve(); drawYear();
     physicsChanged();
   }
+  // The constellation size is set in two places, the header sentence and More settings; keep
+  // them and the sentence in step. A link can carry a size the menus do not list: add it.
+  function nSync() {
+    ["nsats", "nsatsTop"].forEach(function (id) {
+      var sel = $(id), v = String(S.n);
+      if (!Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) {
+        var o = document.createElement("option"); o.value = v; o.textContent = fmt(S.n); sel.appendChild(o);
+      }
+      sel.value = v;
+    });
+    $("ringWhat").textContent = S.n >= 500000 ? "the sun-synchronous ring alone" :
+      "the sun-synchronous ring thinned from the 500,000 filed";
+  }
   function viewChanged() { dirty = true; updatePanels(); writeHash(); }
 
   // --------------------------------------------------------- controls
   function bindControls() {
     $("version").textContent = "Version " + VERSION;
     $("lat").value = S.lat; $("date").value = S.date; $("bortle").value = S.bortle;
-    $("nsats").value = String(S.n); $("spread").value = String(S.spread);
+    nSync(); $("spread").value = String(S.spread);
     $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
     $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
     $("motion").value = S.motion;
@@ -1033,7 +1046,9 @@
       S.bortle = Number(this.value); $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
       placeSync(); startCurve(); physicsChanged();
     });
-    $("nsats").addEventListener("change", function () { S.n = Number(this.value); startCurve(); physicsChanged(); });
+    function nChanged() { S.n = Number(this.value); nSync(); startCurve(); physicsChanged(); }
+    $("nsats").addEventListener("change", nChanged);
+    $("nsatsTop").addEventListener("change", nChanged);
     $("spread").addEventListener("change", function () {
       S.spread = Number(this.value); startCurve(); physicsChanged();
     });
