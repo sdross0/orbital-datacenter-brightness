@@ -150,7 +150,7 @@
           <span class="small">(log scale; click to go to a time)</span></div>
         <div class="row small">
           <span id="curveStatus"></span>
-          <span class="links"><button id="btnPeakEve">Evening peak</button><button id="btnPeakMorn">Morning peak</button></span>
+          <span class="links"><button id="btnPeakEve">Evening peak</button><button id="btnPeakMorn">Morning peak</button><button id="btnLow">Overnight low</button></span>
         </div>
       </div>
       <svg id="curve" role="img" aria-label="Whole-sky satellite and star counts through the night. Click to jump to a time."></svg>
@@ -159,7 +159,10 @@
       <div class="row" style="justify-content:space-between">
         <div class="lab" style="margin:0">Through the year, at the evening peak
           <span class="small">(whole sky, this place; click to go to a date)</span></div>
-        <span class="small" id="yearStatus"></span>
+        <div class="row small">
+          <span id="yearStatus"></span>
+          <span class="links" id="yearJump"></span>
+        </div>
       </div>
       <svg id="year" role="img" aria-label="Evening peak whole-sky counts on twelve dates through the year. Click to go to a date."></svg>
     </div>
@@ -245,6 +248,7 @@
         <button data-model="boley">No mitigation</button>
         <button data-model="mini">Optimistic mitigation</button>
       </div>
+      <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
     </div>
@@ -323,7 +327,9 @@
   measurement.</p>
   <p><b>Neither is a prediction.</b> The gap between them is the point. SpaceX has not published an
   expected brightness for these spacecraft, and one published magnitude and phase function would
-  collapse the range.</p>
+  collapse the range. Which model the page shows first is chosen at random on each visit, so that
+  neither is presented as the expected outcome; the table always gives both. For the same reason the
+  charts offer their lows as well as their peaks.</p>
   <p><b>Sky brightness</b> follows the Sun through twilight, calibrated to measurement at the zenith and
   modeled in shape across the rest of the sky, with artificial skyglow added from the light pollution
   setting. A satellite or star is drawn only if it is bright enough to see against the sky at its own
