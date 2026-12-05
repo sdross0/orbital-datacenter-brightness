@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbital data centers in your night sky</title>
-<meta name="description" content="What SpaceX's proposed orbital data center constellation would look like from the ground, for any latitude, date and time. Two published brightness models, real stars, computed in your browser.">
+<meta name="description" content="What the sun-synchronous ring of SpaceX's Starmind orbital data centers, 500,000 of the 1,000,000 approved, would look like from the ground, for any latitude, date and time. Two published brightness models, real stars, computed in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What would orbital data centers look like from your sky?">
-<meta property="og:description" content="500,000 satellites from SpaceX's FCC filing, two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
+<meta property="og:description" content="500,000 Starmind satellites in SpaceX's sun-synchronous ring, half of the 1,000,000 the FCC approved, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
 <meta property="og:image" content="https://sdross0.github.io/orbital-datacenter-brightness/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -121,9 +121,10 @@
 <body>
 <header>
   <h1>What would orbital data centers look like from your sky?</h1>
-  <p class="sub">500,000 satellites from SpaceX's filing, at their computed positions for your latitude, date and
-  time, drawn with two published brightness models beside the real stars. Computed in your browser. Drag the sky to
-  look around.</p>
+  <p class="sub">500,000 of SpaceX's Starmind satellites, the sun-synchronous ring alone, at their computed
+  positions for your latitude, date and time, drawn with two published brightness models beside the real stars.
+  <b>The FCC approved 1,000,000.</b> The other 500,000, in shells at lower inclination (about 30&deg;), are not
+  included here, so what you see is a floor. Computed in your browser. Drag the sky to look around.</p>
 </header>
 <noscript>This page needs JavaScript and WebGL 2.</noscript>
 <div id="fatal" hidden></div>
@@ -273,7 +274,7 @@
           <select id="nsats">
             <option value="1000">1,000</option><option value="10000">10,000</option>
             <option value="50000">50,000</option><option value="100000">100,000</option>
-            <option value="250000">250,000</option><option value="500000">500,000 (as filed)</option>
+            <option value="250000">250,000</option><option value="500000">500,000 (the ring, as filed)</option>
           </select>
         </div>
         <div class="row">
@@ -304,8 +305,9 @@
   <div class="cols">
   <p><b>Orbits.</b> The sun-synchronous groups in Table 1 of SpaceX's 29 May 2026 supplement to the FCC
   (ICFS File No. SAT-LOA-20260108-00016): 500,000 satellites between 565 and 1,002 km in dawn-dusk
-  orbits, which keep them sunlit while the ground below is already dark. The roughly half of the filing
-  near 30 degrees inclination is not included, so these counts are a floor for the full filing.</p>
+  orbits, which keep them sunlit while the ground below is already dark. These are SpaceX's Starmind orbital
+  data centers. The FCC approved 1,000,000; the other 500,000, in shells near 30 degrees inclination, are not
+  included, so every count here is a floor for the full constellation.</p>
   <p><b>No mitigation</b> is the idealized reflector from Boley, Lawler &amp; Rein 2026
   (<a href="https://arxiv.org/abs/2608.02757">arXiv:2608.02757</a>), their equation 2. It is what these
   do if nobody tries to darken them.</p>

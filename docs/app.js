@@ -784,8 +784,9 @@
         if (!zero || !shown(i)) return;
         [i - 1, i + 1].forEach(function (j) {
           if (j < 0 || j > 11 || !shown(j) || d[j][key] < 1) return;
+          var xe = Math.min(Math.max(j < i ? x - half : x + half, g.padL), w - g.padR);   // the end of the bar
           out.push("<line x1='" + X(dayOfYear(YEAR_DATES[j])).toFixed(1) + "' y1='" + Y(d[j][key]).toFixed(1) +
-            "' x2='" + x.toFixed(1) + "' y2='" + yr + "' stroke='" + color + "' stroke-width='1' stroke-dasharray='1 3'/>");
+            "' x2='" + xe.toFixed(1) + "' y2='" + yr + "' stroke='" + color + "' stroke-width='1' stroke-dasharray='1 3'/>");
         });
       });
       runs.forEach(function (r) {
@@ -793,6 +794,8 @@
           "' y1='" + yr + "' y2='" + yr + "' stroke='" + color + "' stroke-width='3'/>");
       });
       if (runs.length) zeroText.push([key, color, yr]);
+      if (runs.length && zeroText.length === 1)
+        out.push("<text x='" + (g.padL - 6) + "' y='" + (yBot + 18) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>0</text>");
     }
     line("s", "#cfd8e8", true, 1.2);
     line("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
