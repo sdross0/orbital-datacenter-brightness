@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-05b";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-05c";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -554,7 +554,16 @@
     var d = new Date(S.date + "T12:00:00");
     var ds = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     $("chipWhen").innerHTML = ds + " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
-      "<br>" + txt;
+      " &middot; Sun " + Math.abs(el).toFixed(1) + "&deg; " + (el < 0 ? "below" : "above") + " horizon" +
+      "<br>" + txt + (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
+  }
+
+  // Shown on the sky while playing, so a screen recording carries its own speed
+  function speedText() {
+    var m = MOTION[S.motion];
+    if (m.kind === "night") return "&#9654; Time-lapse, 1,440&times; (1 s = 24 min)";
+    if (m.speed === 1) return "&#9654; Real time";
+    return "&#9654; Satellites " + m.speed + "&times; real time (1 s = " + (m.speed === 60 ? "1 min" : m.speed + " s") + ")";
   }
 
   // ------------------------------------------------------------ curve
@@ -1069,7 +1078,7 @@
     $("motion").addEventListener("change", function () { S.motion = this.value; orbitT = 0; needEval = true; });
     $("btnPlay").addEventListener("click", function () {
       playing = !playing; this.textContent = playing ? "Pause" : "Play";
-      if (!playing) { needEval = true; }
+      needEval = true;
     });
     $("btnAim").addEventListener("click", function () {
       if (!R) return;
