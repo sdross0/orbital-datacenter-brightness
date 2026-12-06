@@ -13,7 +13,11 @@ computed in your browser.
 
 On November 25, 2026, the FCC approved SpaceX's request for up to 1,000,000 orbital 
 data center satellites ("Starmind"). This repository models the sun-synchronous half 
-of that filing, 500,000 satellites.
+of that filing, 500,000 satellites, and since December 5, 2026 the other half as well, 
+500,000 in shells near 30 degrees inclination. The tables below are for the 
+sun-synchronous half, as published, unless they say otherwise; the whole filing is in 
+[its own section](#the-full-filing-the-other-500000), and the interactive version shows 
+it by default.
 
 **Revised 4 December 2026.** The mitigated case now uses the AI1 dimensions on
 [SpaceX's Starmind page](https://www.spacex.com/spacexsi/starmind), the August
@@ -212,6 +216,96 @@ equinox and the December solstice runs from roughly 2,600 to roughly 21,000,
 and it has no single value. Reproduce with
 `raan_sensitivity.py`; the full argument is in section 5.1 of ASSUMPTIONS.md.
 
+## The full filing: the other 500,000
+
+Table 1 of the filing puts the other half of the 1,000,000 in shells inclined
+near 30 degrees: 60 shells between 550 and 978 km, 30 orbital planes to a shell
+(details under [Constellation](#constellation)). They are not sun-synchronous,
+so they drift through every time of day and make no ring. Since December 2026
+they are modeled too (`lsm.build_i30`), with the same two brightness models
+and the same sky. Blacksburg at the equinox, whole sky, as in the first table:
+
+| after sunset | unmitigated, ring | unmitigated, 30 deg | unmitigated, all | mitigated, ring | mitigated, 30 deg | mitigated, all | stars |
+|---|---|---|---|---|---|---|---|
+| 45 min | 12,522 | 7,656 | 20,178 | 0 | 0 | 0 | 13 |
+| 58 min | 31,463 | 13,704 | 45,167 | 68 | 1,241 | 1,309 | 320 |
+| 70 min | 37,798 | 15,284 | **53,081** | 2,502 | 3,068 | 5,570 | 1,536 |
+| 80 min | 36,308 | 14,907 | 51,215 | 3,572 | 3,388 | **6,960** | 2,375 |
+| 106 min | 24,639 | 12,175 | 36,814 | 615 | 1,970 | 2,585 | 2,564 |
+| 120 min | 18,569 | 10,627 | 29,196 | 0 | 1,221 | 1,221 | 2,564 |
+| 150 min | 8,899 | 7,342 | 16,241 | 0 | 151 | 151 | 2,565 |
+| 198 min | 104 | 2,711 | 2,815 | 0 | 0 | 0 | 2,578 |
+| 240 min | 0 | 501 | 501 | 0 | 0 | 0 | 2,599 |
+
+The ring columns are the first table's, unchanged. Reproduce with
+`python3 counts_full.py`.
+
+Evening peaks by latitude and season, the whole filing, each at its own time,
+with the shells' share in brackets:
+
+| latitude | Sep equinox, unmitigated | Sep equinox, mitigated | Dec solstice, unmitigated | Dec solstice, mitigated | Jun solstice, unmitigated | Jun solstice, mitigated |
+|---|---|---|---|---|---|---|
+| 0 | 61,208 (25,009) | 8,635 (5,859) | 57,354 (24,544) | 7,548 (5,940) | 59,574 (24,532) | 7,677 (5,926) |
+| 15 N | 62,349 (25,687) | 10,352 (7,158) | 78,388 (25,869) | 16,241 (7,862) | 42,673 (27,136) | 6,939 (6,939) |
+| 28 N | 57,183 (19,510) | 12,233 (8,979) | 82,619 (20,712) | 24,108 (8,670) | 25,569 (21,728) | 9,710 (9,710) |
+| 37.2 N | 53,100 (15,297) | 6,983 (3,406) | 78,173 (15,952) | 21,779 (3,000) | 15,651 (14,962) | 4,541 (4,541) |
+| 45 N | 47,541 (10,144) | 4,154 (255) | 70,682 (11,347) | 19,099 (0) | 7,421 (7,421) | 851 (851) |
+| 51.5 N | 40,894 (4,693) | 4,255 (0) | 60,849 (5,374) | 17,693 (0) | 1,239 (1,239) | 0 |
+| 60 N | 35,040 (0) | 4,794 (0) | 49,927 (0) | 15,070 (0) | 0 | 0 |
+
+Reproduce with `python3 counts_full.py peaks` (slow). The southern hemisphere
+is close to the mirror image, with the solstices exchanged.
+
+Four things follow.
+
+**The shells matter from the equator to about 40 degrees, and little beyond
+45.** No orbit of theirs reaches past 32 degrees of latitude, so from higher
+latitudes they are seen low in the south (in the north at southern latitudes),
+far away and faint. From 60 degrees they are never seen.
+
+**They are brighter, one for one, in the mitigated case.** The shell
+satellites that can be seen are mostly lit from in front: at Blacksburg's
+equinox peak the median phase angle of those visible in the mitigated case is
+41 to 49 degrees, where the ring's is 113 to 122, lit from the side. The
+measured Starlink phase function rewards that by several magnitudes: at Blacksburg at the
+equinox the brightest mitigated shell satellite is magnitude 3.2, against 5.0
+for the ring. So at low latitudes the shells outnumber the ring in the
+mitigated case, two to three to one at the equinox, and under the conventions
+of Boley et al. (above 10 degrees, V < 5) the mitigated count at the 68-minute
+peak goes from 0 to about 1,400.
+
+**The quiet season goes.** The ring all but vanishes from mid-northern
+evenings from late April to mid-August. The shells do not: at Blacksburg the
+mitigated peak never falls below about 4,000 in any month, and the June
+solstice has 15,651 unmitigated and 4,541 mitigated. Month by month
+(`python3 seasonal.py 37.2 full`):
+
+| date | unmitigated | mitigated | stars | mitigated / stars | mitigated visible |
+|---|---|---|---|---|---|
+| Jan | 79,348 | 19,422 | 2,706 | 7.2 | 50 to 172 min |
+| Feb | 69,932 | 13,442 | 2,495 | 5.4 | 48 to 164 min |
+| Mar equinox | 52,880 | 6,928 | 2,527 | 2.7 | 50 to 164 min |
+| Apr 20 | 31,977 | 3,959 | 1,978 | 2.0 | 48 to 174 min |
+| May 21 | 17,489 | 4,255 | 1,160 | 3.7 | 54 to 196 min |
+| Jun solstice | 15,651 | 4,529 | 1,629 | 2.8 | 56 to 210 min |
+| Jul 22 | 17,724 | 4,250 | 1,310 | 3.2 | 54 to 196 min |
+| Aug 22 | 32,506 | 3,995 | 1,991 | 2.0 | 48 to 174 min |
+| Sep equinox | 53,100 | 6,983 | 2,376 | 2.9 | 50 to 162 min |
+| Oct | 71,319 | 13,909 | 2,350 | 5.9 | 48 to 164 min |
+| Nov | 79,258 | 19,709 | 2,630 | 7.5 | 50 to 172 min |
+| Dec solstice | 78,172 | **21,779** | 2,602 | **8.4** | 52 to 182 min |
+
+**They stay up longer.** At the equinox the mitigated case runs to about 160
+minutes after sunset instead of 118, and the unmitigated case to about four and
+a half hours instead of three and a third.
+
+The shells' counts are steady: five random layouts agree to about 1% in both
+models, against 15% for the ring's mitigated count, because they have 1,800
+orbital planes where the ring has about a hundred. How the cap is shared is an
+assumption: the filed group maximums add to 1,198,120 against the cap of
+1,000,000, and each group is taken in proportion, which puts 500,000 in each
+half. SpaceX could fill them differently. See Revision 8 in ASSUMPTIONS.md.
+
 ## How high in the sky are they?
 
 The commonest objection to these results is that a sun-synchronous ring is seen
@@ -307,7 +401,10 @@ above. Orientation of the arrays cannot do better than that, and the array
 optics behind the in-between numbers are not validated. Tilted a few degrees
 the other way, toward the ground, the same arrays would put mirror flashes of
 about magnitude -9.5 on the night side at almost no cost in power, and could be
-aimed.
+aimed. The Rubin study of orbital data centers ([Jangid et al.
+2026](https://arxiv.org/abs/2610.31772)) assumes arrays tipped 20 degrees that
+way as common practice, a margin for aging; the interactive version has it as a
+choice, and ORIENTATION.md, section 6, gives what it does to the flashes.
 
 The radiator is treated there too. Held exactly edge-on to the Sun, as SpaceX
 shows it, it adds at most about 10% to the mitigated count. Two degrees off
@@ -318,9 +415,10 @@ It changes neither of the two cases above.
 
 ## Constellation
 
-The constellation is constructed from the sun-synchronous groups in Table 1 
-of SpaceX’s May 29, 2026 FCC supplement. The LTAN placement and RAAN spread 
-are additional modeling assumptions described below.
+The constellation is constructed from Table 1 of SpaceX’s May 29, 2026 FCC
+supplement. Every table in this file except the full-filing section uses the
+sun-synchronous groups alone. The LTAN placement and RAAN spread are additional
+modeling assumptions described below.
 
 | altitude (km) | inclination (deg) | planes | node families |
 |---|---|---|---|
@@ -338,9 +436,21 @@ this repository uses +/- 10, inherited from Boley et al. rather than derived. It
 is the largest unforced assumption in the model and it changes the mitigated
 column by a factor of two to three. Run `raan_sensitivity.py` for the sweep.
 
-**Not included:** the approximately ~30 degree inclination shells in the same 
-supplement. These results therefore describe only the 500,000-satellite 
-sun-synchronous component, not the complete one-million-satellite filing.
+**The other half** (since December 2026, `lsm.build_i30`): the groups near 30
+degrees inclination in the same table.
+
+| altitude (km) | inclination (deg) | shells | planes per shell | satellites per plane, filed |
+|---|---|---|---|---|
+| 550 - 568 | 26 - 32 | 10 | 30 | 333 |
+| 686 - 718 | 30 | 25 | 30 | 333 |
+| 946 - 978 | 30 | 25 | 30 | 333 |
+
+599,400 at the filed maximums, scaled to 500,000 (278 per plane). Within a
+shell the 30 planes are evenly spaced in node; each shell's starting node is
+random, since shells at different altitudes drift at different rates. The
+first group's inclinations are spread evenly from 26 to 32 degrees across its
+ten shells, lowest shell least inclined, because the filing gives only the
+range. These satellites are taken to be the same AI1 design as the ring.
 
 ## Running it
 
@@ -352,6 +462,9 @@ python3 counts_twilight.py 4    # same, for a Bortle 4 site
 python3 counts.py               # the earlier flat V < 6 version
 python3 seasonal.py             # the same peak, month by month
 python3 seasonal.py 55          # any latitude
+python3 seasonal.py 37.2 full   # the full filing, ring and shells near 30 degrees
+python3 counts_full.py          # the full filing's evening, ring and shells side by side
+python3 counts_full.py peaks    # the full filing by latitude and season
 python3 raan_sensitivity.py     # how much the plane spread matters
 python3 raan_sensitivity.py --dec
 python3 elevation.py            # how high in the sky they sit
@@ -366,19 +479,24 @@ satellites moving, computed entirely in the browser. Nothing is sent anywhere,
 and it works at any latitude, including polar night.
 
 It is a port of the Python in this repository, not a separate model, and it
-loads the exact constellation layout `lsm.build_sso` produces rather than
-generating its own. `validate_web.py` runs the same 25 cases through both and
-checks every count agrees: whole-sky satellites for both models, satellites
-drawn against the local sky, and stars, across seasons, latitudes, light
-pollution, both plane spreads and subsampled constellations. They match to the
-satellite.
+loads the exact constellation layout `lsm.build_sso` and `lsm.build_i30`
+produce rather than generating its own. `validate_web.py` runs the same 34
+cases through both and checks every count agrees: whole-sky satellites for both
+models, satellites drawn against the local sky, and stars, across seasons,
+latitudes, light pollution, both plane spreads, subsampled constellations and
+the full filing, with its two halves counted apart. They match to the satellite.
+
+Since 5 December 2026 it shows the full filing, 1,000,000 satellites, by
+default. At 500,000 or fewer (the menu in its first line) it shows the
+sun-synchronous ring alone, as before, and links made before then still open on
+the ring with the numbers they showed.
 
 The site is the `docs/` folder: four static files, no server. It can be hosted
 anywhere that serves plain HTML, or opened locally by double-clicking
 `docs/index.html`. To rebuild it after changing the physics:
 
 ```
-python3 export_web_data.py      # writes docs/data.js from lsm.build_sso
+python3 export_web_data.py      # writes docs/data.js from lsm.build_sso and build_i30
 python3 validate_web.py         # checks docs/physics.js against the Python
 ```
 
@@ -398,10 +516,11 @@ table above are real, not sampling noise.
 
 | file | what it is |
 |---|---|
-| `lsm.py` | photometry, orbit propagation, both brightness models |
+| `lsm.py` | photometry, orbit propagation, both brightness models, both halves of the filing |
 | `counts.py` | reproduces the table |
 | `counts_twilight.py` | the same counts with an epoch-dependent naked-eye limit |
-| `seasonal.py` | the same peak month by month, at any latitude |
+| `seasonal.py` | the same peak month by month, at any latitude, ring or full filing |
+| `counts_full.py` | the full filing: the ring and the shells near 30 degrees, side by side |
 | `figure_evening.py` | the figure above |
 | `solar.py` | solar declination and right ascension, and sunset for a latitude |
 | `skymodel.py` | twilight sky brightness over the whole dome |

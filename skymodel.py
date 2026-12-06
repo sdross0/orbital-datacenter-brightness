@@ -76,6 +76,11 @@ def shadow_height(sun_alt_deg):
     return np.clip(-2.1 * sun_alt_deg, 0.0, 90.0)
 
 
+def shadow_fade(sun_alt_deg):
+    """Strength of Earth's shadow and the Belt of Venus: 1 at sunset, 0 with the Sun 6 deg down."""
+    return np.clip((sun_alt_deg + 6.0) / 6.0, 0.0, 1.0)
+
+
 def brightness(alt, az, sun_alt_deg, sun_az_rad):
     """Sky brightness, mag/arcsec2, for arrays of altitude and azimuth (rad)."""
     S0 = float(T.sky_brightness(sun_alt_deg))
@@ -91,8 +96,7 @@ def brightness(alt, az, sun_alt_deg, sun_az_rad):
 
     # anti-solar: Earth's shadow below its top, Belt of Venus just above.
     #
-    # Both fade with the same twilight factor as the solar glow, and that is
-    # not cosmetic. The shadow and the belt are only visible because there is
+    # Both fade as the Sun sinks, and that is not cosmetic. The shadow and the belt are only visible because there is
     # sunlit air to cast a shadow on. Once the Sun is 18 degrees down there is
     # no scattered sunlight left anywhere, the whole sky is inside the shadow,
     # and a rising edge with a bright rim above it is a leftover from an
@@ -103,7 +107,13 @@ def brightness(alt, az, sun_alt_deg, sun_az_rad):
     e = alt / DEG
     inside = np.clip((h - e) / 4.0, 0.0, 1.0)
     belt = np.exp(-((e - h - 4.0) / 5.0) ** 2)
-    S = S + twi * anti * (SHADOW_MAG * inside - BELT_MAG * belt)
+    #
+    # They fade faster than the glow: the shadow's edge rises, spreads and is
+    # lost against the darkening sky by the end of civil twilight, the Sun 6
+    # degrees down (ASSUMPTIONS.md 9). Fading them over all 18 degrees of
+    # twilight left a pink band 20-35 degrees up in the anti-solar sky long
+    # after it disappears in photographs.
+    S = S + shadow_fade(sun_alt_deg) * anti * (SHADOW_MAG * inside - BELT_MAG * belt)
 
     # Artificial skyglow, added in linear flux. It is given as a zenith value
     # and carried across the dome with the same geometry as airglow: scattered
@@ -130,7 +140,7 @@ def colour(theta, alt, sun_alt_deg):
     h = shadow_height(sun_alt_deg)
     e = alt / DEG
     belt = (np.exp(-((e - h - 4.0) / 6.0) ** 2)
-            * np.clip((theta - 100.0) / 60.0, 0, 1) * twi)
+            * np.clip((theta - 100.0) / 60.0, 0, 1) * shadow_fade(sun_alt_deg))
     day = np.array([0.42, 0.55, 1.00])       # scattered blue
     dusk = np.array([1.00, 0.62, 0.34])      # sunset orange
     pink = np.array([1.00, 0.68, 0.72])      # Belt of Venus

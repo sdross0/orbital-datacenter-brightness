@@ -46,17 +46,31 @@ CASES += [
     dict(date=(2026, 12, 21), lat=-33.9, mins=80, dusk=True),
     dict(date=(2027, 3, 1), lat=51.5, mins=75, dusk=True, bortle=5),
 ]
+# the full filing, both halves (lsm.build_full), as the app shows by default
+for d, lat, m, extra in (((2026, 9, 22), 37.2, 80, {}), ((2026, 9, 22), 37.2, 150, {}),
+                         ((2026, 12, 21), 37.2, 90, {}), ((2026, 6, 21), 37.2, 90, {}),
+                         ((2026, 9, 22), 0.0, 70, {}), ((2026, 12, 21), 28.0, 75, {}),
+                         ((2026, 9, 22), 37.2, 80, {"spread": 30}),
+                         ((2026, 9, 22), 37.2, 70, {"bortle": 6}),
+                         ((2026, 12, 21), -33.9, 80, {})):
+    CASES.append(dict(date=d, lat=lat, mins=m, dusk=True, full=True, **extra))
 
 
 def python_side():
-    cons_by_spread = {}
+    cons_by_spread, full_by_spread = {}, {}
     out = []
     for c in CASES:
         spread = c.get("spread", 10)
-        if spread not in cons_by_spread:
-            cons_by_spread[spread] = L.build_sso(500_000, relax_deg=float(spread))
-        base = cons_by_spread[spread]
-        cons, scale = SV.subsample(base, c.get("n_sats", 500_000))
+        if c.get("full"):
+            # each half counted with its own scale, then added, as the app does
+            if spread not in full_by_spread:
+                full_by_spread[spread] = L.build_full(relax_deg=float(spread))
+            parts = full_by_spread[spread]
+        else:
+            if spread not in cons_by_spread:
+                cons_by_spread[spread] = L.build_sso(500_000, relax_deg=float(spread))
+            parts = [SV.subsample(cons_by_spread[spread], c.get("n_sats", 500_000))]
+        every = [g for cons, _ in parts for g in cons]
         y, mo, d = c["date"]
         bortle = c.get("bortle", 1)
         dec, ra = solar.sun(y, mo, d)
@@ -66,14 +80,19 @@ def python_side():
         lst = ref + signed / 60.0
         r = dict(case=c, lst=lst, dec=dec, ra=ra)
         for model in ("boley", "mini"):
-            r["whole_" + model] = SV.whole_sky_count(
-                cons, scale, y, mo, d, c["lat"], c["mins"], c["dusk"], bortle, model)
-            sat, star = P.visible_altaz(cons, c["lat"], dec, ra, ref, signed,
-                                        90.0, bortle, model)
-            r["drawn_" + model] = len(sat[0]) * scale
+            each = [SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
+                                       c["dusk"], bortle, model) for cons, scale in parts]
+            r["whole_" + model] = sum(each)
+            if c.get("full"):
+                r["i30_" + model] = each[1]
+            r["drawn_" + model] = 0.0
+            for cons, scale in parts:
+                sat, star = P.visible_altaz(cons, c["lat"], dec, ra, ref, signed,
+                                            90.0, bortle, model)
+                r["drawn_" + model] += len(sat[0]) * scale
             r["drawn_stars"] = len(star[0])
             r["ring90_" + model] = SV.ring_azimuth(
-                cons, y, mo, d, c["lat"], c["mins"], c["dusk"], model, bortle, 90.0)
+                every, y, mo, d, c["lat"], c["mins"], c["dusk"], model, bortle, 90.0)
         r["stars"] = SV.star_counts_zenith(c["lat"], dec, ra, ref, signed, bortle)[1]
         r["sun_el"] = float(L.sun_elevation(c["lat"], lst, dec))
         out.append(r)
@@ -88,14 +107,21 @@ const box = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(docs, "data.js"), "utf8"), box);
 const man = box.window.ODC_MANIFEST, buf = ODC.decodeBase64(box.window.ODC_BLOB);
 const stars = ODC.loadStars(man, buf);
-const consBy = {};
+const consBy = {}, fullBy = {};
+// what the drawn satellites stand for: the second half of the full filing has its own scale
+function drawn(g, e) {
+  const m = g.mark >= 0 ? g.mark : g.n;
+  return m / 4 * e.scale + (g.n - m) / 4 * e.scale2;
+}
 const cases = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
 const out = [];
 for (const r of cases) {
   const c = r.case, spread = String(c.spread || 10);
   if (!consBy[spread]) consBy[spread] = ODC.loadConstellation(man, buf, spread);
-  const cons = consBy[spread];
-  const sub = ODC.subsample(cons, c.n_sats || 500000);
+  if (c.full && !fullBy[spread])
+    fullBy[spread] = ODC.combine(consBy[spread], ODC.loadConstellation(man, buf, "i30"));
+  const cons = c.full ? fullBy[spread] : consBy[spread];
+  const sub = ODC.subsample(cons, c.full ? 1000000 : (c.n_sats || 500000));
   const art = ODC.BORTLE[c.bortle || 1];
   const opts = { lat: c.lat, lst: r.lst, dec: r.dec, t: 0, art: art, sub: sub, local: true };
   const t0 = Date.now();
@@ -104,9 +130,10 @@ for (const r of cases) {
   const st = ODC.evaluateStars(stars, { lat: c.lat, lst: r.lst, dec: r.dec, raSun: r.ra, art: art });
   out.push({
     whole_boley: e.count.boley, whole_mini: e.count.mini,
-    drawn_boley: e.draw.boley.n / 4 * e.scale, drawn_mini: e.draw.mini.n / 4 * e.scale,
+    drawn_boley: drawn(e.draw.boley, e), drawn_mini: drawn(e.draw.mini, e),
     drawn_stars: st.draw.n / 4, stars: st.count, sun_el: e.sunEl,
     ring90_boley: ODC.ringAzimuth(e.hist.boley, 90), ring90_mini: ODC.ringAzimuth(e.hist.mini, 90),
+    i30_boley: e.parts ? e.parts.i30.boley : null, i30_mini: e.parts ? e.parts.i30.mini : null,
     ms: ms
   });
 }
@@ -134,12 +161,13 @@ def main():
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
     for p, j in zip(py, js):
         c = p["case"]
-        tag = "%04d-%02d-%02d %5.1fN %3d min %s%s%s%s" % (
+        tag = "%04d-%02d-%02d %5.1fN %3d min %s%s%s%s%s" % (
             *c["date"], c["lat"], c["mins"], "eve" if c["dusk"] else "mrn",
+            " FULL" if c.get("full") else "",
             " B%d" % c["bortle"] if "bortle" in c else "",
             " sp%d" % c["spread"] if "spread" in c else "",
             " n%dk" % (c["n_sats"] // 1000) if "n_sats" in c else "")
-        for k in keys:
+        for k in keys + (("i30_boley", "i30_mini") if c.get("full") else ()):
             diff = j[k] - p[k]
             worst = max(worst, abs(diff))
             flag = "" if abs(diff) <= MAX_DIFF else "  <-- MISMATCH"

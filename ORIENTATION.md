@@ -347,6 +347,75 @@ can put its flash on one spot at a time, the Sun's image, 10 to 20 km across,
 for a second or two; the counts are how many could each be pointed at one
 observer at that moment, not how many flashes one would see. Nothing here says anyone would do it.
 
+**What the glint settings should be.** Nothing published gives a Starlink
+array's pointing error or the width of its mirror reflection. What there is:
+
+- SpaceX's laboratory reflectance of the V1.5 array, measured at 1 degree
+  resolution, has a mirror peak that the fit in [Fankhauser, Tyson & Askari
+  (2023)](https://arxiv.org/abs/2305.11123) leaves out, because "there is no
+  orientation where light is specularly reflected by the solar array onto
+  observers": the same finding as above.
+- The one measured mirror flash of a Starlink is from the chassis, not the
+  arrays. [Mallama & Cole (2024)](https://arxiv.org/abs/2405.13091) put a V1.5
+  right on the beam at about -5 at 1,000 km, from SpaceX's reflectance and their
+  own observations (airline pilots reported -4 to -5). A perfect flat mirror the
+  size of the chassis's nadir face, 3.64 m2, would be -8.6. The surface
+  delivers about 4% of a perfect mirror on the beam: the 3.6 magnitudes the
+  1 degree lobe costs in the table above (-12.5 flat, -8.9 wavy). It is the only
+  measured anchor for the lobe, if that surface reflects nearly everything.
+- Sun-tracking arrays are generally held to 0.5 to 2 degrees.
+- Fankhauser et al. also find the V1.5's brightness at low phase angles (the sky
+  opposite the Sun) is dominated by backscatter from the arrays, and SpaceX
+  off-points the arrays of the second generation to reduce brightness. The
+  direction of that off-pointing is not given there.
+
+So the app opens with glints on, a 1 degree pointing error and the 1 degree
+lobe (since December 6, 2026). The flat and 5 degree choices remain.
+
+**A deliberate tilt toward the ground.** [Jangid et al.
+(2026)](https://arxiv.org/abs/2610.31772), the Rubin study of orbital data
+centers, offset the array normal "by 20 degrees from the Sun toward nadir",
+which they call common practice: the array is oversized and pointed off at
+first, leaving margin for its loss of efficiency with age. That is the
+direction this section calls wrong, and by more than the 12 degrees or less
+needed to put the mirror ray on the ground. Their reflectance has no mirror
+peak, and they still find near-specular reflections of magnitude 2 to 4 and
+more than 229,000 streaks a year brighter than magnitude 2 in Rubin's images.
+Their array is twice ours: 104.96 m2 per 25 kW scaled to 400 kW, about
+1,680 m2 against 840 m2, which would make each flash 0.75 magnitude brighter.
+Their shells near 30 degrees are ours (30 planes of 333 per shell, as filed);
+their sun-synchronous shells are single planes. The app has it as a choice
+("Arrays aimed: 20 degrees toward the ground"): each array's normal is the
+Sun's direction turned 20 degrees toward its own nadir, and the pointing error
+is taken about that.
+
+Flashing at one moment, whole sky, the full filing, 1 degree error, 1 degree
+lobe, every 10 minutes from sunset to sunrise (15 at 52 N); mean over the
+night, the largest, the mean brighter than -4, and the brightest:
+
+| | date | aimed at the Sun: mean / peak / brighter than -4 / brightest | 20 degrees toward the ground |
+|---|---|---|---|
+| Blacksburg, 37.2 N | Mar 20 | 0.0 / 1 / 0.0 / -1.6 | 3.3 / 59 / 2.3 / -7.7 |
+| | Jun 21 | 10.9 / 73 / 1.1 / -5.4 | 0 |
+| | Sep 22 | 0.0 / 1 / 0.0 / -1.3 | 3.5 / 58 / 2.2 / -7.6 |
+| | Dec 21 | 8.6 / 130 / 1.0 / -5.8 | 23.1 / 210 / 7.0 / -8.0 |
+| 52 N | Mar 20 | 0 | 5.4 / 78 / 3.6 / -7.6 |
+| | Jun 21 | 0 | 0 |
+| | Sep 22 | 0 | 5.4 / 78 / 3.5 / -7.9 |
+| | Dec 21 | 17.7 / 207 / 1.6 / -5.3 | 27.0 / 156 / 8.6 / -8.2 |
+
+The tilt does not make flashes routine everywhere. It moves them: at the
+equinoxes, where Sun-pointing arrays send nearly nothing to the ground, the
+tilted ones flash all night, a few at a time with tens at the peaks, mostly
+in the half of the sky opposite the Sun; at the December solstice they flash
+1.5 to 2.7 times as often, with the brightest 2 to 3 magnitudes brighter; at
+the June solstice, none at either
+latitude, against a few at Blacksburg for Sun-pointing arrays. With flat
+arrays the tilted case gives under one flash at a time on average, at -10 to
+-11. Each flash is still one satellite's mirror ray crossing the observer, a
+second or two for a flat array. These are instantaneous counts, not flashes
+per night.
+
 ![One solar array at three angles](assets/orientation_angles.png)
 
 *`python3 orientation_angles.py`. The power cost and counts are section 5's,

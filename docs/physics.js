@@ -9,7 +9,7 @@
  *   realstars.py  the HYG star catalog
  *
  * JavaScript arithmetic is double precision, the same as numpy, and the
- * constellation is loaded from the exact layout lsm.build_sso produces
+ * constellation is loaded from the exact layout lsm.build_sso and build_i30 produce
  * (export_web_data.py), so the counts here are the counts in the README.
  * validate_web.py checks that.
  *
@@ -177,6 +177,9 @@
     return -2.5 * Math.log10(Math.max(ratio, 1e-6));
   }
   function shadowHeight(sunElDeg) { return clip(-2.1 * sunElDeg, 0.0, 90.0); }
+  // Earth's shadow and the Belt of Venus are a civil-twilight sight: gone by the time
+  // the Sun is 6 degrees down (skymodel.py, ASSUMPTIONS.md 9).
+  function shadowFade(sunElDeg) { return clip((sunElDeg + 6.0) / 6.0, 0.0, 1.0); }
 
   /**
    * Sky brightness, mag/arcsec2, at one point on the dome.
@@ -187,12 +190,12 @@
     var ag = airglow(altRad);
     var S = ctx.S0 - A_SUN * ctx.twi * Math.exp(-thetaDeg / THETA0) + ag;
     var anti = clip((thetaDeg - 90.0) / 60.0, 0.0, 1.0);
-    if (anti > 0 && ctx.twi > 0) {
+    if (anti > 0 && ctx.shad > 0) {
       var e = altRad / DEG;
       var inside = clip((ctx.h - e) / 4.0, 0.0, 1.0);
       var u = (e - ctx.h - 4.0) / 5.0;
       var belt = Math.exp(-u * u);
-      S += ctx.twi * anti * (SHADOW_MAG * inside - BELT_MAG * belt);
+      S += ctx.shad * anti * (SHADOW_MAG * inside - BELT_MAG * belt);
     }
     if (ctx.art !== null) S = addGlow(S, ctx.art + ag);
     return S;
@@ -201,6 +204,7 @@
     return {
       S0: skyBrightness(sunElDeg),
       twi: clip((sunElDeg + 18.0) / 18.0, 0.0, 1.0),
+      shad: shadowFade(sunElDeg),
       h: shadowHeight(sunElDeg),
       art: (sqmArt === undefined) ? null : sqmArt,
       sunEl: sunElDeg
@@ -221,7 +225,7 @@
   /** Build one constellation variant from the exported layout. */
   function loadConstellation(manifest, buf, spreadKey) {
     var v = manifest.variants[spreadKey];
-    var LSB = manifest.lsb, groups = [], total = 0;
+    var LSB = v.lsb || manifest.lsb, groups = [], total = 0;
     for (var gi = 0; gi < v.groups.length; gi++) {
       var G = v.groups[gi], np = G.n_planes, per = G.per;
       var planes = new Float64Array(buf, G.planes_offset, np * 9);
@@ -241,12 +245,23 @@
     return { spread: Number(spreadKey), groups: groups, total: total };
   }
 
+  /** The full filing: the sun-synchronous half and the ~30 degree half (variant "i30") as
+   *  one constellation, each half standing for 500,000 (lsm.build_full). `split` is the
+   *  number of groups in the first half; subsample gives each half its own scale. */
+  function combine(sso, i30) {
+    return { spread: sso.spread, groups: sso.groups.concat(i30.groups),
+             total: sso.total + i30.total, nFull: 1000000, split: sso.groups.length,
+             totals: [sso.total, i30.total] };
+  }
+
   /** sky_view.subsample: `used` satellites of each plane, evenly spaced round it (indices
    *  floor(i per / used)), and the scale. */
   function subsample(cons, nWant) {
-    var nFull = 500000, used = [], tot = 0;
+    var nFull = cons.nFull || 500000, used = [], tot = 0;
     if (nWant >= nFull) {
       for (var i = 0; i < cons.groups.length; i++) used.push(cons.groups[i].per);
+      if (cons.totals)                 // the full filing: 500,000 for each half
+        return { used: used, scale: 500000 / cons.totals[0], scale2: 500000 / cons.totals[1] };
       return { used: used, scale: nFull / cons.total };
     }
     var frac = Math.max(nWant / nFull, 1e-6);
@@ -274,7 +289,8 @@
   }
 
   // ------------------------------------------------- one instant, one sky
-  function Growable(n) { this.a = new Float32Array(n); this.n = 0; }
+  // mark: where the second half of the full filing starts (-1: no second half)
+  function Growable(n) { this.a = new Float32Array(n); this.n = 0; this.mark = -1; }
   Growable.prototype.push4 = function (x, y, z, w) {
     if (this.n + 4 > this.a.length) {
       var b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b;
@@ -311,22 +327,27 @@
     var ctx = skyContext(sunEl, art);
     var t = opts.t || 0, local = !!opts.local;
     var sub = opts.sub || subsample(cons, 500000);
+    var s1 = sub.scale, s2 = sub.scale2 === undefined ? sub.scale : sub.scale2;
     var RE2 = R_E * R_E;
 
-    var nB = 0, nM = 0;
+    var nB = 0, nM = 0, nB2 = 0, nM2 = 0;     // nB2, nM2: groups from cons.split on
+    var split = cons.split === undefined ? cons.groups.length : cons.split;
     var histB = new Float64Array(NBINS), histM = new Float64Array(NBINS);
     var drawB = local ? new Growable(1 << 17) : null;
     var drawM = local ? new Growable(1 << 15) : null;
     var drawG = local && opts.glint ? new Growable(1 << 10) : null;
     var c0M = MINI_PHASE[0], c1M = MINI_PHASE[1], c2M = MINI_PHASE[2];
 
-    // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat) }
+    // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat),
+    //   tilt: rad (0 = arrays aimed at the Sun; > 0 = tipped from the Sun toward nadir) }
     var gOn = !!opts.glint, gSeed = 0, gSig = 0, gLobe = 0, gOmega = OMEGA_SUN, gSig2 = 0;
+    var gTilt = 0, gct = 1, gst = 0;
     var ax = 0, ay = 0, az0 = 0, bx = 0, by = 0, bz = 0;
-    var nF0 = 0, nF4 = 0, nFv = 0, gBest = Infinity;
+    var nF0 = 0, nF4 = 0, nFv = 0, gBest = Infinity, nF02 = 0, nF42 = 0, nFv2 = 0;
     var histG = gOn ? new Float64Array(NBINS) : null;
     if (gOn) {
       gSig = opts.glint.sigma; gLobe = opts.glint.lobe; gSeed = (opts.glint.seed || 0) * 1000003;
+      gTilt = opts.glint.tilt || 0; gct = Math.cos(gTilt); gst = Math.sin(gTilt);
       gOmega = OMEGA_SUN + 2.0 * Math.PI * gLobe * gLobe; gSig2 = gOmega / (2.0 * Math.PI);
       // two directions at right angles to the Sun, for the pointing error
       ax = sy; ay = -sx; az0 = 0;
@@ -337,6 +358,11 @@
     var idBase = 0;                  // a unique index for each satellite (glints)
     for (var gi = 0; gi < cons.groups.length; gi++) {
       var G = cons.groups[gi], P = G.planes, per = G.per, used = sub.used[gi];
+      var second = gi >= split;
+      if (gi === split && local) {
+        drawB.mark = drawB.n; drawM.mark = drawM.n;
+        if (drawG) drawG.mark = drawG.n;
+      }
       if (gi > 0) idBase += cons.groups[gi - 1].nPlanes * cons.groups[gi - 1].per;
       var C0 = G.c0, S0 = G.s0;
       for (var p = 0; p < G.nPlanes; p++) {
@@ -385,7 +411,22 @@
           var VG = Infinity;
           if (gOn) {
             var e = gauss2(idBase + p * per + k + gSeed), e1 = e[0] * gSig, e2 = e[1] * gSig;
-            var gx = sx + e1 * ax + e2 * bx, gy = sy + e1 * ay + e2 * by, gz = sz + e1 * az0 + e2 * bz;
+            var gx, gy, gz;
+            if (gTilt === 0) {
+              gx = sx + e1 * ax + e2 * bx; gy = sy + e1 * ay + e2 * by; gz = sz + e1 * az0 + e2 * bz;
+            } else {
+              // nominal normal: the Sun's direction turned by gTilt toward nadir (Jangid et al.
+              // 2026); w is nadir's part at right angles to the Sun
+              var pr = Math.sqrt(px * px + py * py + pz * pz), wn = -(px * sx + py * sy + pz * sz) / pr;
+              var wx = -px / pr - wn * sx, wy = -py / pr - wn * sy, wz = -pz / pr - wn * sz;
+              var wl = Math.sqrt(wx * wx + wy * wy + wz * wz);
+              if (wl > 1e-9) { wx /= wl; wy /= wl; wz /= wl; } else { wx = ax; wy = ay; wz = az0; }
+              // the error about the nominal normal: along the tilt, and across it (s x w)
+              var cx = sy * wz - sz * wy, cy = sz * wx - sx * wz, cz = sx * wy - sy * wx;
+              gx = gct * sx + gst * wx + e1 * (gct * wx - gst * sx) + e2 * cx;
+              gy = gct * sy + gst * wy + e1 * (gct * wy - gst * sy) + e2 * cy;
+              gz = gct * sz + gst * wz + e1 * (gct * wz - gst * sz) + e2 * cz;
+            }
             var gnn = Math.sqrt(gx * gx + gy * gy + gz * gz); gx /= gnn; gy /= gnn; gz /= gnn;
             var mui = gx * sx + gy * sy + gz * sz, muo = -(gx * vx + gy * vy + gz * vz);
             if (mui > 0 && muo > 0) {
@@ -400,6 +441,7 @@
             }
             if (VG < vl) {
               nFv += 1; if (VG < 0) nF0 += 1; if (VG < -4) nF4 += 1;
+              if (second) { nFv2 += 1; if (VG < 0) nF02 += 1; if (VG < -4) nF42 += 1; }
               if (VG < gBest) gBest = VG;
               if (alt > 0) {
                 var azg = mod(Math.atan2(vx * ex + vy * ey + vz * ez, vx * nx + vy * ny + vz * nz),
@@ -412,6 +454,7 @@
           var inB = VB < vl, inM = VM < vl, bin = -1;
           if (inB || inM) {
             nB += inB ? 1 : 0; nM += inM ? 1 : 0;
+            if (second) { nB2 += inB ? 1 : 0; nM2 += inM ? 1 : 0; }
             if (alt > 0) {
               var az = mod(Math.atan2(vx * ex + vy * ey + vz * ez, vx * nx + vy * ny + vz * nz),
                            2 * Math.PI);
@@ -441,12 +484,17 @@
       }
     }
     return {
-      sunEl: sunEl, vlim: vl, scale: sub.scale,
-      count: { boley: nB * sub.scale, mini: nM * sub.scale },
+      // scale2: what each drawn satellite from the draw lists' mark on stands for
+      sunEl: sunEl, vlim: vl, scale: s1, scale2: s2,
+      count: { boley: (nB - nB2) * s1 + nB2 * s2, mini: (nM - nM2) * s1 + nM2 * s2 },
+      // the two halves of the full filing; null for the sun-synchronous half alone
+      parts: cons.split === undefined ? null :
+        { ring: { boley: (nB - nB2) * s1, mini: (nM - nM2) * s1 },
+          i30: { boley: nB2 * s2, mini: nM2 * s2 } },
       hist: { boley: histB, mini: histM },
       draw: local ? { boley: drawB, mini: drawM } : null,
-      glint: gOn ? { visible: nFv * sub.scale, brighter0: nF0 * sub.scale,
-                     brighter4: nF4 * sub.scale, brightest: gBest, hist: histG,
+      glint: gOn ? { visible: (nFv - nFv2) * s1 + nFv2 * s2, brighter0: (nF0 - nF02) * s1 + nF02 * s2,
+                     brighter4: (nF4 - nF42) * s1 + nF42 * s2, brightest: gBest, hist: histG,
                      draw: drawG } : null
     };
   }
@@ -513,7 +561,7 @@
     sun: sun, sunset: sunset, observer: observer, sunDir: sunDir, sunAltAz: sunAltAz,
     airmassLSM: airmassLSM, skyBrightness: skyBrightness, limitingMag: limitingMag,
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
-    decodeBase64: decodeBase64, loadConstellation: loadConstellation,
+    decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,

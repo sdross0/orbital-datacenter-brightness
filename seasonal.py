@@ -15,6 +15,11 @@ the mitigated case moves far more than the unmitigated one.
 
     python3 seasonal.py            # Blacksburg
     python3 seasonal.py 55         # any latitude
+    python3 seasonal.py 37.2 full  # the full filing, ring and ~30 degree shells
+
+The full filing (December 2026) adds the shells near 30 degrees, which drift
+through every local time: they are lit from in front in every season and fill
+the evenings the ring leaves empty at low and mid latitudes.
 """
 
 import sys
@@ -26,6 +31,7 @@ import sky_view as SV
 import solar
 
 LAT = float(sys.argv[1]) if len(sys.argv) > 1 else 37.2
+FULL = len(sys.argv) > 2 and sys.argv[2] == "full"
 BORTLE = 1
 
 DATES = [(2026, 1, 20, "Jan"), (2026, 2, 19, "Feb"), (2026, 3, 20, "Mar eq"),
@@ -34,20 +40,40 @@ DATES = [(2026, 1, 20, "Jan"), (2026, 2, 19, "Feb"), (2026, 3, 20, "Mar eq"),
          (2026, 10, 23, "Oct"), (2026, 11, 22, "Nov"), (2026, 12, 21, "Dec sol")]
 
 
-def window(cons, scale, y, m, d, model):
+def window(parts, y, m, d, model):
     """First and last minute after sunset with at least one satellite up."""
     on = [t for t in range(0, 241, 2)
-          if SV.whole_sky_count(cons, scale, y, m, d, LAT, t, True,
-                                BORTLE, model) >= 1]
+          if sum(SV.whole_sky_count(cons, scale, y, m, d, LAT, t, True,
+                                    BORTLE, model) for cons, scale in parts) >= 1]
     return (on[0], on[-1]) if on else (None, None)
 
 
-def main():
-    cons = L.build_sso(500_000, relax_deg=10.0)
-    scale = 500_000 / L.total_of(cons)
+def peak(parts, y, m, d, model):
+    """sky_view.peak_minutes for one or both halves, counts added at each minute."""
+    if len(parts) == 1:
+        return SV.peak_minutes(parts[0][0], parts[0][1], y, m, d, LAT, True, model, BORTLE)
+    best = (None, -1.0)
+    dec, _ = solar.sun(y, m, d)
+    ss = solar.sunset_lst(LAT, dec)
+    for mins in range(0, 241, 10):
+        if L.sun_elevation(LAT, ss + mins / 60.0, dec) > 0:
+            continue
+        tot = sum(SV.whole_sky_count(cons, scale, y, m, d, LAT, mins, True, BORTLE, model)
+                  for cons, scale in parts)
+        if tot > best[1]:
+            best = (mins, tot)
+    return best
 
-    print("Whole sky, %.1f N, dark site. Instantaneous counts at each peak.\n"
-          % LAT)
+
+def main():
+    if FULL:
+        parts = L.build_full(relax_deg=10.0)
+    else:
+        cons = L.build_sso(500_000, relax_deg=10.0)
+        parts = [(cons, 500_000 / L.total_of(cons))]
+
+    print("Whole sky, %.1f N, dark site, %s. Instantaneous counts at each peak.\n"
+          % (LAT, "full filing, 1,000,000" if FULL else "sun-synchronous ring, 500,000"))
     print("%-8s %11s %11s %8s %9s %9s"
           % ("date", "unmitigated", "mitigated", "stars", "mit/stars", "mit window"))
 
@@ -59,13 +85,12 @@ def main():
             continue
         pk = {}
         for model in ("boley", "mini"):
-            pk[model] = SV.peak_minutes(cons, scale, y, m, d, LAT, True,
-                                        model, BORTLE)
+            pk[model] = peak(parts, y, m, d, model)
         # Stars are counted at the mitigated peak, which is the moment the
         # comparison is about. Real catalogue positions for that date.
         t_star = pk["mini"][0] if pk["mini"][1] > 0 else pk["boley"][0]
         _, stars = SV.star_counts_zenith(LAT, dec, ra, ss, t_star, BORTLE)
-        lo, hi = window(cons, scale, y, m, d, "mini")
+        lo, hi = window(parts, y, m, d, "mini")
         span = "none" if lo is None else "%d-%d min" % (lo, hi)
         ratio = pk["mini"][1] / stars if stars else 0.0
         print("%-8s %11s %11s %8s %9.2f %9s"
@@ -73,9 +98,10 @@ def main():
                  "{:,}".format(int(pk["mini"][1])),
                  "{:,}".format(stars), ratio, span))
 
-    print("\nThe mitigated column is the one to watch. It is the optimistic")
-    print("reference case, and it is not a floor: at the December solstice it")
-    print("is roughly five times its equinox value.")
+    if not FULL:
+        print("\nThe mitigated column is the one to watch. It is the optimistic")
+        print("reference case, and it is not a floor: at the December solstice it")
+        print("is roughly five times its equinox value.")
 
 
 if __name__ == "__main__":

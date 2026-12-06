@@ -20,9 +20,9 @@ Provenance of each number:
     +/-30 deg RAAN Schedule S nodal tolerance (the paper's "relaxed" case uses 10)
     1,000,000      SpaceX filing headline
 
-Not included: the ~30 deg inclination shell that appears in the May supplement.
-That component dominates low and mid-latitude sky cover in the paper, so counts
-produced here are a floor, not an estimate.
+build_sso is the sun-synchronous half of the filing, the configuration every
+published table uses. build_i30 is the other half, the shells near 30 degrees
+inclination (December 2026), and build_full is both.
 """
 
 import numpy as np
@@ -230,6 +230,76 @@ def build_sso(n_total, relax_deg=10.0, seed=5):
 
 def total_of(cons):
     return sum(c["total"] for c in cons)
+
+
+# =====================================================================
+# The other half: groups 1, 3 and 5 of the same Table 1, near 30 degrees.
+#
+#  Group  Altitude    Incl   Shells  Planes/shell  Sats/plane   Max sats
+#    1     550-568   26-32     10        30           333         99,900
+#    3     686-718      30     25        30           333        249,750
+#    5     946-978      30     25        30           333        249,750
+#
+# 599,400 at the filed maximums, 500,284 at the 1,000,000 cap if every group
+# is filled in proportion. They are not sun-synchronous: their nodes drift
+# through all local times in weeks, so they make no ring, and the planes of a
+# shell are taken evenly spaced in node (Walker-like) with each shell's
+# starting node random, since shells at different altitudes drift at
+# different rates. Group 1's inclinations run 26 to 32 degrees across its ten
+# shells, lowest shell least inclined; the filing gives the range only.
+# Positions within a plane are spaced and jittered as in build_sso.
+# Added December 2026 (Revision 8 in ASSUMPTIONS.md).
+# =====================================================================
+
+I30_GROUPS = (
+    # (alt_lo, alt_hi, incl_lo, incl_hi, n_shells, planes_per_shell, sats_per_plane)
+    (550.0, 568.0, 26.0, 32.0, 10, 30, 333),
+    (686.0, 718.0, 30.0, 30.0, 25, 30, 333),
+    (946.0, 978.0, 30.0, 30.0, 25, 30, 333),
+)
+I30_FILED_TOTAL = sum(s * p * n for *_, s, p, n in I30_GROUPS)        # 599,400
+
+
+def build_i30(n_total, seed=5):
+    """The ~30 degree groups as filed, scaled to n_total satellites. Same
+    format as build_sso: a list of constellation dicts, one per group."""
+    rng = np.random.default_rng(seed)
+    scale = n_total / I30_FILED_TOTAL
+    zc = np.array([0.0, 0.0, 1.0])
+    out = []
+    for lo, hi, ilo, ihi, n_shells, per_shell, per_plane in I30_GROUPS:
+        per = max(int(round(per_plane * scale)), 1)
+        node, m_vec, a_all = [], [], []
+        for alt, inc_deg in zip(np.linspace(lo, hi, n_shells),
+                                np.linspace(ilo, ihi, n_shells)):
+            inc = inc_deg * DEG
+            start = rng.uniform(0.0, 2 * np.pi)
+            for j in range(per_shell):
+                raan = start + 2 * np.pi * j / per_shell
+                nd = np.array([np.cos(raan), np.sin(raan), 0.0])
+                h = np.cos(inc) * zc + np.sin(inc) * np.cross(zc, nd)
+                node.append(nd)
+                m_vec.append(np.cross(h, nd))
+                a_all.append(R_E + alt)
+        node = np.asarray(node)
+        m_vec = np.asarray(m_vec)
+        a = np.asarray(a_all)
+        n_planes = node.shape[0]
+        th0 = (np.linspace(0, 2 * np.pi, per, endpoint=False)[None, :]
+               + rng.random((n_planes, 1)) * 2 * np.pi
+               + rng.normal(0, 0.3 * 2 * np.pi / per, (n_planes, per)))
+        out.append(dict(node=node, m=m_vec, a=a, th0=th0,
+                        n=np.sqrt(MU / a ** 3), total=n_planes * per))
+    return out
+
+
+def build_full(relax_deg=10.0, seed=5):
+    """All 1,000,000: the sun-synchronous half (build_sso) and the ~30 degree
+    half (build_i30), each with its own scale so that each stands for exactly
+    500,000. Returns [(groups, scale), (groups, scale)]; count each and add."""
+    sso = build_sso(500_000, relax_deg=relax_deg, seed=seed)
+    i30 = build_i30(500_000, seed=seed)
+    return [(sso, 500_000 / total_of(sso)), (i30, 500_000 / total_of(i30))]
 
 
 # =====================================================================

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbital data centers in your night sky</title>
-<meta name="description" content="What the sun-synchronous ring of SpaceX's Starmind orbital data centers, 500,000 of the 1,000,000 approved, would look like from the ground, for any latitude, date and time. Two published brightness models, real stars, computed in your browser.">
+<meta name="description" content="What the 1,000,000 Starmind orbital data centers the FCC approved for SpaceX would look like from the ground, for any latitude, date and time: the sun-synchronous ring and the shells near 30 degrees, as filed. Two published brightness models, real stars, computed in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What would orbital data centers look like from your sky?">
-<meta property="og:description" content="500,000 Starmind satellites in SpaceX's sun-synchronous ring, half of the 1,000,000 the FCC approved, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
+<meta property="og:description" content="All 1,000,000 Starmind satellites the FCC approved, in the orbits SpaceX filed, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
 <meta property="og:image" content="https://sdross0.github.io/orbital-datacenter-brightness/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -113,6 +113,9 @@
   table.num td:first-child { white-space: nowrap; }
   table.num tr.sel td:first-child { font-size: .86rem; font-weight: 600; }
   .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-star { color: var(--star); }
+  #rowBoley, #rowMini { cursor: pointer; }
+  #rowBoley:not(.sel):hover td:first-child, #rowMini:not(.sel):hover td:first-child { text-decoration: underline; }
+  #rowBoley:focus-visible, #rowMini:focus-visible { outline: 1px dotted var(--dim); }
   table.num tbody tr:first-child td { padding-top: 5px; }
   #ratio { margin: 8px 0 0; font-size: .95rem; }
   #curve { width: 100%; height: 150px; display: block; cursor: crosshair; }
@@ -135,11 +138,12 @@
   <h1>What would orbital data centers look like from your sky?</h1>
   <p class="sub"><select id="nsatsTop" class="inline" aria-label="Satellites in orbit (also under More settings)">
     <option value="1000">1,000</option><option value="10000">10,000</option><option value="50000">50,000</option>
-    <option value="100000">100,000</option><option value="250000">250,000</option><option value="500000" selected>500,000</option>
-  </select> of SpaceX's Starmind satellites, <span id="ringWhat">the sun-synchronous ring alone</span>, at their computed
+    <option value="100000">100,000</option><option value="250000">250,000</option><option value="500000">500,000</option>
+    <option value="1000000" selected>1,000,000</option>
+  </select> of SpaceX's Starmind satellites, <span id="ringWhat">the whole filing: the sun-synchronous ring and the shells near 30&deg;</span>, at their computed
   positions for your latitude, date and time, drawn with two published brightness models beside the real stars.
-  <b>The FCC approved 1,000,000.</b> The other 500,000, in shells at lower inclination (about 30&deg;), are not
-  included here, so what you see is a floor. Computed in your browser. Drag the sky to look around.</p>
+  <b>The FCC approved 1,000,000.</b> <span id="floorNote">This is all of them: half in the ring, half in the shells, as SpaceX filed.</span>
+  Computed in your browser. Drag the sky to look around.</p>
 </header>
 <noscript>This page needs JavaScript and WebGL 2.</noscript>
 <div id="fatal" hidden></div>
@@ -196,6 +200,7 @@
         </tbody>
       </table>
       <p id="ratio"></p>
+      <div class="small" id="split" style="display:none"></div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
     <div class="box" id="boxWhere">
@@ -277,7 +282,7 @@
         <select id="glint">
           <option value="-1">Off</option>
           <option value="0">None: arrays exactly on the Sun</option>
-          <option value="0.5">0.5&deg;</option><option value="1">1&deg;</option>
+          <option value="0.5">0.5&deg;</option><option value="1" selected>1&deg;</option>
           <option value="2">2&deg;</option><option value="5">5&deg;</option>
         </select>
       </div>
@@ -285,13 +290,20 @@
         <label class="small" for="glintLobe">Panels</label>
         <select id="glintLobe">
           <option value="0">optically flat</option>
-          <option value="1">slightly wavy (1&deg;)</option>
+          <option value="1" selected>slightly wavy (1&deg;)</option>
         </select>
         <button id="btnAnti">Look opposite the Sun</button>
       </div>
+      <div class="row" id="glintRow3">
+        <label class="small" for="glintTilt">Arrays aimed</label>
+        <select id="glintTilt" style="max-width:100%">
+          <option value="0" selected>at the Sun</option>
+          <option value="20">20&deg; toward the ground (Jangid 2026)</option>
+        </select>
+      </div>
       <div class="small" id="glintInfo" style="margin-top:6px"></div>
-      <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed a little off the Sun.
-        Watch in real time, looking opposite the Sun, near sunset or sunrise in winter. How it works: the notes.</p>
+      <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed off the Sun, by error or on purpose.
+        Watch in real time, looking opposite the Sun, near sunset or sunrise. How it works: the notes.</p>
     </div>
     <div class="box" id="boxMore">
       <details>
@@ -301,7 +313,8 @@
           <select id="nsats">
             <option value="1000">1,000</option><option value="10000">10,000</option>
             <option value="50000">50,000</option><option value="100000">100,000</option>
-            <option value="250000">250,000</option><option value="500000" selected>500,000 (the ring, as filed)</option>
+            <option value="250000">250,000</option><option value="500000">500,000 (the sun-synchronous ring, as filed)</option>
+            <option value="1000000" selected>1,000,000 (the full filing: the ring and the shells near 30&deg;)</option>
           </select>
         </div>
         <div class="row">
@@ -319,9 +332,10 @@
         <div class="row">
           <label class="small"><input type="checkbox" id="grid"> Altitude circles</label>
         </div>
-        <p class="small" style="margin:8px 0 0">The plane spread is the one number here that is not from
-          SpaceX's filing. It barely moves the no-mitigation count and moves the optimistic one by up to an
-          order of magnitude. See the notes below.</p>
+        <p class="small" style="margin:8px 0 0">Below 1,000,000 the satellites are the sun-synchronous ring
+          alone, thinned evenly. The plane spread is the one number here that is not from SpaceX's filing, and it
+          applies to the ring only. It barely moves the no-mitigation count and moves the optimistic one by up to
+          an order of magnitude. See the notes below.</p>
       </details>
     </div>
   </aside>
@@ -330,11 +344,16 @@
 <section id="notes">
   <h2>What this is</h2>
   <div class="cols">
-  <p><b>Orbits.</b> The sun-synchronous groups in Table 1 of SpaceX's 29 May 2026 supplement to the FCC
-  (ICFS File No. SAT-LOA-20260108-00016): 500,000 satellites between 565 and 1,002 km in dawn-dusk
-  orbits, which keep them sunlit while the ground below is already dark. These are SpaceX's Starmind orbital
-  data centers. The FCC approved 1,000,000; the other 500,000, in shells near 30 degrees inclination, are not
-  included, so every count here is a floor for the full constellation.</p>
+  <p><b>Orbits.</b> Table 1 of SpaceX's 29 May 2026 supplement to the FCC (ICFS File No.
+  SAT-LOA-20260108-00016), the orbits of SpaceX's Starmind orbital data centers. Half are sun-synchronous:
+  500,000 satellites between 565 and 1,002 km in dawn-dusk orbits, which keep them sunlit while the ground below
+  is already dark, and which form the ring. The other half are in 60 shells between 550 and 978 km inclined near
+  30 degrees, 30 orbital planes to a shell. Those drift through every time of day and form no ring; they are
+  most numerous from the equator to about 40 degrees north and south, thin out beyond that, and are not seen
+  from 60 degrees. The filing's group
+  maximums add to 1,198,120 against the cap of 1,000,000, so each group is taken in proportion, which puts
+  500,000 in each half. Until 5 December 2026 this page showed the ring alone; it still does at 500,000 or
+  fewer satellites (More settings).</p>
   <p><b>No mitigation</b> is the idealized reflector from Boley, Lawler &amp; Rein 2026
   (<a href="https://arxiv.org/abs/2608.02757">arXiv:2608.02757</a>), their equation 2. It is what these
   do if nobody tries to darken them.</p>
@@ -359,11 +378,15 @@
   solstice the geometry lights the satellites almost face-on, where the measured phase function is
   several magnitudes brighter than at the side-lit angles of an equinox. How large that swing is depends
   on the orbital plane spread: it is large at the &plusmn;10 degrees used by default and much smaller at
-  the &plusmn;30 degrees SpaceX filed. The strip "Through the year" shows the swing for the chosen place: the
-  evening peak on twelve dates, computed as in the repository's <code>seasonal.py</code>, which it matches.</p>
+  the &plusmn;30 degrees SpaceX filed. That is the ring. The shells near 30 degrees are lit from in front in
+  every season, so at low and mid latitudes they fill the evenings the ring leaves nearly empty, around the
+  June solstice in the north. The strip "Through the year" shows the swing for the chosen place: the evening
+  peak on twelve dates, computed as in the repository's <code>seasonal.py</code> (with <code>full</code> for the
+  whole filing), which it matches.</p>
   <p><b>Precision.</b> The satellites' positions within each orbital plane are one random realization.
-  The no-mitigation counts are steady to about 2% between realizations; the optimistic count near an
-  equinox moves by about 30%, so read it to one significant figure.</p>
+  The no-mitigation counts are steady to about 2% between realizations; the ring's optimistic count near an
+  equinox moves by about 30%, so read it to one significant figure. The shells near 30 degrees have far more
+  planes, and their counts are steady to about 1% in both models.</p>
   <p><b>Motion.</b> "Satellites moving" advances the orbits and holds the clock. "The night passing" runs
   the clock and holds the orbits, because at that speed each satellite would lap the sky every few
   seconds and all you would see is flicker; any one moment of it is statistically the same sky. While
@@ -377,9 +400,18 @@
   can see it. A small pointing error lets the reflection land on the ground as a flash a few seconds long. Each
   satellite here gets a fixed random error of the size chosen; 840 m<sup>2</sup> of array, 5% mirror reflectance.
   Flashes are added to the satellites drawn; the counts in the table are the models' alone. Nothing published
-  says how well these arrays will be pointed. Flashes come in winter (November to January in the north, May to
-  July in the south), in the first hour or so after sunset and before sunrise, low in the sky opposite the Sun. A
-  screen cannot show magnitude &minus;5 to &minus;12, so each flash is drawn as a glow sized by its magnitude.</p>
+  says how well these arrays will be pointed. The app opens with a 1&deg; error, typical of sun-tracking arrays, and
+  slightly wavy panels: their 1&deg; spread of the reflection dims a flash as much as the one measured Starlink
+  mirror surface, the chassis (<a href="https://arxiv.org/abs/2405.13091">Mallama &amp; Cole 2024</a>), falls short
+  of a perfect mirror. With arrays on the Sun, flashes come in winter (November to January in the north, May to
+  July in the south), in the first hour or so after sunset and before sunrise, low in the sky opposite the Sun.
+  <a href="https://arxiv.org/abs/2610.31772">Jangid et al. (2026)</a> assume arrays aimed 20&deg; from the Sun toward
+  the ground, a common margin for aging, and that choice is here too: it sends flashes to the ground all night at
+  the equinoxes and more of them, brighter, in December, and none at the June solstice in the north (tested at
+  37&deg; and 52&deg; N). A screen cannot show magnitude &minus;5 to &minus;12, so each flash is drawn as a glow sized
+  by its magnitude. Details:
+  <a href="https://github.com/sdross0/orbital-datacenter-brightness/blob/main/ORIENTATION.md#6-glints">ORIENTATION.md,
+  section 6</a>.</p>
   <p><b>Sun time, not clock time.</b> Times here are local solar time: noon is when the Sun is highest.
   Your clock can differ by an hour or more depending on where you sit in your time zone, and another hour
   in summer.</p>
@@ -393,8 +425,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-05c"></script>
-<script src="physics.js?v=2026-12-05c"></script>
-<script src="app.js?v=2026-12-05c"></script>
+<script src="data.js?v=2026-12-06c"></script>
+<script src="physics.js?v=2026-12-06c"></script>
+<script src="app.js?v=2026-12-06c"></script>
 </body>
 </html>
