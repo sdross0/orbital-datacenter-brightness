@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-05c";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-06c";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -48,9 +48,9 @@
   // ------------------------------------------------------------- state
   // Which brightness model shows first is chosen at random, so neither is presented as the
   // expected outcome; a shared link keeps the one it was made with (m=).
-  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", bortle: 1, n: 500000,
+  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", bortle: 1, n: 1000000,
             spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
-            glint: -1, glintLobe: 0 };
+            glint: 1, glintLobe: 1, glintTilt: 0 };
   var autoAim = true, elFromHash = false;
 
   (function readHash() {
@@ -65,14 +65,19 @@
     if ((v = num("t", -1440, 1440)) !== null) S.t = v;
     if (q.m === "boley" || q.m === "mini") S.model = q.m;
     if ((v = num("b", 1, 8)) !== null) S.bortle = Math.round(v);
-    if ((v = num("n", 1000, 500000)) !== null) S.n = Math.round(v);
+    // n up to 500,000 is the sun-synchronous ring (all links made before December 2026);
+    // above it, the full filing: the ring and the shells near 30 degrees
+    if ((v = num("n", 1000, 1000000)) !== null) S.n = v > 500000 ? 1000000 : Math.round(v);
     if (q.sp === "30" || q.sp === "10") S.spread = Number(q.sp);
     if ((v = num("fov", 20, 120)) !== null) S.fov = v;
     if ((v = num("el", -10, 89.5)) !== null) { S.el = v; elFromHash = true; }
     if ((v = num("az", 0, 360)) !== null) { S.az = v; autoAim = false; }
     if ((v = num("sharp", 0.3, 1.5)) !== null) SHARP = v;
-    if ([0, 0.5, 1, 2, 5].indexOf(parseFloat(q.g)) >= 0) S.glint = parseFloat(q.g);
+    // glints are on by default since December 6, 2026; links made before then with them
+    // off carry no g= and now open with them on
+    if ([-1, 0, 0.5, 1, 2, 5].indexOf(parseFloat(q.g)) >= 0) S.glint = parseFloat(q.g);
     if (q.gw === "1" || q.gw === "0") S.glintLobe = Number(q.gw);
+    if (q.gt === "20" || q.gt === "0") S.glintTilt = Number(q.gt);
   })();
 
   var hashTimer = null;
@@ -82,7 +87,7 @@
       var s = "lat=" + S.lat + "&date=" + S.date + "&t=" + Math.round(S.t) + "&m=" + S.model +
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
         "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
-        (S.glint >= 0 ? "&g=" + S.glint + "&gw=" + S.glintLobe : "");
+        "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "");
       history.replaceState(null, "", "#" + s);
     }, 300);
   }
@@ -96,8 +101,12 @@
   function cons() {
     var k = String(S.spread);
     if (!consCache[k]) consCache[k] = P.loadConstellation(man, buf, k);
-    return consCache[k];
+    if (!full()) return consCache[k];
+    if (!consCache.i30) consCache.i30 = P.loadConstellation(man, buf, "i30");
+    if (!consCache["full" + k]) consCache["full" + k] = P.combine(consCache[k], consCache.i30);
+    return consCache["full" + k];
   }
+  function full() { return S.n > 500000; }
 
   // The night for this latitude and date. Time is minutes after sunset, or
   // after local solar noon where the Sun does not set or rise.
@@ -124,7 +133,8 @@
   function evaluateNow() {
     var c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle];
     var opts = { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: art, sub: sub, local: true,
-                 glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG } : null };
+                 glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG,
+                                         tilt: S.glintTilt * DEG } : null };
     var e = P.evaluate(c, opts);
     var st = P.evaluateStars(stars, { lat: S.lat, lst: lstNow(), dec: N.dec, raSun: N.ra, art: art });
     var sa = P.sunAltAz(S.lat, lstNow(), N.dec);
@@ -159,7 +169,7 @@
   var FS_SKY = "#version 300 es\nprecision highp float;\n" + GLSL_COMMON + "\n" + [
     "in vec2 vNdc; out vec4 o;",
     "uniform vec3 uFwd, uRight, uUp, uSun; uniform vec2 uTan;",
-    "uniform float uS0, uTwi, uH, uArt, uExposure, uGlowQ, uDirect;",
+    "uniform float uS0, uTwi, uShad, uH, uArt, uExposure, uGlowQ, uDirect;",
     "float airmassSK(float alt) {",
     "  float z = clamp(90.0 - max(alt / DEG, 2.0), 0.0, 88.0);",
     "  return 1.0 / (cos(z * DEG) + 0.50572 * pow(96.07995 - z, -1.6364)); }",
@@ -182,11 +192,11 @@
     "  float e = a / DEG;",
     "  float inside = clamp((uH - e) / 4.0, 0.0, 1.0);",
     "  float u = (e - uH - 4.0) / 5.0;",
-    "  S += uTwi * anti * (0.85 * inside - 0.55 * exp(-u * u));",
+    "  S += uShad * anti * (0.85 * inside - 0.55 * exp(-u * u));",
     "  if (uArt > 0.0) S = -2.5 * log10f(pow10(-0.4 * S) + pow10(-0.4 * (uArt + ag)));",
     "  float w = clamp(exp(-theta / 46.0) * clamp(1.0 - a / (35.0 * DEG), 0.0, 1.0) * (0.15 + 0.85 * uTwi), 0.0, 1.0);",
     "  float ub = (e - uH - 4.0) / 6.0;",
-    "  float b = clamp(exp(-ub * ub) * clamp((theta - 100.0) / 60.0, 0.0, 1.0) * uTwi, 0.0, 1.0);",
+    "  float b = clamp(exp(-ub * ub) * clamp((theta - 100.0) / 60.0, 0.0, 1.0) * uShad, 0.0, 1.0);",
     "  vec3 c = mix(vec3(0.42, 0.55, 1.0), vec3(1.0, 0.62, 0.34), w);",
     "  c = mix(c, vec3(1.0, 0.68, 0.72), b);",
     "  vec3 v = pow10(-0.4 * (S - 21.7)) * uExposure * c;",
@@ -332,7 +342,7 @@
     var u = progSky.u;
     gl.uniform3fv(u.uFwd, cam.fwd); gl.uniform3fv(u.uRight, cam.right); gl.uniform3fv(u.uUp, cam.up);
     gl.uniform3fv(u.uSun, sunENU); gl.uniform2f(u.uTan, cam.tanH, cam.tanV);
-    gl.uniform1f(u.uS0, ctx.S0); gl.uniform1f(u.uTwi, ctx.twi); gl.uniform1f(u.uH, ctx.h);
+    gl.uniform1f(u.uS0, ctx.S0); gl.uniform1f(u.uTwi, ctx.twi); gl.uniform1f(u.uShad, ctx.shad); gl.uniform1f(u.uH, ctx.h);
     gl.uniform1f(u.uArt, ctx.art === null ? -1 : ctx.art); gl.uniform1f(u.uExposure, exposure);
     gl.uniform1f(u.uGlowQ, P.SKY.GLOW_Q); gl.uniform1f(u.uDirect, direct);
     gl.bindVertexArray(vaoTri); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
@@ -452,9 +462,13 @@
   }
 
   // --------------------------------------------------- counts in view
-  function inViewCount(g, cam) {
+  // Satellites in view, each weighted by what it stands for: from the list's mark on (the
+  // shells near 30 degrees) by sc2, before it by sc.
+  function inViewCount(g, cam, sc, sc2) {
     if (!g) return 0;
-    var a = g.a, n = g.n, c = 0, f = cam.fwd, r = cam.right, u = cam.up;
+    var a = g.a, n = g.n, c = 0, c2 = 0, f = cam.fwd, r = cam.right, u = cam.up;
+    var mk = g.mark >= 0 ? g.mark : n;
+    if (sc === undefined) sc = sc2 = 1;
     for (var i = 0; i < n; i += 4) {
       var x = a[i], y = a[i + 1], z = a[i + 2];
       var zz = x * f[0] + y * f[1] + z * f[2];
@@ -462,26 +476,31 @@
       if (Math.abs((x * r[0] + y * r[1] + z * r[2]) / (zz * cam.tanH)) > 1) continue;
       if (Math.abs((x * u[0] + y * u[1] + z * u[2]) / (zz * cam.tanV)) > 1) continue;
       if (Math.asin(z) / DEG < ridgeDeg(Math.atan2(x, y))) continue;
-      c++;
+      if (i < mk) c++; else c2++;
     }
-    return c;
+    return c * sc + c2 * sc2;
   }
 
   // ----------------------------------------------------------- panels
   function updatePanels() {
     if (!R) return;
-    var cam = camera(), sc = R.e.scale;
-    var vb = inViewCount(R.e.draw.boley, cam) * sc, vm = inViewCount(R.e.draw.mini, cam) * sc;
+    var cam = camera(), sc = R.e.scale, sc2 = R.e.scale2;
+    var vb = inViewCount(R.e.draw.boley, cam, sc, sc2), vm = inViewCount(R.e.draw.mini, cam, sc, sc2);
     var vs = inViewCount(R.st.draw, cam);
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count;
     $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
     $("vBoley").textContent = fmt(vb); $("vMini").textContent = fmt(vm); $("vStars").textContent = fmt(vs);
     $("rowBoley").className = "c-boley" + (S.model === "boley" ? " sel" : "");
     $("rowMini").className = "c-mini" + (S.model === "mini" ? " sel" : "");
+    $("rowBoley").setAttribute("aria-pressed", S.model === "boley");
+    $("rowMini").setAttribute("aria-pressed", S.model === "mini");
 
     var nSel = R.e.count[S.model], ratio = $("ratio"), txt;
-    if (nSel < 0.5 && ns === 0) txt = "The sky is still too bright for anything to show.";
-    else if (nSel < 0.5) txt = "Nothing from this model is visible anywhere in the sky right now.";
+    var gv = R.e.glint ? R.e.glint.visible : 0;
+    var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints) are bright enough." : "";
+    if (nSel < 0.5 && ns === 0 && gv >= 0.5) txt = "The sky is still too bright for the stars and this model." + flashTxt;
+    else if (nSel < 0.5 && ns === 0) txt = "The sky is still too bright for anything to show.";
+    else if (nSel < 0.5) txt = "Nothing from this model is visible anywhere in the sky right now." + flashTxt;
     else if (ns === 0) txt = "No star is visible yet, but " + fmt(nSel) + " satellites are.";
     else if (nSel >= ns) {
       var r1 = nSel / ns;
@@ -493,6 +512,12 @@
         (r2 >= 10 ? fmt(r2) : r2.toFixed(1)) + " to 1</b>.";
     }
     ratio.innerHTML = txt;
+    var pt = R.e.parts, sp = $("split");
+    if (pt && nSel >= 0.5) {
+      sp.innerHTML = "Of these, " + fmt(pt.ring[S.model]) + " are in the sun-synchronous ring and " +
+        fmt(pt.i30[S.model]) + " in the shells near 30&deg;.";
+      sp.style.display = "";
+    } else sp.style.display = "none";
 
     var el = R.sun.el, sunTxt = "Sun " + Math.abs(el).toFixed(1) + "° " +
       (el < 0 ? "below" : "above") + " the horizon. ";
@@ -511,7 +536,7 @@
 
     var msg = $("msg"), show = "";
     if (N.kind === "midnight_sun") show = "The Sun does not set here on this date. The sky never gets dark enough to see these.";
-    else if (R.e.glint) show = "";              // glint mode: flashes come and go; the panel below says how many
+    else if (R.e.glint && R.e.glint.visible >= 0.5) show = "";   // flashes showing: the glint panel says how many
     else if (el > -3 && nSel < 0.5) show = "The sky is still too bright. Move later into the night.";
     else if (nSel < 0.5 && curve.done) {
       var anyTonight = Object.keys(curve.data).some(function (t) {
@@ -528,8 +553,9 @@
 
     var gi = $("glintInfo"), g = R.e.glint;
     $("glintRow2").style.display = S.glint >= 0 ? "" : "none";
+    $("glintRow3").style.display = S.glint >= 0 ? "" : "none";
     $("btnAntiSky").style.display = S.glint >= 0 ? "" : "none";
-    $("btnAntiSky").classList.toggle("cue", S.glint >= 0 && !antiUsed);
+    $("btnAntiSky").classList.toggle("cue", !!g && g.visible >= 0.5 && !antiUsed);
     if (!g) gi.textContent = "";
     else if (g.visible < 0.5) gi.innerHTML = "No satellite is flashing visibly at this moment.";
     else gi.innerHTML = "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
@@ -694,8 +720,11 @@
       for (var tries = 0; tries < 6 && placed.some(function (b) {
         return x0 < b[1] && x1 > b[0] && y - 10 < b[3] && y + 2 > b[2]; }); tries++) y -= 13;
       placed.push([x0, x1, y - 10, y + 2]);
+      var m = key === "b" ? "boley" : key === "m" ? "mini" : "";
       out.push("<text x='" + x.toFixed(1) + "' y='" + y.toFixed(1) + "' fill='" + color + "' font-size='11' text-anchor='" +
-        anchor + "' style='paint-order:stroke' stroke='#05070c' stroke-width='3'>" + text + "</text>");
+        anchor + "' style='paint-order:stroke" + (m ? ";cursor:pointer" : "") + "' stroke='#05070c' stroke-width='3'" +
+        (m ? " data-model='" + m + "'" + (S.model === m ? " font-weight='600'" : "") : "") + ">" +
+        (m ? "<title>Show this case</title>" : "") + text + "</text>");
     }
     label("b", "no mitigation", "#ff9a3c");
     label("m", "optimistic mitigation", "#7ab8ff");
@@ -976,8 +1005,12 @@
       }
       sel.value = v;
     });
-    $("ringWhat").textContent = S.n >= 500000 ? "the sun-synchronous ring alone" :
+    $("ringWhat").textContent = full() ? "the whole filing: the sun-synchronous ring and the shells near 30°" :
+      S.n >= 500000 ? "the sun-synchronous ring alone" :
       "the sun-synchronous ring thinned from the 500,000 filed";
+    $("floorNote").innerHTML = full() ?
+      "This is all of them: half in the ring, half in the shells, as SpaceX filed." :
+      "The other 500,000, in shells at lower inclination (about 30&deg;), are not included here, so what you see is a floor.";
   }
   function viewChanged() { dirty = true; updatePanels(); writeHash(); }
 
@@ -990,6 +1023,7 @@
     $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
     $("motion").value = S.motion;
     $("glint").value = String(S.glint); $("glintLobe").value = String(S.glintLobe);
+    $("glintTilt").value = String(S.glintTilt);
     latHint(); placeSync();
     function segUpdate() {
       Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
@@ -1046,9 +1080,21 @@
       }, function () { btn.textContent = "Location unavailable"; },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 });
     });
+    function setModel(m) {
+      if (S.model === m) return;
+      S.model = m; segUpdate(); dirty = true; updatePanels(); drawCurve(); drawYear(); writeHash();
+    }
     Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
-      b.addEventListener("click", function () {
-        S.model = b.dataset.model; segUpdate(); dirty = true; updatePanels(); drawCurve(); drawYear(); writeHash();
+      b.addEventListener("click", function () { setModel(b.dataset.model); });
+    });
+    // The two rows of the counts table switch the model too.
+    [["rowBoley", "boley"], ["rowMini", "mini"]].forEach(function (r) {
+      var row = $(r[0]);
+      row.tabIndex = 0; row.setAttribute("role", "button");
+      row.title = "Show this case";
+      row.addEventListener("click", function () { setModel(r[1]); });
+      row.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setModel(r[1]); }
       });
     });
     $("bortle").addEventListener("input", function () {
@@ -1067,6 +1113,7 @@
     $("grid").addEventListener("change", function () { S.grid = this.checked; dirty = true; });
     $("glint").addEventListener("change", function () { S.glint = Number(this.value); physicsChanged(false); });
     $("glintLobe").addEventListener("change", function () { S.glintLobe = Number(this.value); physicsChanged(false); });
+    $("glintTilt").addEventListener("change", function () { S.glintTilt = Number(this.value); physicsChanged(false); });
     function lookAnti() {
       if (!R) return;
       antiUsed = true; $("btnAntiSky").classList.remove("cue");
@@ -1113,6 +1160,8 @@
       $("date").value = S.date; nightChanged();
     });
     $("curve").addEventListener("click", function (ev) {
+      var m = ev.target.closest && ev.target.closest("[data-model]");
+      if (m) { setModel(m.getAttribute("data-model")); return; }
       var svg = this, r = svg.getBoundingClientRect(), w = r.width, padL = 54, padR = 20;
       var t = N.lo + (ev.clientX - r.left - padL) / (w - padL - padR) * (N.hi - N.lo);
       S.t = Math.round(clamp(t, N.lo, N.hi)); $("time").value = S.t; physicsChanged();

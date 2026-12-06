@@ -215,7 +215,8 @@ model uses the paper's 0.2 on the full 800 m2 cross-section.
 
 - **The ~30 degree inclination shell** from the May 2026 supplement. Boley et al.
   find this component dominates low and mid-latitude sky cover. Counts here are
-  therefore a **floor**, not an estimate.
+  therefore a **floor**, not an estimate. (Modeled since Revision 8, December
+  2026; the tables for the sun-synchronous half are unchanged.)
 - **Specular glints.** Diffuse only. Real flat radiators and arrays flare far
   brighter for brief windows. Another reason these are a floor.
 - **Diffuse sky background.** Individual point sources only. Hainaut (2026)
@@ -978,3 +979,166 @@ nothing else and changes neither reference case. Its assumptions:
   tracking a back of albedo 0.20 nearly doubles the September count, where it
   added about a quarter with the June design. The mitigated count is steep in
   brightness, and this is the same effect.
+
+# Revision 8, 5 December 2026: the other 500,000
+
+Everything above models the sun-synchronous groups of Table 1 (groups 2, 4
+and 6), 500,000 satellites. This revision adds groups 1, 3 and 5, the shells
+near 30 degrees inclination, and makes the whole filing the default in the
+interactive version. Nothing about the sun-synchronous half changes: its
+layout, its counts and every table above are as they were.
+
+## 8.1 How the shells are built (`lsm.build_i30`)
+
+| group | altitude | inclination | shells | planes per shell | satellites per plane | maximum |
+|---|---|---|---|---|---|---|
+| 1 | 550-568 km | 26-32 | 10 | 30 | 333 | 99,900 |
+| 3 | 686-718 km | 30 | 25 | 30 | 333 | 249,750 |
+| 5 | 946-978 km | 30 | 25 | 30 | 333 | 249,750 |
+
+From the filing:
+- altitudes;
+- inclinations;
+- shells, planes and satellites per plane.
+
+Assumptions, not from the filing:
+- **How the cap is shared.** The group maximums add to 1,198,120 and the
+  total is capped at 1,000,000. Every group is taken in proportion: 499,716 for
+  the sun-synchronous half, 500,284 for the shells. Both are rounded to 500,000.
+  The layout has 278 satellites per plane; each half is scaled to stand for
+  exactly 500,000, so the halves add to 1,000,000. SpaceX could fill the groups
+  in any other proportion under the cap.
+- **Group 1's inclinations.** The filing gives the range 26 to 32 degrees.
+  They are spread evenly over the ten shells, lowest shell least inclined.
+- **Node placement.** The 30 planes of a shell are evenly spaced in node. Each
+  shell's starting node is random. These orbits are not sun-synchronous: J2
+  turns their nodes through every local time in weeks, at a rate that differs
+  by altitude, so the shells' relative phase at any epoch is arbitrary.
+- **Positions within a plane.** Spaced and jittered as in `build_sso`.
+- **The satellite.** The same AI1 design and the same two brightness cases as
+  the ring. The filing does not say the shells carry a different spacecraft.
+
+Sampling: five layouts (seeds) agree to about 1% in both cases, at every
+time tested. The ring's mitigated count varies 15% between layouts (section
+5.2). The shells have 1,800 planes; the ring has 108.
+
+## 8.2 What it changes
+
+Blacksburg, dark site, whole sky, each case at its peak:
+
+| | ring alone | whole filing |
+|---|---|---|
+| September equinox, unmitigated | 37,798 | 53,081 |
+| September equinox, mitigated | 3,572 | 6,960 |
+| December solstice, unmitigated | 62,272 | 78,172 |
+| December solstice, mitigated | 18,779 | 21,779 |
+| June solstice, unmitigated | 759 | 15,651 |
+| June solstice, mitigated | 0 | 4,529 |
+| mitigated case visible, equinox | 58 to 118 min | 50 to 162 min |
+| months with no mitigated satellite | late April to mid-August | none |
+| Boley conventions (above 10 deg, V < 5), mitigated, 68 min, equinox | 0 | 1,425 |
+
+The ring's figures here are the README's, unchanged.
+
+- **Latitude.** The shells matter from the equator to about 40 degrees. They
+  add little at 45, a few thousand unmitigated at 51.5 and nothing mitigated,
+  and nothing at 60. No shell orbit passes beyond 32 degrees of latitude. The
+  README has the table (`counts_full.py peaks`).
+- **Brightness per satellite.** In the mitigated case the shells' visible
+  satellites are front-lit: median phase angle 41 to 49 degrees at
+  Blacksburg's equinox peak, against 113 to 122 for the ring. Brightest 3.2
+  against 5.0. The Lambertian case depends far less on phase angle, so the
+  shells add about 40% to the unmitigated count there, and roughly double the
+  mitigated one.
+- **Season.** The shells are lit from in front in every season. They fill the
+  evenings that the ring's eclipse season and phase angles leave empty.
+
+## 8.3 Claims that this weakens
+
+- **"The counts are a floor because the 30 degree shells are left out."** That
+  holds for the ring tables. They remain the published reference and are
+  labeled as the ring alone. It no longer describes the interactive version,
+  which shows the whole filing by default.
+- **The quiet season.** "The mitigated case falls to zero between about 25
+  April and 16 August" (README) is true of the ring alone, not of the filing.
+- **"Six times its equinox value at the solstice."** For the whole filing the
+  mitigated peak rises about threefold from the equinox to the December
+  solstice at Blacksburg (6,960 to 21,779). The ring alone, at this spread,
+  rises about fivefold.
+
+## 8.4 The interactive version
+
+- **Data file.** `docs/data.js` carries the shells as variant `i30`, appended
+  after everything else, so no earlier offset moves. Its jitter LSB is 2e-6
+  rad, a reconstruction error of 1e-6 rad, or 7 m. The bytes before it are
+  the earlier export's, kept verbatim: a re-export here differed from them in
+  28 bytes, last-bit differences in the plane vectors, so the published ring
+  is the same layout to the bit. The file grows from 2.9 to 4.4 MB.
+- **The satellites menu.** It gains 1,000,000, the default. 500,000 or fewer
+  is the ring alone, as before, and links made before this revision carry
+  n=500000, so they open on the ring with the numbers they showed. The plane
+  spread applies to the ring only.
+- **Counts.** The counts table gives the whole sky and the view. A line under
+  it splits the whole-sky count between the ring and the shells.
+- **Validation.** `validate_web.py` adds nine full-filing cases, 34 in all. It
+  checks the total and the shells' share against the Python. The largest
+  disagreement is 1 satellite, a tie at the limit.
+- **Speed.** Under Node an instant takes about 60% longer than the ring alone (18 ms against 11 ms). The
+  night curve and the year strip at Blacksburg finish in about 4 seconds in
+  desktop Chromium and in an emulated iPhone 13.
+
+- **Clicking a case.** The two rows of the counts table and the two curve
+  labels under the night chart switch between the cases, as the buttons do.
+
+# Revision 9, 6 December 2026: Earth's shadow fades by the end of civil twilight
+
+The anti-solar sky (`skymodel.brightness`, `colour`; `physics.skyAt` and the
+sky shader in the app) darkens below the top of Earth's shadow and brightens
+in a pink band, the Belt of Venus, just above it. Section 4.2 made both fade
+with the same factor as the glow toward the Sun, which reaches zero with the
+Sun 18 degrees down. That left them too strong for too long. The shadow's top
+rises about 2 degrees for every degree the Sun sinks, so with the Sun 9 to 13
+degrees down the model drew a pink arch 20 to 30 degrees up in the east. In
+photographs the shadow's edge spreads and is lost against the darkening sky
+by the end of civil twilight. Both terms now fade linearly from full strength
+at sunset to zero with the Sun 6 degrees down (`shadow_fade`). The 6 degrees
+is a judgment from photographs and descriptions, like the rest of the shape of
+this model; only the zenith brightness is tied to measurements.
+
+**Effect on published results: none.** The whole-sky counts take the sky
+brightness at the zenith from `twilight.py` and never used this model;
+`validate_web.py` still agrees on all 34 cases. What changes is the picture,
+and the "in this view" counts when looking away from the Sun. Blacksburg,
+December 21, looking east at 25 degrees up with a 100-degree field, 70 minutes
+after sunset: satellites 8,152 before and 8,148 after, stars 192 and 182 (a
+little fewer, because the region under the shadow's top is no longer darker
+than the rest of the sky). Videos rendered facing northwest, toward the Sun's
+side, change by less than 0.3 percent, as in section 4.2.
+
+# Revision 10, 6 December 2026: glints on by default, and arrays tilted toward the ground
+
+**Defaults.** The app now opens with glints on: a 1 degree pointing error and
+the 1 degree lobe ("slightly wavy"). Until now they were off. Nothing published
+gives a Starlink array's pointing error or the width of its mirror reflection;
+1 degree is typical of sun-tracking arrays, and the 1 degree lobe dims a flash
+by 3.6 magnitudes from a perfect flat mirror, the same shortfall as the one
+measured Starlink mirror surface, the V1.5 chassis on the beam (Mallama & Cole
+2024: about -5 at 1,000 km, against -8.6 for a perfect mirror of its 3.64 m2
+nadir face). ORIENTATION.md, section 6, gives the sources. Links made before
+this revision with glints off carry no g= and now open with them on; links
+written from now on carry g=-1 when they are off.
+
+**A tilted attitude.** Jangid et al. (2026) offset the array normal 20 degrees
+from the Sun toward nadir, as common practice. The app has it as a choice
+("Arrays aimed"): each satellite's nominal normal is the Sun's direction turned
+20 degrees toward its own nadir, and the pointing error is taken about that
+normal. ORIENTATION.md, section 6, tabulates the flashes at Blacksburg and at
+52 N for both attitudes: the tilt moves glints into the equinox nights and
+makes December's brighter and more frequent, and gives none at the June
+solstice in the north.
+
+**Effect on published results: none.** Glints are drawn on top of the
+satellites; the counts in the table, the night curve and the year strip are
+the two diffuse models', as before. `validate_web.py` does not involve glints.
+An instant with glints on takes about 20% longer under Node (40 ms against
+34 ms for the full filing).

@@ -296,10 +296,18 @@ time. Run `counts_twilight.py 4` for a Bortle 4 site.
 
 ## The filing says 1,000,000 satellites. Why simulate 500,000?
 
-The 500,000 here are the sun-synchronous groups, which is roughly half the
-filed cap. The remainder sit near 30 degrees inclination and are not
-included. That component contributes most heavily at low and mid latitudes,
-so these counts are a floor rather than a full estimate.
+Until December 2026 this repository simulated only the sun-synchronous
+groups, roughly half the filed cap. That half makes the ring, and every table
+published before then, including those quoted in the press, is for it alone.
+
+The other half sits in shells near 30 degrees inclination. It is now modeled
+as well, and the interactive version shows all 1,000,000 by default (choose
+500,000 for the ring alone). The shells add most at low and mid latitudes.
+At Blacksburg's equinox peak they take the unmitigated count from about
+38,000 to 53,000 and the mitigated count from about 3,600 to 7,000. They also
+keep satellites in the summer sky, when the ring is nearly gone. From 50
+degrees north and beyond they add little. See "The full filing" in the README
+and Revision 8 in ASSUMPTIONS.md.
 
 ## Aren't there already thousands of satellites? What's different?
 
