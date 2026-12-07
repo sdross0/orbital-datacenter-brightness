@@ -336,6 +336,11 @@
     var drawB = local ? new Growable(1 << 17) : null;
     var drawM = local ? new Growable(1 << 15) : null;
     var drawG = local && opts.glint ? new Growable(1 << 10) : null;
+    // opts.vel: beside each drawn point, its velocity (km/s, east/north/up) and range (km), so a
+    // moving picture can carry the points along their orbits between evaluations
+    var vel = local && !!opts.vel;
+    var velB = vel ? new Growable(1 << 17) : null, velM = vel ? new Growable(1 << 15) : null;
+    var velG = vel && drawG ? new Growable(1 << 10) : null;
     var c0M = MINI_PHASE[0], c1M = MINI_PHASE[1], c2M = MINI_PHASE[2];
 
     // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat),
@@ -478,6 +483,15 @@
               if (VB < lim) drawB.push4(dE, dN, sinAlt, VB);
               if (VM < lim) drawM.push4(dE, dN, sinAlt, VM);
               if (drawG && VG < lim) drawG.push4(dE, dN, sinAlt, VG);
+              if (vel) {
+                // d/dt of (cos th A + sin th B), th advancing at nn rad/s
+                var wvx = nn * (c * Bx - sn * Ax), wvy = nn * (c * By - sn * Ay), wvz = nn * (c * Bz - sn * Az);
+                var qE = wvx * ex + wvy * ey + wvz * ez, qN = wvx * nx + wvy * ny + wvz * nz;
+                var qU = wvx * ux + wvy * uy + wvz * uz;
+                if (VB < lim) velB.push4(qE, qN, qU, d);
+                if (VM < lim) velM.push4(qE, qN, qU, d);
+                if (velG && VG < lim) velG.push4(qE, qN, qU, d);
+              }
             }
           }
         }
@@ -493,6 +507,7 @@
           i30: { boley: nB2 * s2, mini: nM2 * s2 } },
       hist: { boley: histB, mini: histM },
       draw: local ? { boley: drawB, mini: drawM } : null,
+      vel: vel ? { boley: velB, mini: velM, glint: velG } : null,
       glint: gOn ? { visible: (nFv - nFv2) * s1 + nFv2 * s2, brighter0: (nF0 - nF02) * s1 + nF02 * s2,
                      brighter4: (nF4 - nF42) * s1 + nF42 * s2, brightest: gBest, hist: histG,
                      draw: drawG } : null
@@ -504,6 +519,58 @@
    * sky_view.star_counts_zenith, and the drawn list against the local sky, as
    * in pano.visible_altaz: [x, y, z, V_observed] plus an RGB array.
    */
+  // One point of the night curve: whole-sky counts of both models and the stars (app.js).
+  function nightPoint(cons, sub, stars, o) {
+    var e = evaluate(cons, { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false });
+    var st = evaluateStars(stars, { lat: o.lat, lst: o.lst, dec: o.dec, raSun: o.ra, art: o.art, countOnly: true });
+    return { b: e.count.boley, m: e.count.mini, s: st.count };
+  }
+
+  // The evening peak on one date, for the year strip (as seasonal.py computes it): whole sky,
+  // minutes 0 to 240 after sunset in steps of 10, each model at its own peak, the stars at the
+  // mitigated peak. With no sunset: either the sky never darkens (midnight sun, nothing visible),
+  // or it never brightens (polar night): then the busiest hour of the whole day, every 30 minutes
+  // from noon, as the night curve runs then.
+  function monthPeak(cons, sub, stars, lat, year, month, day, art) {
+    var m = monthStepper(cons, sub, stars, lat, year, month, day, art);
+    while (!m.step()) { /* one evaluation a step */ }
+    return m.result;
+  }
+  // The same, one evaluation per step(), so a page can spread it over short tasks.
+  // step() returns true when m.result is ready.
+  function monthStepper(cons, sub, stars, lat, year, month, day, art) {
+    var sn = sun(year, month, day), ss = sunset(lat, sn.dec), out = { result: null };
+    if (ss.kind === "midnight_sun") {
+      out.result = { b: 0, m: 0, s: 0, kind: ss.kind };
+      out.step = function () { return true; };
+      return out;
+    }
+    var polar = ss.kind === "polar_night", ref = polar ? 12 : ss.lst;
+    var dm = polar ? 30 : 10, last = polar ? 1410 : 240, minute = 0;
+    var b = 0, m = -1, bT = null, mT = null;
+    out.step = function () {
+      if (out.result) return true;
+      if (minute <= last) {
+        var lst = ref + minute / 60;
+        minute += dm;
+        if (sunAltAz(lat, lst, sn.dec).el <= 0) {
+          var e = evaluate(cons, { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false });
+          if (e.count.boley > b) { b = e.count.boley; bT = lst; }
+          if (e.count.mini > m) { m = e.count.mini; mT = lst; }
+        }
+        return false;
+      }
+      var tS = m > 0 ? mT : bT, s = 0;
+      if (tS !== null) s = evaluateStars(stars, { lat: lat, lst: tS, dec: sn.dec, raSun: sn.ra, art: art,
+                                                  countOnly: true }).count;
+      out.result = { b: b, m: Math.max(m, 0), s: s, kind: polar ? "polar_night" : "normal",
+                     bT: bT === null ? null : Math.round((bT - ref) * 60),
+                     mT: mT === null ? null : Math.round((mT - ref) * 60) };
+      return true;
+    };
+    return out;
+  }
+
   function evaluateStars(stars, opts) {
     var lstStar = mod(opts.raSun + opts.lst - 12.0, 24.0);
     var lat = opts.lat * DEG, sl = Math.sin(lat), cl = Math.cos(lat);
@@ -562,7 +629,8 @@
     airmassLSM: airmassLSM, skyBrightness: skyBrightness, limitingMag: limitingMag,
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
-    loadStars: loadStars, subsample: subsample, evaluate: evaluate,
+    loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
+    monthStepper: monthStepper,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }
