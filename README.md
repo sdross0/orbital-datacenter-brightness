@@ -532,7 +532,7 @@ table above are real, not sampling noise.
 | `sensitivity.py` | how the counts move under a systematic brightness error |
 | `raan_sensitivity.py` | how the counts move with the assumed plane spread |
 | `elevation.py` | the distribution of elevation angle, low sky against high |
-| `docs/` | the browser version: `index.html`, `app.js`, `physics.js`, `data.js` |
+| `docs/` | the browser version: `index.html`, `app.js`, `physics.js`, `data.js`, and `worker.js`, which runs the physics off the page's thread |
 | `export_web_data.py` | writes `docs/data.js`, the exact constellation and star catalog |
 | `validate_web.py` | checks the browser physics against the Python, count for count |
 | `app.py` | the older Streamlit version, which needs a Python server |

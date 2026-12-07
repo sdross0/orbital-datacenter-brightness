@@ -1142,3 +1142,20 @@ satellites; the counts in the table, the night curve and the year strip are
 the two diffuse models', as before. `validate_web.py` does not involve glints.
 An instant with glints on takes about 20% longer under Node (40 ms against
 34 ms for the full filing).
+
+# Revision 11, 6 December 2026: smoother play at a million satellites
+
+The page now does its heavy arithmetic in a background thread (`docs/worker.js`,
+running the same `physics.js`): the night curve, the year strip, and each
+instant while the sky plays. Between instants the drawing moves every satellite
+along its own velocity, so the sky stays smooth while the next instant is
+computed. Where a background thread cannot start (a page opened from a file),
+the page does the same work itself, in small pieces.
+
+**Effect on published results: none.** The counts, the night curve and the year
+strip are identical, digit for digit, with and without the background thread
+(five places and dates compared, including the full filing and glints with the
+tilt), and `validate_web.py` still finds 0 mismatches against the Python.
+Measured in a headless browser: the page was busy 2,753 ms of its first 3
+seconds while the charts were computed, now 258 ms; while playing at 10x, 1,887
+ms of page arithmetic per 4 seconds, now 68 ms.

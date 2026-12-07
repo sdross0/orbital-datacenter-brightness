@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-06c";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-06d";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -98,15 +98,70 @@
   var buf = P.decodeBase64(window.ODC_BLOB);
   var stars = P.loadStars(man, buf);
   var consCache = {};
-  function cons() {
-    var k = String(S.spread);
+  function consFor(spread, isFull) {
+    var k = String(spread);
     if (!consCache[k]) consCache[k] = P.loadConstellation(man, buf, k);
-    if (!full()) return consCache[k];
+    if (!isFull) return consCache[k];
     if (!consCache.i30) consCache.i30 = P.loadConstellation(man, buf, "i30");
     if (!consCache["full" + k]) consCache["full" + k] = P.combine(consCache[k], consCache.i30);
     return consCache["full" + k];
   }
+  function cons() { return consFor(S.spread, full()); }
   function full() { return S.n > 500000; }
+
+  // ------------------------------------------------------------ worker
+  // The heavy arithmetic runs in worker.js, off this thread, so drawing and dragging stay smooth.
+  // Where a worker cannot start (a page opened from a file) or fails, the same calls run here.
+  var WK = null, wSeq = 0, wPending = {};
+  function runHere(q) {
+    var c = consFor(q.spread, q.full), sub = P.subsample(c, q.n);
+    if (q.kind === "eval") { var o = {}; for (var k in q.opts) o[k] = q.opts[k]; o.sub = sub; return P.evaluate(c, o); }
+    if (q.kind === "night") return q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o); });
+    return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art);
+  }
+  function hereLater(q, res, rej, delay) {
+    if (q.kind === "month") {
+      // a month is 25 evaluations: in pieces of about 14 ms, as before the worker
+      var c = consFor(q.spread, q.full);
+      var m = P.monthStepper(c, P.subsample(c, q.n), stars, q.lat, q.year, q.month, q.day, q.art);
+      var piece = function () {
+        try {
+          var t0 = performance.now(), done = false;
+          while (!(done = m.step()) && performance.now() - t0 < 14) { /* step */ }
+          if (done) res(m.result); else setTimeout(piece, 0);
+        } catch (err) { rej(err); }
+      };
+      setTimeout(piece, delay || 0);
+      return;
+    }
+    setTimeout(function () { try { res(runHere(q)); } catch (err) { rej(err); } }, delay || 0);
+  }
+  function workerFailed() {
+    if (!WK) return;
+    try { WK.terminate(); } catch (err) { /* already gone */ }
+    WK = null;
+    var p = wPending; wPending = {};
+    Object.keys(p).forEach(function (id) { hereLater(p[id].q, p[id].res, p[id].rej); });
+  }
+  try {
+    WK = new Worker("worker.js?v=" + VERSION);
+    WK.onmessage = function (ev) {
+      var m = ev.data, p = wPending[m.id];
+      if (!p) return;
+      delete wPending[m.id];
+      if (m.error) { console.error(m.error); workerFailed(); hereLater(p.q, p.res, p.rej); }
+      else p.res(m.result);
+    };
+    WK.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); workerFailed(); };
+  } catch (err) { WK = null; }
+  // q: { kind, ... } for the constellation of the moment (or q.spread, q.full, q.n if set)
+  function call(q, delayHere) {
+    if (q.spread === undefined) { q.spread = S.spread; q.full = full(); q.n = S.n; }
+    return new Promise(function (res, rej) {
+      if (WK) { q.id = ++wSeq; wPending[q.id] = { q: q, res: res, rej: rej }; WK.postMessage(q); }
+      else hereLater(q, res, rej, delayHere);
+    });
+  }
 
   // The night for this latitude and date. Time is minutes after sunset, or
   // after local solar noon where the Sun does not set or rise.
@@ -130,17 +185,48 @@
 
   // ------------------------------------------------------ the instant
   var R = null, orbitT = 0;
-  function evaluateNow() {
-    var c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle];
-    var opts = { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: art, sub: sub, local: true,
-                 glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG,
-                                         tilt: S.glintTilt * DEG } : null };
-    var e = P.evaluate(c, opts);
-    var st = P.evaluateStars(stars, { lat: S.lat, lst: lstNow(), dec: N.dec, raSun: N.ra, art: art });
-    var sa = P.sunAltAz(S.lat, lstNow(), N.dec);
-    R = { e: e, st: st, sun: sa, szen: P.addGlow(P.skyBrightness(sa.el), art) };
+  function evalOpts() {
+    return { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: P.BORTLE[S.bortle], local: true, vel: true,
+             glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG,
+                                     tilt: S.glintTilt * DEG } : null };
+  }
+  // everything an evaluation depends on but the moment (lst) and the orbits' motion (t)
+  function evalKey() {
+    return [S.lat, S.date, S.bortle, S.n, S.spread, S.glint, S.glintLobe, S.glintTilt].join("|");
+  }
+  // e was computed for orbit time tEval and sidereal time lst
+  function setR(e, tEval, lst) {
+    var art = P.BORTLE[S.bortle], stKey = [S.lat, lst, N.dec, N.ra, S.bortle].join("|");
+    var st = R && R.stKey === stKey ? R.st :
+      P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art });
+    var sa = P.sunAltAz(S.lat, lst, N.dec);
+    R = { e: e, st: st, sun: sa, szen: P.addGlow(P.skyBrightness(sa.el), art), tEval: tEval, lst: lst, stKey: stKey };
     uploadPoints();
     dirty = true;
+  }
+  // seconds of orbital motion since the satellites on screen were computed: the shader carries
+  // them along their orbits that far
+  function evalLag() { return R && R.e.vel ? orbitT - R.tEval : 0; }
+  function evaluateNow() {
+    var o = evalOpts();
+    o.sub = P.subsample(cons(), S.n);
+    setR(P.evaluate(cons(), o), o.t, o.lst);
+  }
+  // In the worker, newest wins: one evaluation at a time, and when it returns, another if anything
+  // moved meanwhile. A result for settings since changed is dropped.
+  var evalBusy = false, evalMs = 0;
+  function evalAsync() {
+    if (evalBusy) return;
+    evalBusy = true;
+    var o = evalOpts(), key = evalKey(), t0 = performance.now();
+    call({ kind: "eval", opts: o }, WK ? 0 : Math.min(2 * evalMs, 400)).then(function (e) {
+      evalBusy = false; evalMs = performance.now() - t0;
+      if (evalKey() === key) {
+        setR(e, o.t, o.lst); updatePanels(); updateTimeReadout();
+        if (S.t !== lastCurveT) { drawCurve(); lastCurveT = S.t; }
+      }
+      if (evalKey() !== key || lstNow() !== o.lst || orbitT !== o.t) evalAsync();
+    }, function (err) { evalBusy = false; console.error(err); });
   }
 
   // --------------------------------------------------------------- GL
@@ -148,7 +234,7 @@
   var gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
   var glOK = !!gl, floatOK = false, W = 1, H = 1, dpr = 1;
   var progSky, progPts, progTone, vaoTri, bufTri, fbo = null, fboTex = null;
-  var bufSat = { boley: null, mini: null }, nSat = { boley: 0, mini: 0 };
+  var bufSat = { boley: null, mini: null }, nSat = { boley: 0, mini: 0 }, bufVel = { boley: null, mini: null };
   var bufStar = null, bufStarCol = null, nStar = 0;
 
   var GLSL_COMMON = [
@@ -205,11 +291,15 @@
     "}"].join("\n");
 
   var VS_PTS = "#version 300 es\nprecision highp float;\n" + GLSL_COMMON + "\n" + [
-    "layout(location=0) in vec3 aDir; layout(location=1) in float aMag; layout(location=2) in vec3 aCol;",
+    "layout(location=0) in vec3 aDir0; layout(location=1) in float aMag; layout(location=2) in vec3 aCol;",
+    // velocity (km/s) and range (km) at the last evaluation: carried along the orbit for uDt seconds
+    // until the next one. Stars get (0, 0, 0, 1) and stay put.
+    "layout(location=3) in vec4 aVel;",
     "uniform vec3 uFwd, uRight, uUp; uniform vec2 uTan;",
-    "uniform float uFluxK, uSigma, uMaxR, uCull;",
+    "uniform float uFluxK, uSigma, uMaxR, uCull, uDt;",
     "out float vPeak; out vec3 vCol; out float vSize;",
     "void main() {",
+    "  vec3 aDir = normalize(aDir0 * aVel.w + aVel.xyz * uDt);",
     "  float z = dot(aDir, uFwd);",
     "  float peak = uFluxK * exp2(-1.3287712379549449 * (aMag - 21.7));",
     "  float r = min(uSigma * sqrt(2.0 * log(max(peak / 0.0015, 1.0))), uMaxR);",
@@ -269,6 +359,7 @@
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
     bufSat.boley = gl.createBuffer(); bufSat.mini = gl.createBuffer();
+    bufVel.boley = gl.createBuffer(); bufVel.mini = gl.createBuffer();
     bufStar = gl.createBuffer(); bufStarCol = gl.createBuffer();
   }
 
@@ -292,6 +383,9 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, bufSat[m]);
       gl.bufferData(gl.ARRAY_BUFFER, g.a.subarray(0, g.n), gl.DYNAMIC_DRAW);
       nSat[m] = g.n / 4;
+      var vv = R.e.vel && R.e.vel[m];
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufVel[m]);
+      gl.bufferData(gl.ARRAY_BUFFER, vv ? vv.a.subarray(0, vv.n) : new Float32Array(0), gl.DYNAMIC_DRAW);
     });
     var s = R.st.draw;
     gl.bindBuffer(gl.ARRAY_BUFFER, bufStar);
@@ -354,8 +448,13 @@
     var maxR = Math.min(28, gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] / 2 - 1);
     gl.uniform1f(u.uMaxR, maxR);
 
-    function pts(buffer, n, sigmaRef, colBuf, col) {
+    function pts(buffer, n, sigmaRef, colBuf, col, velBuf, dt) {
       if (!n) return;
+      gl.uniform1f(u.uDt, velBuf ? dt : 0);
+      if (velBuf) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, velBuf);
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+      } else { gl.disableVertexAttribArray(3); gl.vertexAttrib4f(3, 0, 0, 0, 1); }
       gl.uniform1f(u.uSigma, sigmaRef * sigmaK);
       gl.uniform1f(u.uCull, cullR);
       gl.uniform1f(u.uFluxK, exposure / PIX_REF / (2 * Math.PI * sigmaRef * sigmaRef));
@@ -368,9 +467,11 @@
       } else { gl.disableVertexAttribArray(2); gl.vertexAttrib3f(2, col[0], col[1], col[2]); }
       gl.drawArrays(gl.POINTS, 0, n);
     }
-    pts(bufStar, nStar, SIGMA_STAR, bufStarCol, null);
-    pts(bufSat[S.model], nSat[S.model], SIGMA_SAT, null, [0.95, 0.97, 1.0]);
+    pts(bufStar, nStar, SIGMA_STAR, bufStarCol, null, null, 0);
+    var hasVel = !!(R.e.vel && R.e.vel[S.model]);
+    pts(bufSat[S.model], nSat[S.model], SIGMA_SAT, null, [0.95, 0.97, 1.0], hasVel ? bufVel[S.model] : null, evalLag());
     gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+    gl.disableVertexAttribArray(3);
     gl.disable(gl.BLEND);
 
     if (floatOK) {
@@ -400,8 +501,14 @@
     var gd = R && R.e.glint && R.e.glint.draw;
     if (gd && gd.n) {
       octx.globalCompositeOperation = "lighter";
+      var gv = R.e.vel && R.e.vel.glint, lag = evalLag();
       for (var gi = 0; gi < gd.n; gi += 4) {
         var dv = [gd.a[gi], gd.a[gi + 1], gd.a[gi + 2]], V = gd.a[gi + 3];
+        if (gv && lag) {
+          var rg = gv.a[gi + 3];
+          dv = [dv[0] * rg + gv.a[gi] * lag, dv[1] * rg + gv.a[gi + 1] * lag, dv[2] * rg + gv.a[gi + 2] * lag];
+          var nd = Math.hypot(dv[0], dv[1], dv[2]); dv = [dv[0] / nd, dv[1] / nd, dv[2] / nd];
+        }
         var altg = Math.asin(clamp(dv[2], -1, 1)) / DEG, azg = Math.atan2(dv[0], dv[1]);
         if (altg < ridgeDeg(azg)) continue;
         var pp = project(cam, dv);
@@ -605,24 +712,25 @@
       if (s < step) return;
       for (var t = Math.ceil(N.lo / s) * s; t <= N.hi; t += s) if (!seen[t]) { seen[t] = 1; order.push(t); }
     });
-    var c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle], i = 0;
-    var lastDraw = 0;
+    var art = P.BORTLE[S.bortle], lat = S.lat, ref = N.ref, dec = N.dec, ra = N.ra, i = 0, lastDraw = 0;
+    var q0 = { spread: S.spread, full: full(), n: S.n }, B = WK ? 6 : 1;
     function work() {
       if (job !== curve.job) return;
-      var t0 = performance.now();
-      while (i < order.length && performance.now() - t0 < 14) {
-        var t = order[i++], lst = N.ref + t / 60;
-        var e = P.evaluate(c, { lat: S.lat, lst: lst, dec: N.dec, art: art, sub: sub, local: false });
-        var st = P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art, countOnly: true });
-        curve.data[t] = { b: e.count.boley, m: e.count.mini, s: st.count };
-      }
-      curve.done = i >= order.length;
-      $("curveStatus").textContent = curve.done ? "" : "computing… " + Math.round(100 * i / order.length) + "%";
-      if (curve.done || performance.now() - lastDraw > 250) { drawCurve(); lastDraw = performance.now(); }
-      if (curve.done) { updatePanels(); startYear(); }
-      if (!curve.done) setTimeout(work, 0);
+      var batch = order.slice(i, i + B);
+      call({ kind: "night", spread: q0.spread, full: q0.full, n: q0.n,
+             pts: batch.map(function (t) { return { lat: lat, lst: ref + t / 60, dec: dec, ra: ra, art: art }; }) })
+        .then(function (res) {
+          if (job !== curve.job) return;
+          batch.forEach(function (t, k) { curve.data[t] = res[k]; });
+          i += batch.length;
+          curve.done = i >= order.length;
+          $("curveStatus").textContent = curve.done ? "" : "computing… " + Math.round(100 * i / order.length) + "%";
+          if (curve.done || performance.now() - lastDraw > 250) { drawCurve(); lastDraw = performance.now(); }
+          if (curve.done) { updatePanels(); startYear(); }
+          else work();
+        }, function (err) { console.error(err); });
     }
-    setTimeout(work, 0);
+    work();
   }
 
   function curvePeaks() {
@@ -754,45 +862,22 @@
     var key = yearKey();
     if (key === year.key) { drawYear(); return; }
     year = { key: key, data: [], job: year.job + 1, done: false };
-    var job = year.job, c = cons(), sub = P.subsample(c, S.n), art = P.BORTLE[S.bortle];
-    var lat = S.lat, y0 = Number(S.date.slice(0, 4)), mi = 0, minute = 0, acc = null, lastDraw = 0;
+    var job = year.job, art = P.BORTLE[S.bortle], lat = S.lat, y0 = Number(S.date.slice(0, 4)), mi = 0;
+    var q0 = { spread: S.spread, full: full(), n: S.n }, lastDraw = 0;
     function work() {
       if (job !== year.job) return;
-      var t0 = performance.now();
-      while (mi < 12 && performance.now() - t0 < 14) {
-        var md = YEAR_DATES[mi];
-        if (!acc) {
-          var sun = P.sun(y0, md[0], md[1]), ss = P.sunset(lat, sun.dec);
-          // no sunset: either the sky never darkens (midnight sun, nothing visible), or it never
-          // brightens (polar night): no evening to have a peak, so the busiest hour of the whole day,
-          // every 30 minutes from noon, as the night curve runs then
-          if (ss.kind === "midnight_sun") { year.data[mi] = { b: 0, m: 0, s: 0, kind: ss.kind }; mi++; continue; }
-          var polar = ss.kind === "polar_night";
-          acc = { sun: sun, ref: polar ? 12 : ss.lst, polar: polar, b: 0, m: -1, mT: null, bT: null };
-        }
-        var lst = acc.ref + minute / 60;
-        if (P.sunAltAz(lat, lst, acc.sun.dec).el <= 0) {
-          var e = P.evaluate(c, { lat: lat, lst: lst, dec: acc.sun.dec, art: art, sub: sub, local: false });
-          if (e.count.boley > acc.b) { acc.b = e.count.boley; acc.bT = lst; }
-          if (e.count.mini > acc.m) { acc.m = e.count.mini; acc.mT = lst; }
-        }
-        minute += acc.polar ? 30 : 10;
-        if (minute > (acc.polar ? 1410 : 240)) {
-          var tS = acc.m > 0 ? acc.mT : acc.bT, s = 0;
-          if (tS !== null) s = P.evaluateStars(stars, { lat: lat, lst: tS, dec: acc.sun.dec, raSun: acc.sun.ra,
-                                                        art: art, countOnly: true }).count;
-          year.data[mi] = { b: acc.b, m: Math.max(acc.m, 0), s: s, kind: acc.polar ? "polar_night" : "normal",
-                            bT: acc.bT === null ? null : Math.round((acc.bT - acc.ref) * 60),
-                            mT: acc.mT === null ? null : Math.round((acc.mT - acc.ref) * 60) };
-          acc = null; minute = 0; mi++;
-        }
-      }
-      year.done = mi >= 12;
-      $("yearStatus").textContent = year.done ? "" : "computing… " + Math.round(100 * mi / 12) + "%";
-      if (year.done || performance.now() - lastDraw > 400) { drawYear(); lastDraw = performance.now(); }
-      if (!year.done) setTimeout(work, 0);
+      var md = YEAR_DATES[mi];
+      call({ kind: "month", spread: q0.spread, full: q0.full, n: q0.n, lat: lat, year: y0, month: md[0], day: md[1],
+             art: art }).then(function (res) {
+        if (job !== year.job) return;
+        year.data[mi] = res; mi++;
+        year.done = mi >= 12;
+        $("yearStatus").textContent = year.done ? "" : "computing… " + Math.round(100 * mi / 12) + "%";
+        if (year.done || performance.now() - lastDraw > 400) { drawYear(); lastDraw = performance.now(); }
+        if (!year.done) work();
+      }, function (err) { console.error(err); });
     }
-    setTimeout(work, 0);
+    work();
   }
   // Peaks and lows of the shown model through the year, as buttons. The year is symmetric about the
   // solstices, so there are usually two of each; months are a circle (December runs into January),
@@ -960,10 +1045,7 @@
   // -------------------------------------------------------- the loop
   var dirty = true, playing = false, lastTs = 0, needEval = true, lastCurveT = null;
   function refresh() {
-    if (needEval) {
-      evaluateNow(); needEval = false; updatePanels(); updateTimeReadout();
-      if (S.t !== lastCurveT) { drawCurve(); lastCurveT = S.t; }
-    }
+    if (needEval) { needEval = false; evalAsync(); }
     if (dirty) { draw(); dirty = false; }
   }
   function tick(ts) {
@@ -975,7 +1057,7 @@
         if (S.t > N.hi) S.t = N.lo;
         $("time").value = S.t;
       }
-      needEval = true;
+      needEval = true; dirty = true;
     }
     lastTs = ts;
     refresh();
