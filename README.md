@@ -376,6 +376,12 @@ mitigation mode, scaled to the AI1 area by making it 2.34 magnitudes
 brighter; AI1 (1,000 m2) compared to the Mini's (116 m2) gives ratio 1,000/116.
 Implemented in `lsm.observe_empirical`.
 
+**Mallama, Cole, McNaught & Harrington 2026**,
+[arXiv:2612.15623](https://arxiv.org/abs/2612.15623). The same for Starlink V3
+(274 m2, so 1.40 magnitudes brighter for AI1), an alternative basis for the
+mitigated case since December 12, 2026 (`emp="v3"`). Every table in this file
+uses Gen2 Mini unless it says otherwise. See Revision 12 in ASSUMPTIONS.md.
+
 The 1,000 m2 is 840 m2 of solar array (210 kW at 250 W/m2) plus 160 m2 of
 radiator, the August 2026 design on
 [SpaceX's Starmind page](https://www.spacex.com/spacexsi/starmind). Until the
@@ -621,5 +627,5 @@ sky:
 
 ## License
 
-MIT for the code. Please cite the two papers above for the models, which are
+MIT for the code. Please cite the papers above for the models, which are
 theirs, not mine.
