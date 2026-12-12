@@ -124,7 +124,7 @@ def render(mins, model="boley", cons=None, scale=1.0, sat_gain=1.0,
         for c in cons:
           for dt in offs:
             pos = L.propagate(c, dt)
-            f = L.observe if model == "boley" else L.observe_empirical
+            f = L.brightness_fn(model)
             a, z, d, V, lit = f(pos, r_obs, up, east, north, sdir)
             # Keep only what an eye could actually detect, against the LOCAL
             # sky at that point, not the zenith. Below this a human sees

@@ -21,7 +21,7 @@ for model in ("boley", "mini"):
     v = []
     for c in cons:
         p = L.propagate(c, 0.0)
-        f = L.observe if model == "boley" else L.observe_empirical
+        f = L.brightness_fn(model)
         alt, az, d, Vv, lit = f(p, r_obs, up, east, north, s)
         v.append(Vv[lit & (alt > -0.005) & np.isfinite(Vv)])
     V[model] = np.concatenate(v)

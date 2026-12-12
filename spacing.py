@@ -64,7 +64,7 @@ for model, lab in (("boley", "Boley"), ("mini", "Mallama")):
     n = 0.0
     for c in cons:
         p = L.propagate(c, 0.0)
-        f = L.observe if model == "boley" else L.observe_empirical
+        f = L.brightness_fn(model)
         alt, az, d_, V, lit = f(p, r_obs, up, east, north, s)
         n += (lit & (alt > -0.005) & np.isfinite(V) & (V < MLIM)).sum() * scale
     dens = n / HEMI

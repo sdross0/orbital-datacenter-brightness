@@ -123,7 +123,7 @@ def peak_minutes(cons, scale, year, month, day, lat, dusk=True,
         return None, 0.0
     ref = ss if dusk else solar.sunrise_lst(lat, dec)
     s = L.sun_dir(dec)
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     best = (None, -1.0)
     for m in range(lo, hi + 1, step):
         lst = ref + (m if dusk else -m) / 60.0
@@ -156,7 +156,7 @@ def whole_sky_count(cons, scale, year, month, day, lat, mins, dusk=True,
     vl = float(T.limiting_mag(T.add_glow(T.sky_brightness(el), BORTLE_SQM[bortle])))
     r, u, e, n = L.observer(lat, lst)
     s = L.sun_dir(dec)
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     tot = 0.0
     for c in cons:
         p = L.propagate(c, 0.0)
@@ -305,7 +305,7 @@ def ring_azimuth(cons, year, month, day, lat, mins, dusk=True,
     s = L.sun_dir(dec)
     sun_el = float(np.degrees(np.arcsin(np.clip(s @ u, -1, 1))))
     vlim = float(T.nelm(sun_el, BORTLE_SQM[bortle]))
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
 
     nb = 180                                   # 2 degree bins
     hist = np.zeros(nb)

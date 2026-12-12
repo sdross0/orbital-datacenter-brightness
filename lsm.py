@@ -342,18 +342,46 @@ AI1_AREA = 1000.0
 AI1_DELTA_MAG = 2.5 * np.log10(AI1_AREA / MINI_AREA)     # 2.34
 
 
-def mini_v1000(phi_deg):
-    """Measured Gen2 Mini magnitude at 1,000 km, mitigation mode."""
-    c0, c1, c2 = MINI_PHASE
+# The measured model behind the mitigated case (December 2026: a choice of two).
+#
+#   mini23  the Gen2 Mini above, Mallama et al. 2023. The default, and the model of every
+#           number published before December 12, 2026.
+#   v3      Starlink V3, Mallama, Cole, McNaught & Harrington (2026), "The Brightness of
+#           Starlink Version 3 Satellites", arXiv:2612.15623. Phase function in mitigation
+#           mode at 1,000 km, their Figure 5: 5.68 + 0.0336 phi - 2.41e-4 phi^2. 118
+#           magnitudes of the first Starship batch (30.5 deg, 345 km), phase angles 11 to 138
+#           deg. Area 274.22 m2 (their Figure 4: two 20.2 x 6.36 m arrays and a 6.4 x 2.7 m
+#           bus), so AI1 is 3.65x a V3, 1.40 mag.
+#
+# lo, hi: the phase angles the observations cover. Outside them the quadratic is
+# extrapolated. For the Gen2 Mini they are read from the 2023 paper's Figure 5 (points and
+# fitted curve from about 25 to 127 deg); for V3, computed from the paper's appendix.
+#
+# The two means at 1,000 km scaled to 1,000 m2 agree: Gen2 Mini 7.35 (the authors' 2026
+# figure, not the 7.87 of the 2023 paper) - 2.34 = 5.01; V3 6.42 - 1.40 = 5.02. The phase
+# functions do not, and that is what moves the counts.
+EMPIRICAL = {
+    "mini23": {"phase": MINI_PHASE, "area": MINI_AREA, "lo": 25.0, "hi": 127.0},
+    "v3": {"phase": (5.68, 0.0336, -2.41e-4), "area": 274.22, "lo": 11.0, "hi": 138.0},
+}
+for _e in EMPIRICAL.values():
+    _e["dmag"] = 2.5 * np.log10(AI1_AREA / _e["area"])
+
+
+def mini_v1000(phi_deg, emp="mini23"):
+    """Measured Starlink magnitude at 1,000 km, mitigation mode (Gen2 Mini by default)."""
+    c0, c1, c2 = EMPIRICAL[emp]["phase"]
     return c0 + c1 * phi_deg + c2 * phi_deg ** 2
 
 
-def observe_empirical(pos, r_obs, up, east, north, s, mode="mitigated", k=K_EXT):
+def observe_empirical(pos, r_obs, up, east, north, s, mode="mitigated", k=K_EXT, emp="mini23"):
     """
-    AI1 brightness anchored to measured Starlink Gen2 Mini photometry.
+    AI1 brightness anchored to measured Starlink photometry, scaled by area.
 
     mode "mitigated"   phase function, SpaceX's best demonstrated result
     mode "unmitigated" flat 5.08, what the same hardware does without it
+    emp  "mini23"      Gen2 Mini, Mallama et al. 2023 (default)
+         "v3"          Starlink V3, Mallama et al. 2026
     """
     rel = pos - r_obs
     d = np.linalg.norm(rel, axis=1)
@@ -362,7 +390,16 @@ def observe_empirical(pos, r_obs, up, east, north, s, mode="mitigated", k=K_EXT)
     az = np.arctan2(u @ east, u @ north) % (2 * np.pi)
 
     phi = np.degrees(np.arccos(np.clip(-(u @ s), -1.0, 1.0)))
-    m1000 = mini_v1000(phi) if mode == "mitigated" else np.full_like(phi, MINI_MEAN_UNMIT)
-    V = (m1000 - AI1_DELTA_MAG
+    m1000 = mini_v1000(phi, emp) if mode == "mitigated" else np.full_like(phi, MINI_MEAN_UNMIT)
+    dmag = EMPIRICAL[emp]["dmag"] if mode == "mitigated" else AI1_DELTA_MAG
+    V = (m1000 - dmag
          + 5.0 * np.log10(d / 1000.0) + k * airmass(alt))
     return alt, az, d, V, sunlit(pos, s)
+
+
+def brightness_fn(model):
+    """The observe function for a model name: "boley", "mini" (Gen2 Mini 2023) or "v3"."""
+    if model == "boley":
+        return observe
+    emp = "v3" if model == "v3" else "mini23"
+    return lambda *a, **kw: observe_empirical(*a, emp=emp, **kw)

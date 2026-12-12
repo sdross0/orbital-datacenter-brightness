@@ -47,7 +47,7 @@ def elevations(cons, scale, y, m, d, lat, mins, model):
     vl = float(T.nelm(el, SV.BORTLE_SQM[BORTLE]))
     r, u, e, n = L.observer(lat, lst)
     s = L.sun_dir(dec)
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     out = []
     for c in cons:
         p = L.propagate(c, 0.0)

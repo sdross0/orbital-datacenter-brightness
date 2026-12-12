@@ -7,6 +7,9 @@ count in the app should match what the Python prints for the same inputs.
 
     python3 validate_web.py          # needs node on the PATH
 
+The mitigated case is checked with both measured models behind it: the Gen2 Mini
+(Mallama et al. 2023, "mini", the default) and Starlink V3 (Mallama et al. 2026, "v3").
+
 Exits non-zero if anything disagrees by more than MAX_DIFF satellites.
 """
 
@@ -79,7 +82,7 @@ def python_side():
         signed = c["mins"] if c["dusk"] else -c["mins"]
         lst = ref + signed / 60.0
         r = dict(case=c, lst=lst, dec=dec, ra=ra)
-        for model in ("boley", "mini"):
+        for model in ("boley", "mini", "v3"):
             each = [SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                        c["dusk"], bortle, model) for cons, scale in parts]
             r["whole_" + model] = sum(each)
@@ -128,12 +131,17 @@ for (const r of cases) {
   const e = ODC.evaluate(cons, opts);
   const ms = Date.now() - t0;
   const st = ODC.evaluateStars(stars, { lat: c.lat, lst: r.lst, dec: r.dec, raSun: r.ra, art: art });
+  // the mitigated case measured on Starlink V3 (Mallama et al. 2026) instead of the Gen2 Mini
+  const o3 = Object.assign({}, opts, { emp: "v3" }), e3 = ODC.evaluate(cons, o3);
   out.push({
     whole_boley: e.count.boley, whole_mini: e.count.mini,
     drawn_boley: drawn(e.draw.boley, e), drawn_mini: drawn(e.draw.mini, e),
     drawn_stars: st.draw.n / 4, stars: st.count, sun_el: e.sunEl,
     ring90_boley: ODC.ringAzimuth(e.hist.boley, 90), ring90_mini: ODC.ringAzimuth(e.hist.mini, 90),
     i30_boley: e.parts ? e.parts.i30.boley : null, i30_mini: e.parts ? e.parts.i30.mini : null,
+    whole_v3: e3.count.mini, drawn_v3: drawn(e3.draw.mini, e3), ring90_v3: ODC.ringAzimuth(e3.hist.mini, 90),
+    i30_v3: e3.parts ? e3.parts.i30.mini : null,
+    boley_same: e3.count.boley === e.count.boley,
     ms: ms
   });
 }
@@ -155,8 +163,8 @@ def main():
                              capture_output=True, text=True, check=True)
         js = json.loads(res.stdout)
 
-    keys = ("whole_boley", "whole_mini", "drawn_boley", "drawn_mini", "stars",
-            "drawn_stars")
+    keys = ("whole_boley", "whole_mini", "whole_v3", "drawn_boley", "drawn_mini", "drawn_v3",
+            "stars", "drawn_stars")
     worst, bad = 0.0, 0
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
     for p, j in zip(py, js):
@@ -167,14 +175,17 @@ def main():
             " B%d" % c["bortle"] if "bortle" in c else "",
             " sp%d" % c["spread"] if "spread" in c else "",
             " n%dk" % (c["n_sats"] // 1000) if "n_sats" in c else "")
-        for k in keys + (("i30_boley", "i30_mini") if c.get("full") else ()):
+        for k in keys + (("i30_boley", "i30_mini", "i30_v3") if c.get("full") else ()):
             diff = j[k] - p[k]
             worst = max(worst, abs(diff))
             flag = "" if abs(diff) <= MAX_DIFF else "  <-- MISMATCH"
             bad += bool(flag)
             print("%-34s %-12s %9.0f %9.0f %6.0f%s" % (tag, k, p[k], j[k], diff, flag))
             tag = ""
-        for m in ("boley", "mini"):
+        if not j["boley_same"]:
+            print("  the no-mitigation count changed with the measured model")
+            bad += 1
+        for m in ("boley", "mini", "v3"):
             a, b = p["ring90_" + m], j["ring90_" + m]
             if (a is None) != (b is None) or (a is not None and abs(a - b) > 2.01):
                 print("%-34s %-12s %9s %9s  <-- MISMATCH" % ("", "ring90_" + m, a, b))

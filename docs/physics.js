@@ -26,8 +26,21 @@
   var V_SUN = -26.77;
   var ZETA = 0.2 * 800.0;           // m^2, albedo x cross-section
   var BOLEY_K = 2.0 * ZETA / (3.0 * Math.PI * Math.PI);
-  var MINI_PHASE = [2.630, 0.1065, -0.0005167];   // Mallama et al. 2023, Fig 5
-  var AI1_DELTA_MAG = 2.5 * Math.log10(1000.0 / 116.03);
+  // The mitigated case: a measured Starlink phase function at 1,000 km, scaled to AI1's
+  // 1,000 m2 by area (lsm.EMPIRICAL). lo..hi: the phase angles (deg) the observations cover;
+  // outside them the quadratic is extrapolated.
+  //   mini23  Gen2 Mini, Mallama et al. 2023 (arXiv:2306.06657) Fig 5, 116.03 m2. The default,
+  //           and the model of every number published before December 2026.
+  //   v3      Starlink V3, Mallama, Cole, McNaught & Harrington 2026 (arXiv:2612.15623) Fig 5,
+  //           274.22 m2.
+  var EMPIRICAL = {
+    mini23: { phase: [2.630, 0.1065, -0.0005167], area: 116.03, lo: 25, hi: 127 },
+    v3: { phase: [5.68, 0.0336, -2.41e-4], area: 274.22, lo: 11, hi: 138 }
+  };
+  Object.keys(EMPIRICAL).forEach(function (k) {
+    EMPIRICAL[k].dmag = 2.5 * Math.log10(1000.0 / EMPIRICAL[k].area);
+  });
+  function empirical(key) { return EMPIRICAL[key] || EMPIRICAL.mini23; }
   var NELM_MAX = 7.93;              // limiting_mag as the sky goes to black
   var ALT_MIN_COUNT = -0.005;       // rad, the whole-sky counting convention
   var SIN_ALT_MIN = Math.sin(ALT_MIN_COUNT);
@@ -341,7 +354,8 @@
     var vel = local && !!opts.vel;
     var velB = vel ? new Growable(1 << 17) : null, velM = vel ? new Growable(1 << 15) : null;
     var velG = vel && drawG ? new Growable(1 << 10) : null;
-    var c0M = MINI_PHASE[0], c1M = MINI_PHASE[1], c2M = MINI_PHASE[2];
+    var em = empirical(opts.emp), c0M = em.phase[0], c1M = em.phase[1], c2M = em.phase[2];
+    var dM = em.dmag, phLo = em.lo, phHi = em.hi, nMx = 0, nMx2 = 0;   // nMx: counted, phase outside lo..hi
 
     // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat),
     //   tilt: rad (0 = arrays aimed at the Sun; > 0 = tipped from the Sun toward nadir) }
@@ -407,9 +421,9 @@
           var gph = (Math.PI - phi) * Math.cos(phi) + Math.sin(phi);
           var VB = V_SUN - 2.5 * Math.log10(Math.max(BOLEY_K * gph, 1e-300))
             + 5.0 * Math.log10(d * 1e3) + K_EXT * X;
-          // Mallama Gen2 Mini, scaled to AI1
+          // measured Starlink (Gen2 Mini or V3), scaled to AI1
           var pd = phi / DEG;
-          var VM = c0M + c1M * pd + c2M * pd * pd - AI1_DELTA_MAG
+          var VM = c0M + c1M * pd + c2M * pd * pd - dM
             + 5.0 * Math.log10(d / 1000.0) + K_EXT * X;
 
           // the array as a mirror
@@ -460,6 +474,7 @@
           if (inB || inM) {
             nB += inB ? 1 : 0; nM += inM ? 1 : 0;
             if (second) { nB2 += inB ? 1 : 0; nM2 += inM ? 1 : 0; }
+            if (inM && (pd < phLo || pd > phHi)) { nMx += 1; if (second) nMx2 += 1; }
             if (alt > 0) {
               var az = mod(Math.atan2(vx * ex + vy * ey + vz * ez, vx * nx + vy * ny + vz * nz),
                            2 * Math.PI);
@@ -501,6 +516,9 @@
       // scale2: what each drawn satellite from the draw lists' mark on stands for
       sunEl: sunEl, vlim: vl, scale: s1, scale2: s2,
       count: { boley: (nB - nB2) * s1 + nB2 * s2, mini: (nM - nM2) * s1 + nM2 * s2 },
+      // the mitigated case: which measured model, and how many of its count lie at phase angles
+      // its observations do not cover (extrapolated)
+      emp: opts.emp === "v3" ? "v3" : "mini23", miniOut: (nMx - nMx2) * s1 + nMx2 * s2,
       // the two halves of the full filing; null for the sun-synchronous half alone
       parts: cons.split === undefined ? null :
         { ring: { boley: (nB - nB2) * s1, mini: (nM - nM2) * s1 },
@@ -521,7 +539,7 @@
    */
   // One point of the night curve: whole-sky counts of both models and the stars (app.js).
   function nightPoint(cons, sub, stars, o) {
-    var e = evaluate(cons, { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false });
+    var e = evaluate(cons, { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false, emp: o.emp });
     var st = evaluateStars(stars, { lat: o.lat, lst: o.lst, dec: o.dec, raSun: o.ra, art: o.art, countOnly: true });
     return { b: e.count.boley, m: e.count.mini, s: st.count };
   }
@@ -531,14 +549,14 @@
   // mitigated peak. With no sunset: either the sky never darkens (midnight sun, nothing visible),
   // or it never brightens (polar night): then the busiest hour of the whole day, every 30 minutes
   // from noon, as the night curve runs then.
-  function monthPeak(cons, sub, stars, lat, year, month, day, art) {
-    var m = monthStepper(cons, sub, stars, lat, year, month, day, art);
+  function monthPeak(cons, sub, stars, lat, year, month, day, art, emp) {
+    var m = monthStepper(cons, sub, stars, lat, year, month, day, art, emp);
     while (!m.step()) { /* one evaluation a step */ }
     return m.result;
   }
   // The same, one evaluation per step(), so a page can spread it over short tasks.
   // step() returns true when m.result is ready.
-  function monthStepper(cons, sub, stars, lat, year, month, day, art) {
+  function monthStepper(cons, sub, stars, lat, year, month, day, art, emp) {
     var sn = sun(year, month, day), ss = sunset(lat, sn.dec), out = { result: null };
     if (ss.kind === "midnight_sun") {
       out.result = { b: 0, m: 0, s: 0, kind: ss.kind };
@@ -554,7 +572,7 @@
         var lst = ref + minute / 60;
         minute += dm;
         if (sunAltAz(lat, lst, sn.dec).el <= 0) {
-          var e = evaluate(cons, { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false });
+          var e = evaluate(cons, { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false, emp: emp });
           if (e.count.boley > b) { b = e.count.boley; bT = lst; }
           if (e.count.mini > m) { m = e.count.mini; mT = lst; }
         }
@@ -630,7 +648,7 @@
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
-    monthStepper: monthStepper,
+    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }

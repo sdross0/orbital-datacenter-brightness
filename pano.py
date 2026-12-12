@@ -192,7 +192,7 @@ def render(cons, scale, lat, dec, ra_sun, ref_lst, mins_signed,
 
     n_vis = 0.0
     if cons is not None:
-        f = L.observe if model == "boley" else L.observe_empirical
+        f = L.brightness_fn(model)
         for c in cons:
             pos = L.propagate(c, dt)
             a, z, d, V, lit = f(pos, r_obs, up, east, north, s)
@@ -252,7 +252,7 @@ def visible_altaz(cons, lat, dec, ra_sun, ref_lst, mins_signed,
     sun_az = float(np.arctan2(s @ east, s @ north) % (2 * np.pi))
 
     A, Z = [], []
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     for c in cons:
         pos = L.propagate(c, 0.0)
         a, z, d, V, lit = f(pos, r_obs, up, east, north, s)
