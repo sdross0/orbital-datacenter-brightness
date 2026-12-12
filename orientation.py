@@ -75,7 +75,7 @@ def evening_times(lat, dec):
 def reference_peak(cons, scale, lat, dec, bortle, model):
     """The published pipeline, verbatim, for the two reference cases."""
     s = L.sun_dir(dec)
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     best = (None, -1.0, None)
     for m, lst, el in evening_times(lat, dec):
         vl = float(T.nelm(el, T.BORTLE[bortle]))

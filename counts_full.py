@@ -27,7 +27,7 @@ PARTS = L.build_full(relax_deg=10.0)        # [(ring, scale), (30 deg shells, sc
 def count(cons, scale, lat, lst, dec, vlim, model):
     r_obs, up, east, north = L.observer(lat, lst)
     s = L.sun_dir(dec)
-    f = L.observe if model == "boley" else L.observe_empirical
+    f = L.brightness_fn(model)
     n = 0.0
     for c in cons:
         alt, az, d, V, lit = f(L.propagate(c, 0.0), r_obs, up, east, north, s)

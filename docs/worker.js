@@ -6,7 +6,7 @@
 // Messages in: { id, kind, ... } with kind
 //   "eval"   one instant, opts as physics.evaluate takes them (sub made here from n)
 //   "night"  points of the night curve: { pts: [{ lat, lst, dec, ra, art }] }
-//   "month"  one month of the year strip: { lat, year, month, day, art }
+//   "month"  one month of the year strip: { lat, year, month, day, art, emp }
 // each with { spread, full, n } for the constellation. Messages out: { id, result } or { id, error }.
 self.window = self;
 var v = self.location.search;            // the page's ?v=, so the scripts match the page's
@@ -45,7 +45,7 @@ self.onmessage = function (ev) {
     } else if (q.kind === "night") {
       result = q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o); });
     } else if (q.kind === "month") {
-      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art);
+      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp);
     }
     self.postMessage({ id: q.id, result: result }, tr);
   } catch (err) {

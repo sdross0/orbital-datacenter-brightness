@@ -7,14 +7,14 @@
 <meta name="description" content="What the 1,000,000 Starmind orbital data centers the FCC approved for SpaceX would look like from the ground, for any latitude, date and time: the sun-synchronous ring and the shells near 30 degrees, as filed. Two published brightness models, real stars, computed in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What would orbital data centers look like from your sky?">
-<meta property="og:description" content="All 1,000,000 Starmind satellites the FCC approved, in the orbits SpaceX filed, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
+<meta property="og:description" content="All 1,000,000 Starmind satellites the FCC approved, in the orbits SpaceX filed, with published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
 <meta property="og:image" content="https://sdross0.github.io/orbital-datacenter-brightness/preview-1m-split.jpg">
 <meta property="og:image:alt" content="The evening sky over Blacksburg, Virginia, with SpaceX's 1 million Starmind satellites: one view, without brightness mitigation on the left and with it on the right">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What would orbital data centers look like from your sky?">
-<meta name="twitter:description" content="All 1,000,000 Starmind satellites the FCC approved, in the orbits SpaceX filed, with two published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
+<meta name="twitter:description" content="All 1,000,000 Starmind satellites the FCC approved, in the orbits SpaceX filed, with published brightness models and the real stars, for any latitude, date and time. Computed in your browser.">
 <meta name="twitter:image" content="https://sdross0.github.io/orbital-datacenter-brightness/preview-1m-split.jpg">
 <meta name="twitter:image:alt" content="The evening sky over Blacksburg, Virginia, with SpaceX's 1 million Starmind satellites: one view, without brightness mitigation on the left and with it on the right">
 <style>
@@ -102,6 +102,7 @@
   .seg button.on { color: #0a0e16; font-weight: 600; }
   .seg button.on[data-model=boley] { background: var(--boley); }
   .seg button.on[data-model=mini] { background: var(--mini); }
+  .seg button.on[data-emp] { background: var(--mini); }
   .small { font-size: .8rem; color: var(--dim); }
   .links button { background: none; border: 0; color: var(--mini); padding: 0 6px 0 0; font-size: .8rem; }
   .readout { font-variant-numeric: tabular-nums; font-size: .88rem; }
@@ -146,7 +147,8 @@
     <option value="100000">100,000</option><option value="250000">250,000</option><option value="500000">500,000</option>
     <option value="1000000" selected>1,000,000</option>
   </select> of SpaceX's Starmind satellites, <span id="ringWhat">the whole filing: the sun-synchronous ring and the shells near 30&deg;</span>, at their computed
-  positions for your latitude, date and time, drawn with two published brightness models beside the real stars.
+  positions for your latitude, date and time. They are rendered among the real stars in a modeled twilight sky, using published
+  brightness models based on measurements and first-principles physics. A satellite or star is drawn only if it is bright enough to see.
   <b>The FCC approved 1,000,000.</b> <span id="floorNote">This is all of them: half in the ring, half in the shells, as SpaceX filed.</span>
   Computed in your browser. Drag the sky to look around.</p>
 </header>
@@ -200,12 +202,13 @@
         <thead><tr><th></th><th>whole sky</th><th>in this view</th></tr></thead>
         <tbody>
           <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td></tr>
-          <tr id="rowMini" class="c-mini"><td>Optimistic mitigation</td><td id="nMini"></td><td id="vMini"></td></tr>
+          <tr id="rowMini" class="c-mini"><td>Optimistic mitigation<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td></tr>
           <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td></tr>
         </tbody>
       </table>
       <p id="ratio"></p>
       <div class="small" id="split" style="display:none"></div>
+      <div class="small" id="empOut" style="display:none;margin-top:6px"></div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
     <div class="box" id="boxWhere">
@@ -277,6 +280,12 @@
         <button data-model="mini">Optimistic mitigation</button>
       </div>
       <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="small" style="margin-top:10px">Optimistic mitigation scales the measured brightness of</div>
+      <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
+        <button data-emp="mini23">Gen2 Mini (2023)</button>
+        <button data-emp="v3">Starlink V3 (2026)</button>
+      </div>
+      <div class="small" style="margin-top:4px">Gen2 Mini is the default, as published. Each is scaled to AI1&rsquo;s 1,000&nbsp;m&sup2;; neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
     </div>
@@ -367,6 +376,21 @@
   scaled up for the larger spacecraft (1,000 m<sup>2</sup>, SpaceX's August 2026 design). It assumes that
   mitigation transfers to a satellite roughly nine times bigger, which is an assumption, not a
   measurement.</p>
+  <p id="notesEmp"><b>Gen2 Mini or V3.</b> Since 12 December 2026 the optimistic case can instead be scaled
+  from Starlink V3, measured on the first Starship batch (Mallama et al. 2026,
+  <a href="https://arxiv.org/abs/2612.15623">arXiv:2612.15623</a>; 118 magnitudes at phase angles from 11 to
+  138 degrees). Gen2 Mini stays the default, so every number published before then is unchanged; a link
+  carries the choice (<code>e=v3</code>), and the sky and the charts name the one shown. Scaled to
+  1,000 m<sup>2</sup>, the two have nearly the same mean brightness (magnitude 5.01 from the Mini's 2026 mean,
+  5.02 from V3's), but their phase functions differ: per unit area V3 is fainter with the Sun behind the
+  observer (2.6 magnitudes at a phase angle of 20 degrees) and brighter at 100 to 140 degrees (0.5 to 0.8
+  magnitudes). So the seasons come out differently: at 37&deg; N with the whole filing, the evening peak with
+  V3 is higher from August to April and lower from May to July. SpaceX has said that AI1 uses scaled-up V3
+  solar technology, which makes V3 the more relevant measurement, but not that AI1 will share V3's optical
+  properties or attitude control. Neither is a prediction of AI1's brightness. Where satellites are at phase
+  angles outside the measurements (about 25 to 127 degrees for Gen2 Mini, 11 to 138 for V3), the fit is
+  extrapolated, and the table says how many. Details and the month-by-month comparison are in the
+  repository's <code>ASSUMPTIONS.md</code>.</p>
   <p><b>Neither is a prediction.</b> The gap between them is the point. SpaceX has not published an
   expected brightness for these spacecraft, and one published magnitude and phase function would
   collapse the range. Which model the page shows first is chosen at random on each visit, so that
@@ -380,7 +404,7 @@
   <p><b>Stars</b> are real: 8,912 stars brighter than magnitude 6.5 from the HYG catalog, in their correct
   positions for the date.</p>
   <p><b>Season matters more than you would guess</b>, especially for the optimistic model. Near a
-  solstice the geometry lights the satellites almost face-on, where the measured phase function is
+  solstice the geometry lights the satellites almost face-on, where Gen2 Mini's measured phase function is
   several magnitudes brighter than at the side-lit angles of an equinox. How large that swing is depends
   on the orbital plane spread: it is large at the &plusmn;10 degrees used by default and much smaller at
   the &plusmn;30 degrees SpaceX filed. That is the ring. The shells near 30 degrees are lit from in front in
@@ -430,8 +454,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-06d"></script>
-<script src="physics.js?v=2026-12-06d"></script>
-<script src="app.js?v=2026-12-06d"></script>
+<script src="data.js?v=2026-12-12"></script>
+<script src="physics.js?v=2026-12-12"></script>
+<script src="app.js?v=2026-12-12"></script>
 </body>
 </html>

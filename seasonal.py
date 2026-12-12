@@ -32,6 +32,9 @@ import solar
 
 LAT = float(sys.argv[1]) if len(sys.argv) > 1 else 37.2
 FULL = len(sys.argv) > 2 and sys.argv[2] == "full"
+# "v3" as a further argument scales the mitigated case from Starlink V3 (Mallama et al. 2026)
+# instead of Gen2 Mini (2023), the published default: python seasonal.py 37.2 full v3
+MIT = "v3" if "v3" in sys.argv[2:] else "mini"
 BORTLE = 1
 
 DATES = [(2026, 1, 20, "Jan"), (2026, 2, 19, "Feb"), (2026, 3, 20, "Mar eq"),
@@ -74,6 +77,8 @@ def main():
 
     print("Whole sky, %.1f N, dark site, %s. Instantaneous counts at each peak.\n"
           % (LAT, "full filing, 1,000,000" if FULL else "sun-synchronous ring, 500,000"))
+    if MIT == "v3":
+        print("Mitigated case scaled from Starlink V3 (2026), not Gen2 Mini (2023).\n")
     print("%-8s %11s %11s %8s %9s %9s"
           % ("date", "unmitigated", "mitigated", "stars", "mit/stars", "mit window"))
 
@@ -84,13 +89,13 @@ def main():
             print("%-8s  no sunset at this latitude" % tag)
             continue
         pk = {}
-        for model in ("boley", "mini"):
-            pk[model] = peak(parts, y, m, d, model)
+        for model in ("boley", MIT):
+            pk["mini" if model == MIT else model] = peak(parts, y, m, d, model)
         # Stars are counted at the mitigated peak, which is the moment the
         # comparison is about. Real catalogue positions for that date.
         t_star = pk["mini"][0] if pk["mini"][1] > 0 else pk["boley"][0]
         _, stars = SV.star_counts_zenith(LAT, dec, ra, ss, t_star, BORTLE)
-        lo, hi = window(parts, y, m, d, "mini")
+        lo, hi = window(parts, y, m, d, MIT)
         span = "none" if lo is None else "%d-%d min" % (lo, hi)
         ratio = pk["mini"][1] / stars if stars else 0.0
         print("%-8s %11s %11s %8s %9.2f %9s"
@@ -98,7 +103,7 @@ def main():
                  "{:,}".format(int(pk["mini"][1])),
                  "{:,}".format(stars), ratio, span))
 
-    if not FULL:
+    if not FULL and MIT == "mini":
         print("\nThe mitigated column is the one to watch. It is the optimistic")
         print("reference case, and it is not a floor: at the December solstice it")
         print("is roughly five times its equinox value.")

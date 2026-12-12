@@ -1159,3 +1159,186 @@ tilt), and `validate_web.py` still finds 0 mismatches against the Python.
 Measured in a headless browser: the page was busy 2,753 ms of its first 3
 seconds while the charts were computed, now 258 ms; while playing at 10x, 1,887
 ms of page arithmetic per 4 seconds, now 68 ms.
+
+# Revision 12, 12 December 2026: the mitigated case measured on Starlink V3 as well
+
+Mallama, Cole, McNaught & Harrington (2026, "The Brightness of Starlink Version 3
+Satellites", arXiv:2612.15623) published 118 magnitudes of the first Starlink V3
+satellites. The mitigated case can now be scaled from them instead of from Gen2
+Mini. **Gen2 Mini (2023) stays the default, and nothing published before this
+revision changes**: every table above, the README's and the FAQ's are as they
+were, and so is everything the page shows unless V3 is chosen. The new results
+are given here beside the old ones.
+
+## 12.1 Why V3
+
+SpaceX has said that AI1 uses scaled-up Starlink V3 solar technology (the Starmind
+interview of 9 July 2026, at about 2:05 to 2:40, where Musk confirms that much of it
+was developed for V3), and its June 2026 prospectus (p. 84) says the AI compute
+satellites will be capable of optimization for brightness mitigation. That makes V3
+the more relevant measurement. It does not make it a prediction: SpaceX has not said
+that AI1 will have V3's optical properties or its attitude control, and AI1 is
+nearly four times V3's area, in another shape.
+
+## 12.2 The two empirical models
+
+| | Gen2 Mini (2023) | Starlink V3 (2026) |
+|---|---|---|
+| source | Mallama et al. 2023, arXiv:2306.06657, Fig. 5 | Mallama et al. 2026, arXiv:2612.15623, Fig. 5 |
+| phase function V_1000 | 2.630 + 0.1065 phi - 0.0005167 phi^2 | 5.68 + 0.0336 phi - 2.41e-4 phi^2 |
+| area | 116.03 m2 | 274.22 m2 (two 20.2 x 6.36 m arrays, 6.4 x 2.7 m bus) |
+| scaled to AI1's 1,000 m2 | 2.34 mag brighter | 1.40 mag brighter |
+| phase angles measured | about 25 to 127 deg (read from their Fig. 5) | 11 to 138 deg |
+| observations | mitigation mode, on station | 118, mitigation mode (verified by SpaceX), at 323 to 353 km |
+
+AI1 is the August 2026 design (Revision 7): 840 m2 of array (210 kW at 250 W/m2)
+and a 160 m2 radiator.
+
+**Two Gen2 Mini means, kept apart.** The 2026 paper compares V3 with "our most
+current and robust 1000-km mean magnitude for V2 internet satellites", 7.35, from the
+authors' website. The 2023 paper's mitigated mean is 7.87 +/- 0.09 (its Table 2; Revision 3
+calls it the mean "over all observations", but it is the mean of the mitigated
+ones, and 5.52 is the mean of all). The page uses neither mean: it uses the 2023
+fitted phase function, unchanged. Scaled to 1,000 m2:
+
+| | mean at 1,000 km | scaled to AI1 |
+|---|---|---|
+| Gen2 Mini, 2026 website mean | 7.35 | 5.01 |
+| Gen2 Mini, 2023 paper, mitigated | 7.87 | 5.53 |
+| V3, 2026 paper, all 118 | 6.42 | 5.02 |
+
+So on the authors' current means, brightness scales with area from Mini to V3, as
+their paper says. Per unit area the two phase functions differ all the same
+(AI1 scaled, at 1,000 km):
+
+| phase angle | Gen2 Mini | V3 | V3 minus Mini |
+|---|---|---|---|
+| 20 deg | 2.21 | 4.85 | +2.64 |
+| 40 | 3.72 | 5.23 | +1.51 |
+| 60 | 4.82 | 5.42 | +0.60 |
+| 80 | 5.50 | 5.42 | -0.08 |
+| 100 | 5.77 | 5.23 | -0.55 |
+| 120 | 5.63 | 4.84 | -0.79 |
+| 138 | 5.15 | 4.32 | -0.83 |
+
+V3 is much fainter with the Sun behind the observer and somewhat brighter side-lit
+and back-lit. The coefficients are the paper's; a least-squares fit to its
+appendix (phase angles computed from each observation's elevation, azimuth, height
+and the Sun's position) gives 5.689, 0.03368, -2.41e-4, mean 6.42 and standard
+deviation 0.52 at 1,000 km, as the paper reports. The residuals about the fit
+have a standard deviation of 0.42 mag.
+
+**The Gen2 Mini sample** (their Fig. 5). About 60 magnitudes from 25 to 126
+degrees, six of them below 60 degrees and one below 38. The steep brightening of
+its fit toward small phase angles rests on those six points; the one at 25
+degrees is a magnitude fainter than the fit there.
+
+**The V3 sample.** 26 satellites from one launch, in 30.5 degree orbits, seen from
+36 deg N and 32 deg S, so never overhead: median elevation 34 degrees. Phase angles:
+9 below 30 deg, 9 from 30 to 60, 18 from 60 to 90, 46 from 90 to 120, 36 above 120.
+The low-phase end of the fit rests on few points. A single measurement is good to
+0.4 mag (video) or 0.2 (visual).
+
+## 12.3 Through the year
+
+37.2 deg N, dark site, whole sky, each case at its own evening peak, as
+`seasonal.py` computes it (`python3 seasonal.py 37.2 full v3`; `ring v3` for the
+ring). The Gen2 Mini columns are the README's, digit for digit; the
+unmitigated case does not depend on the choice. Computed with the page's
+`physics.js`, which `validate_web.py` holds to the Python; the whole-filing V3
+column matches `seasonal.py` run directly. "Beyond"
+is how many of the mitigated satellites at that peak are at phase angles outside
+the model's measurements, where its parabola is extrapolated.
+
+The whole filing:
+
+| date | Gen2 Mini | V3 | V3 / Mini | V3 beyond its measured range | Gen2 Mini visible | V3 visible |
+|---|---|---|---|---|---|---|
+| Jan | 19,422 | 29,675 | 1.53 | 5,530 (19%) | 50 to 172 min | 60 to 198 min |
+| Feb | 13,442 | 23,346 | 1.74 | 3,788 (16%) | 48 to 164 min | 58 to 174 min |
+| Mar equinox | 6,928 | 16,062 | 2.32 | 4,672 (29%) | 50 to 164 min | 56 to 164 min |
+| Apr 20 | 3,959 | 7,500 | 1.89 | 3,885 (52%) | 48 to 174 min | 64 to 166 min |
+| May 21 | 4,255 | 2,726 | 0.64 | 59 (2%) | 54 to 196 min | 72 to 182 min |
+| Jun solstice | 4,529 | 2,607 | 0.58 | 23 (1%) | 56 to 210 min | 76 to 194 min |
+| Jul 22 | 4,250 | 2,740 | 0.64 | 60 (2%) | 54 to 196 min | 72 to 182 min |
+| Aug 22 | 3,995 | 7,660 | 1.92 | 3,974 (52%) | 48 to 174 min | 62 to 166 min |
+| Sep equinox | 6,983 | 16,168 | 2.32 | 4,682 (29%) | 50 to 162 min | 56 to 164 min |
+| Oct | 13,909 | 23,881 | 1.72 | 4,097 (17%) | 48 to 164 min | 58 to 176 min |
+| Nov | 19,709 | 29,849 | 1.51 | 5,491 (18%) | 50 to 172 min | 60 to 198 min |
+| Dec solstice | 21,779 | 29,983 | 1.38 | 4,510 (15%) | 52 to 182 min | 62 to 208 min |
+
+The ring alone (500,000, +/- 10 deg spread):
+
+| date | Gen2 Mini | V3 | V3 / Mini | V3 beyond its measured range | Gen2 Mini visible | V3 visible |
+|---|---|---|---|---|---|---|
+| Jan | 16,438 | 24,494 | 1.49 | 4,287 (18%) | 50 to 172 min | 60 to 198 min |
+| Feb | 10,309 | 19,555 | 1.90 | 3,379 (17%) | 48 to 144 min | 58 to 174 min |
+| Mar equinox | 3,514 | 13,190 | 3.75 | 4,668 (35%) | 58 to 116 min | 56 to 148 min |
+| Apr 20 | 144 | 4,743 | 32.72 | 3,836 (81%) | 74 to 92 min | 64 to 120 min |
+| May 21 | 0 | 104 | - | 104 (100%) | none | 82 to 98 min |
+| Jun solstice | 0 | 0 | - | - | none | none |
+| Jul 22 | 0 | 176 | - | 176 (100%) | none | 80 to 98 min |
+| Aug 22 | 195 | 4,936 | 25.19 | 3,598 (73%) | 72 to 92 min | 62 to 120 min |
+| Sep equinox | 3,576 | 13,279 | 3.71 | 4,678 (35%) | 58 to 116 min | 56 to 148 min |
+| Oct | 10,806 | 20,041 | 1.85 | 3,622 (18%) | 48 to 146 min | 58 to 176 min |
+| Nov | 16,690 | 24,625 | 1.48 | 4,192 (17%) | 50 to 172 min | 60 to 198 min |
+| Dec solstice | 18,779 | 24,591 | 1.31 | 2,877 (12%) | 52 to 182 min | 62 to 208 min |
+
+- **The season matters differently.** With V3 the mitigated peak is higher from
+  August to April, by 1.4 to 2.3 times, and lower from May to July, by about
+  0.6 times. Its swing through the year is wider: 2,607 to 29,983 for the whole
+  filing (11.5 to 1), against 3,959 to 21,779 (5.5 to 1) with Gen2 Mini. It is
+  also visible later into the night in winter and for less of it in summer.
+- **Why.** In May to July the satellites visible at the peak are the shells',
+  front-lit (Revision 8): 41% of the Gen2 Mini count is below its lowest measured
+  phase angle, where its fit is brightest, and V3 is more than 2 magnitudes fainter
+  there per unit area. From August to April most of V3's count is the ring's,
+  side- and back-lit, where V3 is brighter.
+- **Extrapolation.** With V3 almost none of the shells' summer count is
+  extrapolated (1 to 2%, below 11 degrees), but from August to April 15 to 52% of
+  the whole-filing count, and most of the ring's in April and August, is beyond
+  138 degrees, where both parabolas keep brightening. Counting only satellites
+  inside each model's measured range, V3 is still above Gen2 Mini at the March
+  equinox: 11,390 against 5,496.
+- **How much the extrapolation matters.** Holding each fit at its end value
+  outside its measured range, instead of extrapolating, lowers the whole-filing
+  peaks by 0 to 11% in most months and by about a fifth for V3 in April and
+  August (V3: 6% in January, 11% in March, 23% in April, 20% in August, 4% in
+  December, none in May to July; Gen2 Mini: 4%, 9%, 4%, 5%, 5%, none). The
+  comparison stands: March 14,233 against 6,291, June 2,607 against 4,529,
+  December 28,764 against 20,698. For the ring alone it removes Gen2
+  Mini's few satellites of April and August and V3's of May and July. The page and the tables
+  extrapolate, as every published Gen2 Mini number does.
+- **The ring's quiet season** (README) nearly survives with V3: 104 and
+  176 satellites on 21 May and 22 July, none on 21 June, all of them beyond 138
+  degrees.
+
+## 12.4 What neither model is
+
+Neither is a prediction of AI1's brightness, and the page says so where the choice
+is made. Each is one satellite's measured mitigation, scaled by area to a
+spacecraft of another size and shape, with its arrays held to the Sun. AI1's
+coatings, its attitude in twilight and its radiator are not known. Both samples
+are small and both fits are parabolas, extrapolated outside the measurements.
+
+## 12.5 The interactive version
+
+- **The choice.** Under "Brightness model", "Optimistic mitigation scales the
+  measured brightness of: Gen2 Mini (2023) | Starlink V3 (2026)". Gen2 Mini is
+  the default. Choosing one also shows the optimistic case. A link carries the choice (`e=mini23` or `e=v3`); links made
+  before this revision have no `e` and open with Gen2 Mini, as they were made.
+- **Shown on the sky.** The counts chip on the sky, which appears in screen
+  recordings, reads "in this view · optimistic mitigation, as Starlink V3 (2026)"
+  (or Gen2 Mini, or "no mitigation"). The counts table names the model under
+  "Optimistic mitigation", and the night curve and year strip label the line
+  "(Gen2 Mini)" or "(V3)".
+- **Recomputed.** The counts, the night curve, the evening, morning and overnight
+  buttons, and the year strip with its peaks and lows all follow the choice.
+- **Extrapolation.** Under the counts, when the optimistic case is shown: how
+  many of the visible mitigated satellites are at phase angles outside the
+  model's measured range.
+- **Validation.** `validate_web.py` checks V3 too (whole sky, drawn, ring
+  azimuth, shells) on all 34 cases: 0 mismatches, and the no-mitigation count
+  is the same with either choice. In a headless browser the default (Gen2 Mini)
+  gives the same counts, in view and whole sky, and the same year-strip peaks
+  and lows as the released page, at three places and dates.

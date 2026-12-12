@@ -71,7 +71,7 @@ def main(bortle=1):
             a = b = 0.0
             for c in cons:
                 pos = L.propagate(c, 0.0)
-                f = L.observe if model == "boley" else L.observe_empirical
+                f = L.brightness_fn(model)
                 alt, az, d, V, lit = f(pos, r_obs, up, east, north, s)
                 ok = lit & np.isfinite(V)
                 a += (ok & (alt > -0.005) & (V < vlim)).sum() * scale

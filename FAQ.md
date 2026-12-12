@@ -19,6 +19,18 @@ optimistic-because-measured case. The open question is whether that
 performance transfers to a satellite roughly nine times larger with a
 different shape.
 
+## Which Starlink is it measured on?
+
+Gen2 Mini (Mallama et al. 2023), unless you choose Starlink V3 (Mallama et al.
+2026) under "Brightness model". Gen2 Mini is the default, so every number
+published before December 12, 2026 is unchanged. SpaceX has said AI1 uses
+scaled-up V3 solar technology, which makes V3 the more relevant measurement, but
+not that AI1 will have V3's optics or attitude control. Scaled to AI1's area the
+two have nearly the same mean brightness; V3 is fainter front-lit and brighter
+side-lit, so the seasons come out differently. The sky, the table and the charts
+name the one shown, and a shared link keeps it. Details: Revision 12 of
+ASSUMPTIONS.md.
+
 ## Musk said the radiator is knife-edge to the Sun. Doesn't that solve it?
 
 Reference is the video you can find at the SpaceX Starmind site: https://www.spacex.com/spacexsi/starmind
