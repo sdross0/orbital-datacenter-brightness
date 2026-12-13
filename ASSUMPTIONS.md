@@ -1403,7 +1403,42 @@ Evening peaks, whole sky, dark site, each at its own peak (the year strip):
 At 37.2 deg N the optimistic Starmind sky has 200 to 1,100 times as many
 visible satellites as today's Starlink at the evening peak; with no mitigation,
 about 3,700 times in December. At 51.5 deg N from April to August it has none,
-while today's Starlink still shows about 20. Why is not examined here.
+while today's Starlink still shows about 20. It is geometry: what counts is
+whether the satellites pass overhead while the sky is dark. On 21 June at
+51.5 deg N, three hours after sunset (Sun 14 degrees down, limit 6.2):
+
+| | above the horizon | sunlit | elevation | range | brightest | visible |
+|---|---|---|---|---|---|---|
+| Starmind ring | 6,906 | 6,906 | 1 deg | 3,500 km | 8.6 | 0 |
+| Starmind shells | 9,494 | 602 | 2 deg | 3,500 km | 8.2 | 0 |
+| today's Starlink | 420 | 257 | 9 deg, to 36 | 700 to 2,300 km | 4.4 | 14 |
+
+(Elevation and range are medians of the sunlit ones; for Starlink, the 10th to
+90th percentile of range.)
+
+- **The ring is overhead at the wrong hour.** A dawn-dusk orbit passes over an
+  observer near 6 am and 6 pm sun time. In a London June that is daylight:
+  sunset is after 8 pm. By dark the Earth has turned the observer away from
+  the ring, which is then within a few degrees of the horizon and 3,000 km or
+  more away. On 21 December sunset is before 4 pm, the ring passes high in a
+  dark sky (a tenth of its sunlit satellites above 46 degrees, a tenth within
+  1,100 km), and 8,541 are visible 90 minutes after sunset.
+- **The shells do not come that far north.** At 26 to 32 degrees inclination
+  they stay south of latitude 32, so from London the nearest is some 20
+  degrees of latitude away: about 6 degrees above the horizon at 700 km, 12 at
+  978 km, at best. Most are in Earth's shadow. Starlink's own 30.5 degree
+  satellites are as low from there.
+- **Starlink passes overhead and stays lit.** Its 53 degree shell turns at
+  almost London's latitude, so satellites pass high and near. In June the Sun
+  is never more than 15 degrees below London's horizon, which puts the top of
+  Earth's shadow overhead at about 225 km; satellites at 465 km are sunlit all
+  night.
+
+This is the optimistic case only: with no mitigation about 1,200 Starmind
+satellites are visible there at the June peak. One layout, one date
+(`lsm.build_full`, `lsm.build_starlink`). Where the shells do pass overhead, to
+about 40 degrees latitude, they behave as Starlink's drifting shells do: at
+37.2 deg N in June all 4,529 of the optimistic count are the shells'.
 
 ## 13.2 Brighter than magnitude 7
 
