@@ -167,6 +167,27 @@ def whole_sky_count(cons, scale, year, month, day, lat, mins, dusk=True,
 BORTLE_SQM = T.BORTLE
 
 
+def bright_count(cons, scale, year, month, day, lat, mins, dusk=True, model="boley",
+                 limit=7.0):
+    """Satellites brighter than `limit` (default V = 7, the IAU's recommended limit for
+    astronomical research), sunlit and above the horizon, whatever the sky's brightness:
+    what a telescope sees, not the eye. physics.js evaluate's bright7."""
+    dec, _ = solar.sun(year, month, day)
+    ss = solar.sunset_lst(lat, dec)
+    if ss is None:
+        return 0.0
+    ref = ss if dusk else solar.sunrise_lst(lat, dec)
+    lst = ref + (mins if dusk else -mins) / 60.0
+    r, u, e, n = L.observer(lat, lst)
+    s = L.sun_dir(dec)
+    f = L.brightness_fn(model)
+    tot = 0.0
+    for c in cons:
+        a, z, dd, V, lit = f(L.propagate(c, 0.0), r, u, e, n, s)
+        tot += (lit & np.isfinite(V) & (a > -0.005) & (V < limit)).sum() * scale
+    return tot
+
+
 def configure(lat, dec, ra_sun, sunset_lst, az, el, hfov, w, h, bortle):
     F.W, F.H, F.HFOV, F.AZ0, F.EL0 = w, h, hfov, az, el
     F.LAT, F.DEC, F.RA_SUN, F.SUNSET_LST = lat, dec, ra_sun, sunset_lst

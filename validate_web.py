@@ -9,6 +9,9 @@ count in the app should match what the Python prints for the same inputs.
 
 The mitigated case is checked with both measured models behind it: the Gen2 Mini
 (Mallama et al. 2023, "mini", the default) and Starlink V3 (Mallama et al. 2026, "v3").
+Today's Starlink ("sl", lsm.build_starlink) is checked in every case, and so are the
+counts brighter than V = 7 (sky_view.bright_count) and the other measured model's count,
+which the app's charts draw beside the one shown.
 
 Exits non-zero if anything disagrees by more than MAX_DIFF satellites.
 """
@@ -61,6 +64,8 @@ for d, lat, m, extra in (((2026, 9, 22), 37.2, 80, {}), ((2026, 9, 22), 37.2, 15
 
 def python_side():
     cons_by_spread, full_by_spread = {}, {}
+    sl = L.build_starlink()
+    sl_parts = [(sl, L.STARLINK_TOTAL / L.total_of(sl))]
     out = []
     for c in CASES:
         spread = c.get("spread", 10)
@@ -96,6 +101,14 @@ def python_side():
             r["drawn_stars"] = len(star[0])
             r["ring90_" + model] = SV.ring_azimuth(
                 every, y, mo, d, c["lat"], c["mins"], c["dusk"], model, bortle, 90.0)
+        for model, pp in (("boley", parts), ("mini", parts), ("sl", sl_parts)):
+            r["b7_" + model] = sum(SV.bright_count(cons, scale, y, mo, d, c["lat"], c["mins"],
+                                                   c["dusk"], model) for cons, scale in pp)
+        r["whole_sl"] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
+                                               c["dusk"], bortle, "sl") for cons, scale in sl_parts)
+        r["drawn_sl"] = sum(len(P.visible_altaz(cons, c["lat"], dec, ra, ref, signed, 90.0,
+                                                bortle, "sl")[0][0]) * scale
+                            for cons, scale in sl_parts)
         r["stars"] = SV.star_counts_zenith(c["lat"], dec, ra, ref, signed, bortle)[1]
         r["sun_el"] = float(L.sun_elevation(c["lat"], lst, dec))
         out.append(r)
@@ -110,7 +123,7 @@ const box = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(docs, "data.js"), "utf8"), box);
 const man = box.window.ODC_MANIFEST, buf = ODC.decodeBase64(box.window.ODC_BLOB);
 const stars = ODC.loadStars(man, buf);
-const consBy = {}, fullBy = {};
+const consBy = {}, fullBy = {}, sl = ODC.loadConstellation(man, buf, "sl");
 // what the drawn satellites stand for: the second half of the full filing has its own scale
 function drawn(g, e) {
   const m = g.mark >= 0 ? g.mark : g.n;
@@ -128,7 +141,7 @@ for (const r of cases) {
   const art = ODC.BORTLE[c.bortle || 1];
   const opts = { lat: c.lat, lst: r.lst, dec: r.dec, t: 0, art: art, sub: sub, local: true };
   const t0 = Date.now();
-  const e = ODC.evaluate(cons, opts);
+  const e = ODC.withStarlink(ODC.evaluate(cons, opts), sl, opts);
   const ms = Date.now() - t0;
   const st = ODC.evaluateStars(stars, { lat: c.lat, lst: r.lst, dec: r.dec, raSun: r.ra, art: art });
   // the mitigated case measured on Starlink V3 (Mallama et al. 2026) instead of the Gen2 Mini
@@ -142,6 +155,11 @@ for (const r of cases) {
     whole_v3: e3.count.mini, drawn_v3: drawn(e3.draw.mini, e3), ring90_v3: ODC.ringAzimuth(e3.hist.mini, 90),
     i30_v3: e3.parts ? e3.parts.i30.mini : null,
     boley_same: e3.count.boley === e.count.boley,
+    whole_sl: e.count.sl, drawn_sl: e.draw.sl.n / 4 * e.slScale,
+    b7_boley: e.bright7.boley, b7_mini: e.bright7.mini, b7_sl: e.bright7.sl,
+    // the other measured model, counted alongside: must equal its own evaluation
+    emps_same: e.emps.mini23 === e.count.mini && e.emps.v3 === e3.count.mini &&
+               e3.emps.v3 === e3.count.mini && e3.emps.mini23 === e.count.mini,
     ms: ms
   });
 }
@@ -164,7 +182,7 @@ def main():
         js = json.loads(res.stdout)
 
     keys = ("whole_boley", "whole_mini", "whole_v3", "drawn_boley", "drawn_mini", "drawn_v3",
-            "stars", "drawn_stars")
+            "stars", "drawn_stars", "whole_sl", "drawn_sl", "b7_boley", "b7_mini", "b7_sl")
     worst, bad = 0.0, 0
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
     for p, j in zip(py, js):
@@ -184,6 +202,9 @@ def main():
             tag = ""
         if not j["boley_same"]:
             print("  the no-mitigation count changed with the measured model")
+            bad += 1
+        if not j["emps_same"]:
+            print("  the measured models counted alongside differ from their own evaluations")
             bad += 1
         for m in ("boley", "mini", "v3"):
             a, b = p["ring90_" + m], j["ring90_" + m]

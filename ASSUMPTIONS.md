@@ -1342,3 +1342,97 @@ are small and both fits are parabolas, extrapolated outside the measurements.
   is the same with either choice. In a headless browser the default (Gen2 Mini)
   gives the same counts, in view and whole sky, and the same year-strip peaks
   and lows as the released page, at three places and dates.
+
+# Revision 13, 13 December 2026: today's Starlink beside it, and brighter than magnitude 7
+
+Two additions, both for comparison. Nothing published changes: the Starmind
+counts are computed exactly as before, the bytes of `docs/data.js` before the
+new variant are as they were, and the default page gives the released numbers.
+
+## 13.1 Today's Starlink
+
+`starlink_today.py` turns the CelesTrak element set for the Starlink group into
+`starlink_shells.csv`, and `lsm.build_starlink` turns that into a constellation
+in the same form as the Starmind shells (variant "sl" in `docs/data.js`).
+
+- **What is in it.** All 11,154 satellites in the element set (epochs 19
+  November to 13 December 2026, nearly all 12 December), counting those still
+  raising their orbits or coming down, since they are up there and can be seen.
+
+  | inclination | satellites | main shell |
+  |---|---|---|
+  | 30.5 deg | 51 | 345 km (the first V3s) |
+  | 43 deg | 3,596 | 480 km |
+  | 53 deg | 5,017 | 465 km |
+  | 70 deg | 976 | 475 km |
+  | 97 deg | 1,514 | 465 km |
+
+  The other 2,042 are elsewhere: 878 near 350 km at 43, 53 and 70 degrees, the
+  rest spread from 170 to 530 km.
+- **How it is built.** Each inclination is cut into 10 km altitude bands, and
+  each band is a shell. Shells at 30.5 to 70 degrees drift through every local
+  time in weeks, so their planes are spread evenly in node with a random start,
+  about 20 satellites to a plane, as for the Starmind shells near 30 degrees
+  (Revision 8). The 97 degree satellites are sun-synchronous (97.28 degrees at
+  465 km, where exact is 97.27), so their planes keep their local times: each
+  band is split by the local time of the ascending node, in half-hour bins from
+  the elements. Their nodes sit mostly at 05:00 to 10:00 and 17:00 to 22:00.
+- **Brightness.** Every satellite gets the Gen2 Mini measurements (Mallama et
+  al. 2023) at the Mini's own size, with no scaling. The Mini is the type SpaceX
+  has launched since 2023: 7,282 of the 11,154 were launched in 2024 to 2026 and
+  2,092 before 2023 (from the international designators). The older V1.0 and
+  V1.5 satellites and the 51 V3s are drawn as Minis too; the V3s are brighter
+  (Revision 12), and the authors' mean for V1.0 is about 1.5 magnitudes brighter
+  than for V2.
+- **What it is not.** The app has no longitude or clock time, so like the
+  Starmind sky this stands for a latitude, date and sun time, not tonight's
+  passes over a place.
+- **Precision.** The counts are small, so the layout matters: eight random
+  layouts at 37.2 deg N give 17 +/- 4 visible at the December evening peak, 19
+  +/- 2 in June and 18 +/- 3 at the September equinox. Read them as "about 20".
+
+Evening peaks, whole sky, dark site, each at its own peak (the year strip):
+
+| | 37.2 deg N: today's Starlink | Starmind, optimistic (Gen2 Mini) | Starmind, no mitigation | 51.5 deg N: today's Starlink | Starmind, optimistic |
+|---|---|---|---|---|---|
+| March equinox | 21 | 6,928 | 52,880 | 25 | 3,982 |
+| June solstice | 18 | 4,529 | 15,651 | 18 | 0 |
+| September equinox | 21 | 6,983 | 53,100 | 25 | 4,073 |
+| December solstice | 21 | 21,779 | 78,172 | 20 | 17,692 |
+
+At 37.2 deg N the optimistic Starmind sky has 200 to 1,100 times as many
+visible satellites as today's Starlink at the evening peak; with no mitigation,
+about 3,700 times in December. At 51.5 deg N from April to August it has none,
+while today's Starlink still shows about 20. Why is not examined here.
+
+## 13.2 Brighter than magnitude 7
+
+The International Astronomical Union recommends that satellites be no brighter
+than magnitude 7 for the protection of astronomical research (IAU 2024; Mallama
+et al. 2026 give the limit for altitudes up to 550 km). The counts table now has
+a column for it: satellites above the horizon, sunlit, brighter than V = 7,
+whatever the sky's brightness, since a telescope records them where the eye
+cannot. The app shows a dash while the Sun is up. At 37.2 deg N on 21
+December, 90 minutes after sunset: today's Starlink 26, Starmind 34,380
+(optimistic) and 80,096 (no mitigation). The limit is stated for satellites up to 550 km; most of
+the Starmind satellites are higher, and the column applies 7 to all of them.
+
+## 13.3 The charts
+
+The night curve and the year strip draw today's Starlink, and the measured
+model not chosen as a thin dotted line beside the one chosen (Revision 12), so
+the spread between Gen2 Mini and V3 is in view without switching.
+
+## 13.4 The interactive version
+
+- **Three cases on the sky.** "Satellites on the sky: Today's Starlink | No
+  mitigation | Optimistic mitigation". Which Starmind case shows first is still
+  chosen at random; today's Starlink is never the first. Links keep the choice
+  (`m=sl`). Glints are drawn for the Starmind arrays only.
+- **Counts table.** A row for today's Starlink and a column for brighter than 7.
+- **Data.** Variant "sl", 11,151 satellites in 174 shells standing for 11,154,
+  appended to `docs/data.js` by `export_web_data.py --append-starlink`, which
+  leaves every byte before it as it was (checked); the file grows by 67 kB.
+- **Validation.** `validate_web.py` now also checks today's Starlink (whole sky
+  and drawn), the counts brighter than 7 for all three, and that the measured
+  model counted alongside equals its own evaluation: 34 cases, 0 mismatches.

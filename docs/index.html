@@ -20,7 +20,7 @@
 <style>
   :root {
     --bg: #05070c; --panel: #0a0e16; --rule: #1b2230; --text: #d8e0ec;
-    --dim: #8b97a8; --faint: #5c6778; --boley: #ff9a3c; --mini: #7ab8ff;
+    --dim: #8b97a8; --faint: #5c6778; --boley: #ff9a3c; --mini: #7ab8ff; --sl: #8fd19e;
     --star: #cfd8e8; --accent: #e8eef8;
   }
   * { box-sizing: border-box; }
@@ -103,6 +103,9 @@
   .seg button.on[data-model=boley] { background: var(--boley); }
   .seg button.on[data-model=mini] { background: var(--mini); }
   .seg button.on[data-emp] { background: var(--mini); }
+  .seg button.on[data-model=sl] { background: var(--sl); }
+  #modelSeg { grid-template-columns: 1fr 1fr 1.15fr; }
+  #modelSeg button { white-space: normal; line-height: 1.2; }
   .small { font-size: .8rem; color: var(--dim); }
   .links button { background: none; border: 0; color: var(--mini); padding: 0 6px 0 0; font-size: .8rem; }
   .readout { font-variant-numeric: tabular-nums; font-size: .88rem; }
@@ -118,10 +121,13 @@
   table.num tr.sel td { font-size: 1.28rem; font-weight: 600; }
   table.num td:first-child { white-space: nowrap; }
   table.num tr.sel td:first-child { font-size: .86rem; font-weight: 600; }
-  .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-star { color: var(--star); }
-  #rowBoley, #rowMini { cursor: pointer; }
-  #rowBoley:not(.sel):hover td:first-child, #rowMini:not(.sel):hover td:first-child { text-decoration: underline; }
-  #rowBoley:focus-visible, #rowMini:focus-visible { outline: 1px dotted var(--dim); }
+  .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-sl { color: var(--sl); } .c-star { color: var(--star); }
+  #rowBoley, #rowMini, #rowSl { cursor: pointer; }
+  #rowBoley:not(.sel):hover td:first-child, #rowMini:not(.sel):hover td:first-child,
+  #rowSl:not(.sel):hover td:first-child { text-decoration: underline; }
+  #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible { outline: 1px dotted var(--dim); }
+  table.num thead th { vertical-align: bottom; padding-left: 8px; }
+  table.num td.b7, table.num tr.sel td.b7 { font-size: .82rem; font-weight: 400; opacity: .85; }
   table.num tbody tr:first-child td { padding-top: 5px; }
   #ratio { margin: 8px 0 0; font-size: .95rem; }
   #curve { width: 100%; height: 150px; display: block; cursor: crosshair; }
@@ -199,16 +205,18 @@
     <div class="box" id="boxNums">
       <div class="lab">Visible at this moment</div>
       <table class="num">
-        <thead><tr><th></th><th>whole sky</th><th>in this view</th></tr></thead>
+        <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than magnitude 7, the IAU's recommended limit for astronomical research, sunlit and above the horizon, whatever the sky's brightness">brighter<br>than 7</th></tr></thead>
         <tbody>
-          <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td></tr>
-          <tr id="rowMini" class="c-mini"><td>Optimistic mitigation<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td></tr>
-          <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td></tr>
+          <tr id="rowSl" class="c-sl"><td>Today's Starlink</td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
+          <tr id="rowMini" class="c-mini"><td>Optimistic mitigation<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
+          <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
       </table>
       <p id="ratio"></p>
       <div class="small" id="split" style="display:none"></div>
       <div class="small" id="empOut" style="display:none;margin-top:6px"></div>
+      <div class="small" id="b7Note" style="margin-top:6px">Brighter than 7: the IAU&rsquo;s recommended limit for astronomical research, counted above the horizon whatever the sky&rsquo;s brightness, since a telescope records them all (<a href="#notesToday">notes</a>).</div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
     <div class="box" id="boxWhere">
@@ -274,12 +282,13 @@
       </div>
     </div>
     <div class="box" id="boxModel">
-      <div class="lab">Brightness model</div>
+      <div class="lab">Satellites on the sky</div>
       <div class="seg" id="modelSeg">
+        <button data-model="sl">Today&rsquo;s Starlink</button>
         <button data-model="boley">No mitigation</button>
         <button data-model="mini">Optimistic mitigation</button>
       </div>
-      <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="small" style="margin-top:4px">Today&rsquo;s Starlink is the comparison: the <span id="slN">11,154</span> in orbit now. Of the two brightness models for Starmind, which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
       <div class="small" style="margin-top:10px">Optimistic mitigation scales the measured brightness of</div>
       <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
         <button data-emp="mini23">Gen2 Mini (2023)</button>
@@ -391,6 +400,18 @@
   angles outside the measurements (about 25 to 127 degrees for Gen2 Mini, 11 to 138 for V3), the fit is
   extrapolated, and the table says how many. Details and the month-by-month comparison are in the
   repository's <code>ASSUMPTIONS.md</code>.</p>
+  <p id="notesToday"><b>Today's Starlink</b> is the comparison: the 11,154 Starlink satellites in CelesTrak's
+  element set of 12 December 2026, counting those still raising their orbits or coming down. They are grouped
+  into shells by inclination (30.5, 43, 53, 70 and 97 degrees) and 10 km of altitude, with planes spread evenly
+  in node, except that the nearly sun-synchronous 97 degree planes keep the local times the elements give them.
+  Every one is drawn with the Gen2 Mini measurements at the Mini's own size, with no scaling (Mallama et al.
+  2023). The Mini is the type launched since 2023, and 7,282 of the 11,154 went up in 2024 to 2026; the 2,092
+  launched before 2023 are older designs, and the first V3s are among the rest, all drawn as Minis. Like the
+  Starmind sky, it stands for a latitude, date and sun time, not tonight's passes.
+  <b>Brighter than 7</b> counts the satellites above the horizon that are brighter than magnitude 7, the
+  International Astronomical Union's recommended limit for astronomical research (IAU 2024; Mallama et al. 2026
+  give it for altitudes up to 550 km), whatever the sky's brightness, since a telescope records them where the
+  eye cannot. The charts draw the other measured model as a dotted line beside the one chosen.</p>
   <p><b>Neither is a prediction.</b> The gap between them is the point. SpaceX has not published an
   expected brightness for these spacecraft, and one published magnitude and phase function would
   collapse the range. Which model the page shows first is chosen at random on each visit, so that
@@ -454,8 +475,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-12"></script>
-<script src="physics.js?v=2026-12-12"></script>
-<script src="app.js?v=2026-12-12"></script>
+<script src="data.js?v=2026-12-13"></script>
+<script src="physics.js?v=2026-12-13"></script>
+<script src="app.js?v=2026-12-13"></script>
 </body>
 </html>
