@@ -25,6 +25,8 @@ published table uses. build_i30 is the other half, the shells near 30 degrees
 inclination (December 2026), and build_full is both.
 """
 
+import os
+
 import numpy as np
 
 DEG = np.pi / 180.0
@@ -293,6 +295,64 @@ def build_i30(n_total, seed=5):
     return out
 
 
+# =====================================================================
+# Today's Starlink, for comparison (December 2026, Revision 13 in ASSUMPTIONS.md).
+#
+# starlink_shells.csv, written by starlink_today.py from the CelesTrak element
+# set for the Starlink group (11,154 satellites, epochs mostly 12 December
+# 2026): one row per shell, an inclination group and a 10 km altitude band.
+# "even" shells drift through all local times, so their planes are spread
+# evenly in node with a random start, about 20 satellites to a plane, as in
+# build_i30. "ltan" shells are the near-sun-synchronous 97 degree satellites:
+# one plane at the local time of the ascending node taken from the elements.
+# =====================================================================
+
+STARLINK_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "starlink_shells.csv")
+
+
+def starlink_rows(path=STARLINK_CSV):
+    import csv
+    with open(path) as f:
+        return list(csv.DictReader(line for line in f if not line.startswith("#")))
+
+
+STARLINK_TOTAL = sum(int(r["n"]) for r in starlink_rows())        # 11,154
+
+
+def build_starlink(seed=5, path=STARLINK_CSV):
+    """Today's Starlink as a list of constellation dicts, one per shell, in the
+    format of build_sso; count with scale STARLINK_TOTAL / total_of(...)."""
+    rng = np.random.default_rng(seed)
+    zc = np.array([0.0, 0.0, 1.0])
+    out = []
+    for r in starlink_rows(path):
+        n_sat, alt, inc = int(r["n"]), float(r["alt"]), float(r["inc"]) * DEG
+        if r["node"] == "ltan":
+            raans = [(float(r["ltan"]) - 12.0) * 15.0 * DEG]
+            per = n_sat
+        else:
+            n_pl = max(int(round(n_sat / 20.0)), 1)
+            per = max(int(round(n_sat / n_pl)), 1)
+            start = rng.uniform(0.0, 2 * np.pi)
+            raans = [start + 2 * np.pi * j / n_pl for j in range(n_pl)]
+        node, m_vec = [], []
+        for raan in raans:
+            nd = np.array([np.cos(raan), np.sin(raan), 0.0])
+            h = np.cos(inc) * zc + np.sin(inc) * np.cross(zc, nd)
+            node.append(nd)
+            m_vec.append(np.cross(h, nd))
+        node = np.asarray(node)
+        m_vec = np.asarray(m_vec)
+        a = np.full(len(raans), R_E + alt)
+        n_planes = node.shape[0]
+        th0 = (np.linspace(0, 2 * np.pi, per, endpoint=False)[None, :]
+               + rng.random((n_planes, 1)) * 2 * np.pi
+               + rng.normal(0, 0.3 * 2 * np.pi / per, (n_planes, per)))
+        out.append(dict(node=node, m=m_vec, a=a, th0=th0,
+                        n=np.sqrt(MU / a ** 3), total=n_planes * per))
+    return out
+
+
 def build_full(relax_deg=10.0, seed=5):
     """All 1,000,000: the sun-synchronous half (build_sso) and the ~30 degree
     half (build_i30), each with its own scale so that each stands for exactly
@@ -366,6 +426,10 @@ EMPIRICAL = {
 }
 for _e in EMPIRICAL.values():
     _e["dmag"] = 2.5 * np.log10(AI1_AREA / _e["area"])
+# Today's Starlink (build_starlink): the Gen2 Mini phase function at the Mini's
+# own size, unscaled, for every satellite. The Mini is the most numerous type in
+# orbit; the older V1.5 and the new V3 differ (Revision 13).
+EMPIRICAL["sl"] = dict(EMPIRICAL["mini23"], dmag=0.0)
 
 
 def mini_v1000(phi_deg, emp="mini23"):
@@ -398,8 +462,9 @@ def observe_empirical(pos, r_obs, up, east, north, s, mode="mitigated", k=K_EXT,
 
 
 def brightness_fn(model):
-    """The observe function for a model name: "boley", "mini" (Gen2 Mini 2023) or "v3"."""
+    """The observe function for a model name: "boley", "mini" (Gen2 Mini 2023), "v3", or
+    "sl" (today's Starlink: the Gen2 Mini measurements at the Mini's own size)."""
     if model == "boley":
         return observe
-    emp = "v3" if model == "v3" else "mini23"
+    emp = model if model in ("v3", "sl") else "mini23"
     return lambda *a, **kw: observe_empirical(*a, emp=emp, **kw)

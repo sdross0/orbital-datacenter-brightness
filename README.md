@@ -316,6 +316,19 @@ assumption: the filed group maximums add to 1,198,120 against the cap of
 1,000,000, and each group is taken in proportion, which puts 500,000 in each
 half. SpaceX could fill them differently. See Revision 8 in ASSUMPTIONS.md.
 
+## Compared with today's Starlink
+
+Since December 13, 2026 the app shows today's Starlink as well: the 11,154
+satellites in CelesTrak's element set of 12 December 2026, in shells built from
+their inclinations and altitudes, each drawn with the Gen2 Mini measurements at
+its own size. At Blacksburg at the evening peak, about 20 of them are visible
+across the whole sky in every month, against 4,000 to 22,000 for the optimistic
+Starmind case and 16,000 to 79,000 with no mitigation. The counts table also
+gives the satellites brighter than magnitude 7, the IAU's recommended limit for
+astronomical research, whatever the sky's brightness. ASSUMPTIONS.md Revision
+13 has the method and the month-by-month table (`starlink_today.py`,
+`lsm.build_starlink`).
+
 ## How high in the sky are they?
 
 The commonest objection to these results is that a sun-synchronous ring is seen
@@ -480,6 +493,7 @@ python3 seasonal.py             # the same peak, month by month
 python3 seasonal.py 55          # any latitude
 python3 seasonal.py 37.2 full   # the full filing, ring and shells near 30 degrees
 python3 seasonal.py 37.2 full v3  # the same, the mitigated case scaled from Starlink V3
+python3 starlink_today.py starlink.json  # today's Starlink shells from a CelesTrak element set
 python3 counts_full.py          # the full filing's evening, ring and shells side by side
 python3 counts_full.py peaks    # the full filing by latitude and season
 python3 raan_sensitivity.py     # how much the plane spread matters

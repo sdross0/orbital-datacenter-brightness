@@ -31,6 +31,15 @@ side-lit, so the seasons come out differently. The sky, the table and the charts
 name the one shown, and a shared link keeps it. Details: Revision 12 of
 ASSUMPTIONS.md.
 
+## How does this compare with Starlink now?
+
+Choose "Today's Starlink" under "Satellites on the sky". It shows the 11,154
+Starlink satellites in orbit in December 2026, drawn with the measured Gen2
+Mini brightness. From a dark site at mid-northern latitudes about 20 are
+visible across the whole sky at the evening peak, in any month. The Starmind
+filing's optimistic case is a few thousand to about twenty thousand at the same
+moment, depending on the season. ASSUMPTIONS.md Revision 13.
+
 ## Musk said the radiator is knife-edge to the Sun. Doesn't that solve it?
 
 Reference is the video you can find at the SpaceX Starmind site: https://www.spacex.com/spacexsi/starmind
