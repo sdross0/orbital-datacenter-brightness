@@ -1421,8 +1421,8 @@ whether the satellites pass overhead while the sky is dark. On 21 June at
   sunset is after 8 pm. By dark the Earth has turned the observer away from
   the ring, which is then within a few degrees of the horizon and 3,000 km or
   more away. On 21 December sunset is before 4 pm, the ring passes high in a
-  dark sky (to 46 degrees, the nearest 1,100 km away), and 8,541 are visible 90
-  minutes after sunset.
+  dark sky (a tenth of its sunlit satellites above 46 degrees, a tenth within
+  1,100 km), and 8,541 are visible 90 minutes after sunset.
 - **The shells do not come that far north.** At 26 to 32 degrees inclination
   they stay south of latitude 32, so from London the nearest is some 20
   degrees of latitude away: about 6 degrees above the horizon at 700 km, 12 at
