@@ -205,7 +205,7 @@
     <div class="box" id="boxNums">
       <div class="lab">Visible at this moment</div>
       <table class="num">
-        <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than magnitude 7, the IAU's recommended limit for astronomical research, sunlit and above the horizon, whatever the sky's brightness">brighter<br>than 7</th></tr></thead>
+        <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
           <tr id="rowSl" class="c-sl"><td>Today's Starlink</td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
           <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
@@ -216,7 +216,7 @@
       <p id="ratio"></p>
       <div class="small" id="split" style="display:none"></div>
       <div class="small" id="empOut" style="display:none;margin-top:6px"></div>
-      <div class="small" id="b7Note" style="margin-top:6px">Brighter than 7: the IAU&rsquo;s recommended limit for astronomical research, counted above the horizon whatever the sky&rsquo;s brightness, since a telescope records them all (<a href="#notesToday">notes</a>).</div>
+      <div class="small" id="b7Note" style="margin-top:6px">Over the IAU limit: brighter than the IAU&rsquo;s recommended limit for astronomical research, magnitude 7.0 up to 550&nbsp;km and fainter with altitude (7.65 at 1,002&nbsp;km). Counted above the horizon whatever the sky&rsquo;s brightness, since a telescope records them all (<a href="#notesIau">notes</a>).</div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
     </div>
     <div class="box" id="boxWhere">
@@ -407,14 +407,25 @@
   Every one is drawn with the Gen2 Mini measurements at the Mini's own size, with no scaling (Mallama et al.
   2023). The Mini is the type launched since 2023, and 7,282 of the 11,154 went up in 2024 to 2026; the 2,092
   launched before 2023 are older designs, and the first V3s are among the rest, all drawn as Minis. Like the
-  Starmind sky, it stands for a latitude, date and sun time, not tonight's passes.
-  <b>Brighter than 7</b> counts the satellites above the horizon that are brighter than magnitude 7, the
-  International Astronomical Union's recommended limit for astronomical research (IAU 2024; Mallama et al. 2026
-  give it for altitudes up to 550 km), whatever the sky's brightness, since a telescope records them where the
-  eye cannot. The charts draw the other measured model as a dotted line beside the one chosen.</p>
+  Starmind sky, it stands for a latitude, date and sun time, not tonight's passes. These counts are probably
+  low: later and larger samples put the Mini's mean brightness 0.5 to 0.7 magnitudes above the 2023 fit used
+  here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>), which would
+  make about 30 visible at the evening peak where the page shows about 20.</p>
+  <p id="notesIau"><b>Over the IAU limit</b> counts the satellites above the horizon that are brighter than the
+  International Astronomical Union's recommended limit for astronomical research (IAU Centre for the Protection
+  of the Dark and Quiet Sky 2024, <a href="https://arxiv.org/abs/2412.08244">arXiv:2412.08244</a>, Box 1):
+  magnitude 7.0 for satellites up to 550 km, and 7.0 + 2.5 log<sub>10</sub>(altitude / 550 km) above, which is
+  7.03 to 7.65 for the Starmind shells. The limit comes from keeping satellite trails calibratable in Rubin
+  Observatory's camera. It is counted whatever the sky's brightness, since a telescope records them where the
+  eye cannot. The IAU gives the limit without a viewing geometry or a statistic; counting each satellite at its
+  apparent magnitude at one moment is this page's way of applying it. Until 14 December 2026 the column used
+  7.0 for every satellite, which counted fewer. The charts draw the other measured model as a dotted line
+  beside the one chosen.</p>
   <p><b>Neither is a prediction.</b> The gap between them is the point. SpaceX has not published an
   expected brightness for these spacecraft, and one published magnitude and phase function would
-  collapse the range. Which model the page shows first is chosen at random on each visit, so that
+  collapse the range. The IAU's recommendations to operators ask for just that: a public model of a
+  satellite's brightness, built on its materials' measured reflectance and validated against observations
+  from the ground. Which model the page shows first is chosen at random on each visit, so that
   neither is presented as the expected outcome; the table always gives both. For the same reason the
   charts offer their lows as well as their peaks.</p>
   <p><b>Sky brightness</b> follows the Sun through twilight, calibrated to measurement at the zenith and
@@ -475,8 +486,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-13"></script>
-<script src="physics.js?v=2026-12-13"></script>
-<script src="app.js?v=2026-12-13"></script>
+<script src="data.js?v=2026-12-14"></script>
+<script src="physics.js?v=2026-12-14"></script>
+<script src="app.js?v=2026-12-14"></script>
 </body>
 </html>

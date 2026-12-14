@@ -561,7 +561,8 @@ says the Gen2 Mini mitigation is two things: an improved reflective layer,
 when near the Earth's terminator." AI1 cannot do the second. Its arrays are
 power-constrained face-on and it lives on the terminator permanently. An
 unknown share of the 2.79 magnitudes of Mini mitigation therefore does not
-transfer.
+transfer. (Too strong: it can, at a cost in power. See Revision 14, section
+14.3.)
 
 **Specular glints are not modelled.** 600 m2 of flat array will produce
 mirror reflections that are invisible from almost everywhere and very bright
@@ -1442,6 +1443,9 @@ about 40 degrees latitude, they behave as Starlink's drifting shells do: at
 
 ## 13.2 Brighter than magnitude 7
 
+(Superseded by Revision 14, section 14.1: the limit scales with altitude, and
+the column now applies that.)
+
 The International Astronomical Union recommends that satellites be no brighter
 than magnitude 7 for the protection of astronomical research (IAU 2024; Mallama
 et al. 2026 give the limit for altitudes up to 550 km). The counts table now has
@@ -1471,3 +1475,112 @@ the spread between Gen2 Mini and V3 is in view without switching.
 - **Validation.** `validate_web.py` now also checks today's Starlink (whole sky
   and drawn), the counts brighter than 7 for all three, and that the measured
   model counted alongside equals its own evaluation: 34 cases, 0 mismatches.
+
+# Revision 14, 14 December 2026: the IAU limit scales with altitude, and three corrections
+
+Prompted by an independent physical model of the spacecraft posted on X, which
+drew the IAU limit at 7.3 for 725 km, and by reading the IAU's own documents.
+The visible counts, the curves and the year strip do not change. One column
+does.
+
+## 14.1 The IAU limit, as the IAU states it
+
+Sources: IAU Centre for the Protection of the Dark and Quiet Sky from Satellite
+Constellation Interference (CPS) and 40 co-authors, 2024, "Call to Protect the
+Dark and Quiet Sky from Harmful Interference by Satellite Constellations",
+arXiv:2412.08244, Box 1; and the CPS's Consolidated Recommendations.
+
+- For LEO satellites in operational orbit: V fainter than 7.0 up to 550 km, and
+  fainter than 7.0 + 2.5 log10(altitude / 550 km) above. Separately, satellites
+  "should never be visible to the naked eye".
+- The altitude term is there because a higher satellite, though fainter,
+  crosses a telescope's field more slowly.
+- The limit comes from Rubin Observatory: trails faint enough that their
+  cross-talk in its camera can be calibrated, "assumed to satisfy most other
+  telescopes' constraints". The table gives a tolerance of 0.25 mag.
+- Mallama & Cole (2025, arXiv:2507.00107) call these the research limit and
+  the aesthetic reference (magnitude 6), and compare each constellation's mean
+  observed magnitude with them.
+
+For the Starmind shells the limit is 7.03 at 565 km, 7.30 at 725 km and 7.65 at
+1,002 km. Revision 13's column used 7.0 for every satellite and said so; that
+counted fewer than the IAU's rule does. The column is now "over the IAU limit"
+(`physics.js` `overIau`, `sky_view.bright_count`, `sky_view.iau_limit`). 37.2
+deg N, dark site, whole sky:
+
+| | today's Starlink | no mitigation | optimistic (Gen2 Mini) | optimistic (V3) |
+|---|---|---|---|---|
+| 21 Dec, 90 min: flat 7.0 (Revision 13) | 26 | 80,096 | 34,380 | - |
+| 21 Dec, 90 min: IAU limit | 26 | 81,739 | 44,433 | 52,452 |
+| 20 Mar, 80 min: IAU limit | 27 | 57,870 | 24,487 | 36,506 |
+| 21 Jun, 90 min: IAU limit | 29 | 19,037 | 8,293 | 11,490 |
+
+**How it is applied is this repository's choice.** The IAU gives the limit
+without a viewing geometry or a statistic. Here each satellite above the
+horizon is counted at its apparent magnitude at one moment; a satellite low in
+the sky is farther and fainter than the same one overhead. Mallama & Cole
+compare means of observed magnitudes. The limit is also stated for operational
+orbits, and about 2,000 of the Starlink satellites drawn are between shells.
+The CPS table gives a radiant intensity as equivalent, 44 x (550 km / r) watts
+per steradian; that expression does not follow from the magnitude formula
+beside it, as far as can be seen here, and only the magnitude formula is used.
+
+## 14.2 Today's Starlink is probably drawn too faint
+
+Every Starlink is drawn with the 2023 Gen2 Mini phase function (Revision 13).
+Later and larger samples are brighter on average, at 1,000 km:
+
+| Gen2 Mini | mean at 1,000 km | magnitudes |
+|---|---|---|
+| Mallama et al. 2023, mitigated (the fit used here) | 7.87 | about 60 |
+| Mallama & Cole 2025, at 550 km | 7.22 | 3,869 |
+| Mallama & Cole 2025, at 450 and 485 km | 7.15 | 534, 570 |
+| the authors' 2026 mean for V2 (Mallama et al. 2026) | 7.35 | not given |
+
+So the Minis now flying average 0.5 to 0.7 magnitudes brighter than the 2023
+fit's sample. The newer papers give means, not a phase function, so the model
+is left as it is. As a sensitivity, the whole fit shifted brighter, 37.2 deg N,
+March, June and December evenings:
+
+| | visible | over the IAU limit |
+|---|---|---|
+| as in the app | 17 to 21 | 26 to 27 |
+| shifted 0.52 (mean 7.35) | 26 to 27 | 38 to 50 |
+| shifted 0.72 (mean 7.15) | 28 to 32 | 55 to 59 |
+
+Read today's Starlink as "about 20, more likely about 30". The same samples
+bear on the Gen2 Mini basis of the optimistic Starmind case, which is the
+published default and is not changed: on these means it is optimistic by about
+half a magnitude before any question of scaling. The V3 option (Revision 12)
+does not rest on the 2023 sample.
+
+## 14.3 Array attitude: "cannot" was too strong
+
+Revision 3 says of the Gen2 Mini's attitude mitigation: "AI1 cannot do the
+second. Its arrays are power-constrained face-on". It can, at a cost. An array
+tilted by an angle t from the Sun keeps cos t of its power: 99.8% at 4
+degrees, 97.8% at 12, 86.6% at 30. ORIENTATION.md (Revision 6) already found
+that tilting each array only as far as needed hides its sunlit face from the
+dark ground for 5% of orbit-average power at the equinoxes and 17% at the
+solstices. What stays true is that AI1 lives on the terminator, so the
+maneuver is permanent, not occasional.
+
+That independent model, calibrated to the V3 photometry and not published
+beyond its charts, puts the median apparent magnitude of sunlit satellites at 6.2 for what it calls the current
+design, 7.1 with the bus pitched 12 degrees and 8.9 at 30 degrees: fainter than
+anything this repository shows, since its optimistic case is a measured
+Starlink scaled by area and nothing more aggressive. Those are that model's
+results, not checked here. Two things to keep in mind when reading them: a
+median under the limit leaves a bright tail over it (the model's 10th to 90th
+percentile at 12 degrees runs from about magnitude 4 to 9), and the counts
+here are of that tail.
+
+## 14.4 What the IAU asks of operators
+
+The CPS's recommendations ask operators to "provide public radiometric
+visibility model based on materials reflectivity, bidirectional reflectance
+distribution function", validated "through ground-based measurement of in-orbit
+apparent brightness". That is the published magnitude and phase function this
+repository has said would collapse its range (Revision 3); the page's notes now
+cite it.
+

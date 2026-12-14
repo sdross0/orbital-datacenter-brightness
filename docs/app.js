@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-13";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-14";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -618,8 +618,8 @@
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
     $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
     $("nSl").textContent = fmt(nl); $("vSl").textContent = fmt(vl);
-    // brighter than 7, the IAU research limit: a night-time measure, so none while the Sun is up
-    var b7 = R.e.bright7, night = R.e.sunEl < 0;
+    // over the IAU research limit for its altitude: a night-time measure, so none while the Sun is up
+    var b7 = R.e.overIau, night = R.e.sunEl < 0;
     $("bSl").textContent = night ? fmt(b7.sl || 0) : "–";
     $("bBoley").textContent = night ? fmt(b7.boley) : "–";
     $("bMini").textContent = night ? fmt(b7.mini) : "–";

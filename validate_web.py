@@ -10,7 +10,7 @@ count in the app should match what the Python prints for the same inputs.
 The mitigated case is checked with both measured models behind it: the Gen2 Mini
 (Mallama et al. 2023, "mini", the default) and Starlink V3 (Mallama et al. 2026, "v3").
 Today's Starlink ("sl", lsm.build_starlink) is checked in every case, and so are the
-counts brighter than V = 7 (sky_view.bright_count) and the other measured model's count,
+counts brighter than the IAU research limit (sky_view.bright_count) and the other measured model's count,
 which the app's charts draw beside the one shown.
 
 Exits non-zero if anything disagrees by more than MAX_DIFF satellites.
@@ -102,7 +102,7 @@ def python_side():
             r["ring90_" + model] = SV.ring_azimuth(
                 every, y, mo, d, c["lat"], c["mins"], c["dusk"], model, bortle, 90.0)
         for model, pp in (("boley", parts), ("mini", parts), ("sl", sl_parts)):
-            r["b7_" + model] = sum(SV.bright_count(cons, scale, y, mo, d, c["lat"], c["mins"],
+            r["iau_" + model] = sum(SV.bright_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                                    c["dusk"], model) for cons, scale in pp)
         r["whole_sl"] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                                c["dusk"], bortle, "sl") for cons, scale in sl_parts)
@@ -156,7 +156,7 @@ for (const r of cases) {
     i30_v3: e3.parts ? e3.parts.i30.mini : null,
     boley_same: e3.count.boley === e.count.boley,
     whole_sl: e.count.sl, drawn_sl: e.draw.sl.n / 4 * e.slScale,
-    b7_boley: e.bright7.boley, b7_mini: e.bright7.mini, b7_sl: e.bright7.sl,
+    iau_boley: e.overIau.boley, iau_mini: e.overIau.mini, iau_sl: e.overIau.sl,
     // the other measured model, counted alongside: must equal its own evaluation
     emps_same: e.emps.mini23 === e.count.mini && e.emps.v3 === e3.count.mini &&
                e3.emps.v3 === e3.count.mini && e3.emps.mini23 === e.count.mini,
@@ -182,7 +182,7 @@ def main():
         js = json.loads(res.stdout)
 
     keys = ("whole_boley", "whole_mini", "whole_v3", "drawn_boley", "drawn_mini", "drawn_v3",
-            "stars", "drawn_stars", "whole_sl", "drawn_sl", "b7_boley", "b7_mini", "b7_sl")
+            "stars", "drawn_stars", "whole_sl", "drawn_sl", "iau_boley", "iau_mini", "iau_sl")
     worst, bad = 0.0, 0
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
     for p, j in zip(py, js):
