@@ -1478,7 +1478,7 @@ the spread between Gen2 Mini and V3 is in view without switching.
 
 # Revision 14, 14 December 2026: the IAU limit scales with altitude, and three corrections
 
-Prompted by a physical model of the spacecraft by @gottagitmony on X, which
+Prompted by an independent physical model of the spacecraft posted on X, which
 drew the IAU limit at 7.3 for 725 km, and by reading the IAU's own documents.
 The visible counts, the curves and the year strip do not change. One column
 does.
@@ -1565,8 +1565,8 @@ dark ground for 5% of orbit-average power at the equinoxes and 17% at the
 solstices. What stays true is that AI1 lives on the terminator, so the
 maneuver is permanent, not occasional.
 
-@gottagitmony's model, calibrated to the V3 photometry, puts the median
-apparent magnitude of sunlit satellites at 6.2 for what it calls the current
+That independent model, calibrated to the V3 photometry and not published
+beyond its charts, puts the median apparent magnitude of sunlit satellites at 6.2 for what it calls the current
 design, 7.1 with the bus pitched 12 degrees and 8.9 at 30 degrees: fainter than
 anything this repository shows, since its optimistic case is a measured
 Starlink scaled by area and nothing more aggressive. Those are that model's
