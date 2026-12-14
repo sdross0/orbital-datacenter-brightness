@@ -324,10 +324,13 @@ their inclinations and altitudes, each drawn with the Gen2 Mini measurements at
 its own size. At Blacksburg at the evening peak, about 20 of them are visible
 across the whole sky in every month, against 4,000 to 22,000 for the optimistic
 Starmind case and 16,000 to 79,000 with no mitigation. The counts table also
-gives the satellites brighter than magnitude 7, the IAU's recommended limit for
-astronomical research, whatever the sky's brightness. ASSUMPTIONS.md Revision
-13 has the method and the month-by-month table (`starlink_today.py`,
-`lsm.build_starlink`).
+gives the satellites over the IAU's recommended brightness limit for
+astronomical research (magnitude 7.0 up to 550 km, fainter with altitude above
+that), whatever the sky's brightness. ASSUMPTIONS.md Revision 13 has the method
+and the month-by-month table (`starlink_today.py`, `lsm.build_starlink`).
+Revision 14 has the limit as the IAU states it, and a caution: larger and
+later samples put the Mini's mean 0.5 to 0.7 magnitudes brighter than the 2023
+fit used, so "about 20" is more likely about 30.
 
 ## How high in the sky are they?
 

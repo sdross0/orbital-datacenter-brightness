@@ -38,7 +38,9 @@ Starlink satellites in orbit in December 2026, drawn with the measured Gen2
 Mini brightness. From a dark site at mid-northern latitudes about 20 are
 visible across the whole sky at the evening peak, in any month. The Starmind
 filing's optimistic case is a few thousand to about twenty thousand at the same
-moment, depending on the season. ASSUMPTIONS.md Revision 13.
+moment, depending on the season. The Starlink figure is probably low: on
+later, larger samples of the Mini's brightness it is nearer 30. ASSUMPTIONS.md
+Revisions 13 and 14.
 
 ## Musk said the radiator is knife-edge to the Sun. Doesn't that solve it?
 

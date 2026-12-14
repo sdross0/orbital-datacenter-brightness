@@ -44,9 +44,12 @@
   // Mini's own size, for every satellite (lsm.EMPIRICAL["sl"])
   EMPIRICAL.sl = { phase: EMPIRICAL.mini23.phase, area: EMPIRICAL.mini23.area, lo: EMPIRICAL.mini23.lo,
                    hi: EMPIRICAL.mini23.hi, dmag: 0.0 };
-  // The IAU's recommended limit for astronomical research, V = 7 for satellites up to 550 km
-  // (IAU 2024, as Mallama et al. 2026 state it): counted whatever the sky's brightness
-  var V_IAU = 7.0;
+  // The IAU's recommended brightness limit for astronomical research (IAU CPS 2024,
+  // arXiv:2412.08244, Box 1): V fainter than 7.0 for satellites up to 550 km, and than
+  // 7.0 + 2.5 log10(altitude / 550 km) above. Counted for each satellite at its apparent
+  // magnitude, whatever the sky's brightness (sky_view.bright_count).
+  var V_IAU = 7.0, H_IAU = 550.0;
+  function iauLimit(altKm) { return V_IAU + 2.5 * Math.log10(Math.max(altKm, H_IAU) / H_IAU); }
   function empirical(key) { return EMPIRICAL[key] || EMPIRICAL.mini23; }
   var NELM_MAX = 7.93;              // limiting_mag as the sky goes to black
   var ALT_MIN_COUNT = -0.005;       // rad, the whole-sky counting convention
@@ -367,7 +370,8 @@
     // both measured models, whichever is shown, so the charts can draw the other beside it
     var pA = EMPIRICAL.mini23.phase, dA = EMPIRICAL.mini23.dmag, pV = EMPIRICAL.v3.phase, dV = EMPIRICAL.v3.dmag;
     var nA = 0, nA2 = 0, nV = 0, nV2 = 0;
-    // brighter than the IAU research limit, above the horizon and sunlit, whatever the sky
+    // brighter than the IAU research limit for its altitude, above the horizon and sunlit,
+    // whatever the sky
     var b7B = 0, b7M = 0, b7B2 = 0, b7M2 = 0;
 
     // glints: opts.glint = { sigma: rad per axis, lobe: rad (0 = flat),
@@ -398,7 +402,7 @@
       if (gi > 0) idBase += cons.groups[gi - 1].nPlanes * cons.groups[gi - 1].per;
       var C0 = G.c0, S0 = G.s0;
       for (var p = 0; p < G.nPlanes; p++) {
-        var b = p * 9, a = P[b + 6], nn = P[b + 7];
+        var b = p * 9, a = P[b + 6], nn = P[b + 7], vIau = iauLimit(a - R_E);
         var Ax = a * P[b], Ay = a * P[b + 1], Az = a * P[b + 2];
         var Bx = a * P[b + 3], By = a * P[b + 4], Bz = a * P[b + 5];
         var ct = 1, st = 0;
@@ -443,8 +447,8 @@
           var VV = pV[0] + pV[1] * pd + pV[2] * pd * pd - dV + lg + kx;
           if (VA < vl) { nA += 1; if (second) nA2 += 1; }
           if (VV < vl) { nV += 1; if (second) nV2 += 1; }
-          if (VB < V_IAU) { b7B += 1; if (second) b7B2 += 1; }
-          if (VM < V_IAU) { b7M += 1; if (second) b7M2 += 1; }
+          if (VB < vIau) { b7B += 1; if (second) b7B2 += 1; }
+          if (VM < vIau) { b7M += 1; if (second) b7M2 += 1; }
 
           // the array as a mirror
           var VG = Infinity;
@@ -538,8 +542,8 @@
       count: { boley: (nB - nB2) * s1 + nB2 * s2, mini: (nM - nM2) * s1 + nM2 * s2 },
       // the two measured models, whichever opts.emp chose (the chosen one equals count.mini)
       emps: { mini23: (nA - nA2) * s1 + nA2 * s2, v3: (nV - nV2) * s1 + nV2 * s2 },
-      // brighter than V = 7 (the IAU research limit), sunlit and above the horizon
-      bright7: { boley: (b7B - b7B2) * s1 + b7B2 * s2, mini: (b7M - b7M2) * s1 + b7M2 * s2 },
+      // brighter than the IAU research limit for its altitude, sunlit and above the horizon
+      overIau: { boley: (b7B - b7B2) * s1 + b7B2 * s2, mini: (b7M - b7M2) * s1 + b7M2 * s2 },
       // the mitigated case: which measured model, and how many of its count lie at phase angles
       // its observations do not cover (extrapolated)
       emp: opts.emp === "v3" ? "v3" : "mini23", miniOut: (nMx - nMx2) * s1 + nMx2 * s2,
@@ -561,7 +565,7 @@
    * sky_view.star_counts_zenith, and the drawn list against the local sky, as
    * in pano.visible_altaz: [x, y, z, V_observed] plus an RGB array.
    */
-  /** Today's Starlink (variant "sl") at the same instant as e, added to it: count.sl, bright7.sl,
+  /** Today's Starlink (variant "sl") at the same instant as e, added to it: count.sl, overIau.sl,
    *  hist.sl, and if e has them draw.sl and vel.sl, drawn and counted with scale e.slScale. The
    *  Gen2 Mini measurements at the Mini's own size; no glints. */
   function slSub(sl) { return sl._sub || (sl._sub = subsample(sl, sl.nFull)); }
@@ -571,7 +575,7 @@
     for (var k in opts) o[k] = opts[k];
     o.emp = "sl"; o.glint = null; o.sub = slSub(sl);
     var f = evaluate(sl, o);
-    e.count.sl = f.count.mini; e.bright7.sl = f.bright7.mini; e.hist.sl = f.hist.mini; e.slScale = f.scale;
+    e.count.sl = f.count.mini; e.overIau.sl = f.overIau.mini; e.hist.sl = f.hist.mini; e.slScale = f.scale;
     if (e.draw && f.draw) e.draw.sl = f.draw.mini;
     if (e.vel && f.vel) e.vel.sl = f.vel.mini;
     return e;
@@ -696,7 +700,7 @@
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
-    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, V_IAU: V_IAU,
+    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, iauLimit: iauLimit,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }

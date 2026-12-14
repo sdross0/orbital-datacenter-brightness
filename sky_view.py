@@ -167,11 +167,19 @@ def whole_sky_count(cons, scale, year, month, day, lat, mins, dusk=True,
 BORTLE_SQM = T.BORTLE
 
 
+def iau_limit(alt_km):
+    """The IAU's recommended brightness limit for astronomical research (IAU CPS 2024,
+    arXiv:2412.08244, Box 1): V = 7.0 up to 550 km, 7.0 + 2.5 log10(altitude / 550 km) above."""
+    return 7.0 + 2.5 * np.log10(np.maximum(alt_km, 550.0) / 550.0)
+
+
 def bright_count(cons, scale, year, month, day, lat, mins, dusk=True, model="boley",
-                 limit=7.0):
-    """Satellites brighter than `limit` (default V = 7, the IAU's recommended limit for
-    astronomical research), sunlit and above the horizon, whatever the sky's brightness:
-    what a telescope sees, not the eye. physics.js evaluate's bright7."""
+                 limit=None):
+    """Satellites brighter than the IAU research limit for their altitude (iau_limit), or
+    than a fixed magnitude `limit` if given: sunlit and above the horizon, whatever the
+    sky's brightness (what a telescope records, not the eye). Each satellite is counted at
+    its apparent magnitude; that is how this repository applies the limit, which the IAU
+    states without a viewing geometry. physics.js evaluate's overIau."""
     dec, _ = solar.sun(year, month, day)
     ss = solar.sunset_lst(lat, dec)
     if ss is None:
@@ -184,7 +192,9 @@ def bright_count(cons, scale, year, month, day, lat, mins, dusk=True, model="bol
     tot = 0.0
     for c in cons:
         a, z, dd, V, lit = f(L.propagate(c, 0.0), r, u, e, n, s)
-        tot += (lit & np.isfinite(V) & (a > -0.005) & (V < limit)).sum() * scale
+        # one limit per plane, repeated for its satellites (propagate's order)
+        lim = limit if limit is not None else np.repeat(iau_limit(c["a"] - L.R_E), c["th0"].shape[1])
+        tot += (lit & np.isfinite(V) & (a > -0.005) & (V < lim)).sum() * scale
     return tot
 
 
