@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-14";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-14b";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -568,6 +568,20 @@
           octx.fillText(alt + "°", lp[0] + 16 * dpr, lp[1] - fs - 2 * dpr);
         }
       });
+      // the lines of constant compass direction, from each tick on the horizon toward the point
+      // overhead. With the camera tilted up they lean inward away from the center of the view,
+      // so a star is above its compass point along its line, not straight up from the tick.
+      for (var gi = 0; gi < 16; gi++) {
+        var ga = gi * 22.5 * DEG, sg = Math.sin(ga), cg = Math.cos(ga), prevG = null;
+        octx.strokeStyle = gi % 2 === 0 ? "rgba(170,185,210,0.28)" : "rgba(170,185,210,0.15)";
+        octx.beginPath();
+        for (var galt = 0; galt <= 88; galt += 2) {
+          var gc = Math.cos(galt * DEG), gp = project(cam, [gc * sg, gc * cg, Math.sin(galt * DEG)]);
+          if (gp && prevG) octx.lineTo(gp[0], gp[1]); else if (gp) octx.moveTo(gp[0], gp[1]);
+          prevG = gp;
+        }
+        octx.stroke();
+      }
       octx.setLineDash([]);
     }
 
