@@ -44,6 +44,13 @@
   // Mini's own size, for every satellite (lsm.EMPIRICAL["sl"])
   EMPIRICAL.sl = { phase: EMPIRICAL.mini23.phase, area: EMPIRICAL.mini23.area, lo: EMPIRICAL.mini23.lo,
                    hi: EMPIRICAL.mini23.hi, dmag: 0.0 };
+  // China's CTC filings (variant "ctc", lsm.build_ctc), drawn as the Chinese satellites measured so
+  // far, at their own size: Qianfan's measured phase function, 0.01047 mag per degree (Mallama et
+  // al. 2024), at the mean 1,000-km magnitude at 90 deg of Qianfan (5.24) or Guowang (4.21)
+  // (Mallama & Cole 2025). lsm.EMPIRICAL["ctcq"], ["ctcg"].
+  var CTC_SLOPE = 0.01047;
+  EMPIRICAL.ctcq = { phase: [5.24 - 90 * CTC_SLOPE, CTC_SLOPE, 0.0], lo: 40, hi: 140, dmag: 0.0 };
+  EMPIRICAL.ctcg = { phase: [4.21 - 90 * CTC_SLOPE, CTC_SLOPE, 0.0], lo: 40, hi: 140, dmag: 0.0 };
   // The IAU's recommended brightness limit for astronomical research (IAU CPS 2024,
   // arXiv:2412.08244, Box 1): V fainter than 7.0 for satellites up to 550 km, and than
   // 7.0 + 2.5 log10(altitude / 550 km) above. Counted for each satellite at its apparent
@@ -368,7 +375,10 @@
     var em = empirical(opts.emp), c0M = em.phase[0], c1M = em.phase[1], c2M = em.phase[2];
     var dM = em.dmag, phLo = em.lo, phHi = em.hi, nMx = 0, nMx2 = 0;   // nMx: counted, phase outside lo..hi
     // both measured models, whichever is shown, so the charts can draw the other beside it
-    var pA = EMPIRICAL.mini23.phase, dA = EMPIRICAL.mini23.dmag, pV = EMPIRICAL.v3.phase, dV = EMPIRICAL.v3.dmag;
+    // opts.pair: the two counted (default Gen2 Mini and V3; for the CTC filings, Qianfan and Guowang)
+    var pair = opts.pair || ["mini23", "v3"];
+    var pA = EMPIRICAL[pair[0]].phase, dA = EMPIRICAL[pair[0]].dmag;
+    var pV = EMPIRICAL[pair[1]].phase, dV = EMPIRICAL[pair[1]].dmag;
     var nA = 0, nA2 = 0, nV = 0, nV2 = 0;
     // brighter than the IAU research limit for its altitude, above the horizon and sunlit,
     // whatever the sky
@@ -541,12 +551,14 @@
       sunEl: sunEl, vlim: vl, scale: s1, scale2: s2,
       count: { boley: (nB - nB2) * s1 + nB2 * s2, mini: (nM - nM2) * s1 + nM2 * s2 },
       // the two measured models, whichever opts.emp chose (the chosen one equals count.mini)
-      emps: { mini23: (nA - nA2) * s1 + nA2 * s2, v3: (nV - nV2) * s1 + nV2 * s2 },
+      emps: (function () {
+        var o = {}; o[pair[0]] = (nA - nA2) * s1 + nA2 * s2; o[pair[1]] = (nV - nV2) * s1 + nV2 * s2; return o;
+      })(),
       // brighter than the IAU research limit for its altitude, sunlit and above the horizon
       overIau: { boley: (b7B - b7B2) * s1 + b7B2 * s2, mini: (b7M - b7M2) * s1 + b7M2 * s2 },
       // the mitigated case: which measured model, and how many of its count lie at phase angles
       // its observations do not cover (extrapolated)
-      emp: opts.emp === "v3" ? "v3" : "mini23", miniOut: (nMx - nMx2) * s1 + nMx2 * s2,
+      emp: EMPIRICAL[opts.emp] ? opts.emp : "mini23", miniOut: (nMx - nMx2) * s1 + nMx2 * s2,
       // the two halves of the full filing; null for the sun-synchronous half alone
       parts: cons.split === undefined ? null :
         { ring: { boley: (nB - nB2) * s1, mini: (nM - nM2) * s1 },
@@ -581,14 +593,32 @@
     return e;
   }
 
+  /** China's CTC filings (variant "ctc") at the same instant as e, added to it like withStarlink:
+   *  count.ctc, overIau.ctc, hist.ctc, draw.ctc, vel.ctc, ctcScale, and ctcEmps (both bases).
+   *  opts.ctc: "q" (as Qianfan, the default) or "g" (as Guowang). */
+  function ctcSub(ctc) { return ctc._sub || (ctc._sub = subsample(ctc, ctc.nFull)); }
+  function withCtc(e, ctc, opts) {
+    if (!ctc) return e;
+    var o = {};
+    for (var k in opts) o[k] = opts[k];
+    o.emp = opts.ctc === "g" ? "ctcg" : "ctcq"; o.pair = ["ctcq", "ctcg"]; o.glint = null; o.sub = ctcSub(ctc);
+    var f = evaluate(ctc, o);
+    e.count.ctc = f.count.mini; e.overIau.ctc = f.overIau.mini; e.hist.ctc = f.hist.mini; e.ctcScale = f.scale;
+    e.ctcEmps = f.emps;
+    if (e.draw && f.draw) e.draw.ctc = f.draw.mini;
+    if (e.vel && f.vel) e.vel.ctc = f.vel.mini;
+    return e;
+  }
+  function withOthers(e, sl, ctc, opts) { return withCtc(withStarlink(e, sl, opts), ctc, opts); }
+
   // One point of the night curve: whole-sky counts of both models, the other measured model,
-  // today's Starlink (if sl) and the stars (app.js).
-  function nightPoint(cons, sub, stars, o, sl) {
-    var eo = { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false, emp: o.emp };
-    var e = withStarlink(evaluate(cons, eo), sl, eo);
+  // today's Starlink (if sl), the CTC filings (if ctc) and the stars (app.js).
+  function nightPoint(cons, sub, stars, o, sl, ctc) {
+    var eo = { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false, emp: o.emp, ctc: o.ctc };
+    var e = withOthers(evaluate(cons, eo), sl, ctc, eo);
     var st = evaluateStars(stars, { lat: o.lat, lst: o.lst, dec: o.dec, raSun: o.ra, art: o.art, countOnly: true });
     return { b: e.count.boley, m: e.count.mini, s: st.count, m23: e.emps.mini23, v3: e.emps.v3,
-             l: sl ? e.count.sl : 0 };
+             l: sl ? e.count.sl : 0, c: ctc ? e.count.ctc : 0 };
   }
 
   // The evening peak on one date, for the year strip (as seasonal.py computes it): whole sky,
@@ -596,8 +626,8 @@
   // mitigated peak. With no sunset: either the sky never darkens (midnight sun, nothing visible),
   // or it never brightens (polar night): then the busiest hour of the whole day, every 30 minutes
   // from noon, as the night curve runs then.
-  function monthPeak(cons, sub, stars, lat, year, month, day, art, emp, sl) {
-    var m = monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl);
+  function monthPeak(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis) {
+    var m = monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis);
     while (!m.step()) { /* one evaluation a step */ }
     return m.result;
   }
@@ -605,35 +635,36 @@
   // step() returns true when m.result is ready.
   // m23, v3, l: the peaks of the two measured models and of today's Starlink (if sl), each at its
   // own time, for the lines the strip draws beside the case shown
-  function monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl) {
+  function monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis) {
     var sn = sun(year, month, day), ss = sunset(lat, sn.dec), out = { result: null };
     if (ss.kind === "midnight_sun") {
-      out.result = { b: 0, m: 0, s: 0, m23: 0, v3: 0, l: 0, kind: ss.kind };
+      out.result = { b: 0, m: 0, s: 0, m23: 0, v3: 0, l: 0, c: 0, kind: ss.kind };
       out.step = function () { return true; };
       return out;
     }
     var polar = ss.kind === "polar_night", ref = polar ? 12 : ss.lst;
     var dm = polar ? 30 : 10, last = polar ? 1410 : 240, minute = 0;
-    var b = 0, m = -1, bT = null, mT = null, m23 = 0, v3 = 0, l = 0;
+    var b = 0, m = -1, bT = null, mT = null, m23 = 0, v3 = 0, l = 0, cc = 0;
     out.step = function () {
       if (out.result) return true;
       if (minute <= last) {
         var lst = ref + minute / 60;
         minute += dm;
         if (sunAltAz(lat, lst, sn.dec).el <= 0) {
-          var eo = { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false, emp: emp };
-          var e = withStarlink(evaluate(cons, eo), sl, eo);
+          var eo = { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false, emp: emp, ctc: ctcBasis };
+          var e = withOthers(evaluate(cons, eo), sl, ctc, eo);
           if (e.count.boley > b) { b = e.count.boley; bT = lst; }
           if (e.count.mini > m) { m = e.count.mini; mT = lst; }
           m23 = Math.max(m23, e.emps.mini23); v3 = Math.max(v3, e.emps.v3);
           if (sl) l = Math.max(l, e.count.sl);
+          if (ctc) cc = Math.max(cc, e.count.ctc);
         }
         return false;
       }
       var tS = m > 0 ? mT : bT, s = 0;
       if (tS !== null) s = evaluateStars(stars, { lat: lat, lst: tS, dec: sn.dec, raSun: sn.ra, art: art,
                                                   countOnly: true }).count;
-      out.result = { b: b, m: Math.max(m, 0), s: s, m23: m23, v3: v3, l: l, kind: polar ? "polar_night" : "normal",
+      out.result = { b: b, m: Math.max(m, 0), s: s, m23: m23, v3: v3, l: l, c: cc, kind: polar ? "polar_night" : "normal",
                      bT: bT === null ? null : Math.round((bT - ref) * 60),
                      mT: mT === null ? null : Math.round((mT - ref) * 60) };
       return true;
@@ -700,7 +731,7 @@
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
-    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, iauLimit: iauLimit,
+    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, withCtc: withCtc, withOthers: withOthers, iauLimit: iauLimit,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }

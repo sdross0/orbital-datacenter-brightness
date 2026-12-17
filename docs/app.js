@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-14b";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-17";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -33,8 +33,12 @@
   var EMP_SHORT = { mini23: "Gen2 Mini", v3: "V3" };
   // The three cases the sky can show: today's Starlink (the comparison) and the two brightness
   // models for Starmind. Their keys in the night curve and year strip data, and their colors.
-  var CK = { sl: "l", boley: "b", mini: "m" };
-  var CCOL = { l: "#8fd19e", b: "#ff9a3c", m: "#7ab8ff" };
+  var CK = { sl: "l", ctc: "c", boley: "b", mini: "m" };
+  var CCOL = { l: "#8fd19e", c: "#d9a0e0", b: "#ff9a3c", m: "#7ab8ff" };
+  // China's CTC filings, drawn as one of the two Chinese constellations measured so far
+  var CTC_NAME = { q: "Qianfan", g: "Guowang" };
+  // the two comparison constellations: not Starmind, so no glints and no ring/shell split
+  function other(m) { return m === "sl" || m === "ctc"; }
   function ck(m) { return CK[m] || "m"; }
   function $(id) { return document.getElementById(id); }
   function fmt(x) { return Math.round(x).toLocaleString("en-US"); }
@@ -58,7 +62,7 @@
   // expected outcome; a shared link keeps the one it was made with (m=).
   // The mitigated case rests on measured Starlink brightness, scaled by area: Gen2 Mini (Mallama
   // et al. 2023), as published, unless e=v3 picks Starlink V3 (Mallama et al. 2026).
-  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "mini23",
+  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "mini23", ctc: "q",
             bortle: 1, n: 1000000,
             spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
             glint: 1, glintLobe: 1, glintTilt: 0 };
@@ -74,7 +78,8 @@
     if ((v = num("lat", -89, 89)) !== null) S.lat = Math.round(v * 10) / 10;
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.date || "")) S.date = q.date;
     if ((v = num("t", -1440, 1440)) !== null) S.t = v;
-    if (q.m === "boley" || q.m === "mini" || q.m === "sl") S.model = q.m;
+    if (q.m === "boley" || q.m === "mini" || q.m === "sl" || q.m === "ctc") S.model = q.m;
+    if (q.c === "q" || q.c === "g") S.ctc = q.c;
     // links made before December 12, 2026 carry no e= and open with Gen2 Mini, as they were made
     if (q.e === "v3" || q.e === "mini23") S.emp = q.e;
     if ((v = num("b", 1, 8)) !== null) S.bortle = Math.round(v);
@@ -97,7 +102,7 @@
   function writeHash() {
     clearTimeout(hashTimer);
     hashTimer = setTimeout(function () {
-      var s = "lat=" + S.lat + "&date=" + S.date + "&t=" + Math.round(S.t) + "&m=" + S.model + "&e=" + S.emp +
+      var s = "lat=" + S.lat + "&date=" + S.date + "&t=" + Math.round(S.t) + "&m=" + S.model + "&e=" + S.emp + "&c=" + S.ctc +
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
         "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
         "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "");
@@ -122,6 +127,8 @@
   function cons() { return consFor(S.spread, full()); }
   // today's Starlink (variant "sl"), added to every computation (physics.withStarlink)
   var slCons = man.variants.sl ? P.loadConstellation(man, buf, "sl") : null;
+  // China's CTC-1 and CTC-2 filings (variant "ctc"), the same way (physics.withOthers)
+  var ctcCons = man.variants.ctc ? P.loadConstellation(man, buf, "ctc") : null;
   function full() { return S.n > 500000; }
 
   // ------------------------------------------------------------ worker
@@ -132,16 +139,16 @@
     var c = consFor(q.spread, q.full), sub = P.subsample(c, q.n);
     if (q.kind === "eval") {
       var o = {}; for (var k in q.opts) o[k] = q.opts[k]; o.sub = sub;
-      return P.withStarlink(P.evaluate(c, o), slCons, o);
+      return P.withOthers(P.evaluate(c, o), slCons, ctcCons, o);
     }
-    if (q.kind === "night") return q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, slCons); });
-    return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons);
+    if (q.kind === "night") return q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, slCons, ctcCons); });
+    return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc);
   }
   function hereLater(q, res, rej, delay) {
     if (q.kind === "month") {
       // a month is 25 evaluations: in pieces of about 14 ms, as before the worker
       var c = consFor(q.spread, q.full);
-      var m = P.monthStepper(c, P.subsample(c, q.n), stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons);
+      var m = P.monthStepper(c, P.subsample(c, q.n), stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc);
       var piece = function () {
         try {
           var t0 = performance.now(), done = false;
@@ -204,13 +211,13 @@
   // ------------------------------------------------------ the instant
   var R = null, orbitT = 0;
   function evalOpts() {
-    return { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: P.BORTLE[S.bortle], local: true, vel: true, emp: S.emp,
+    return { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: P.BORTLE[S.bortle], local: true, vel: true, emp: S.emp, ctc: S.ctc,
              glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG,
                                      tilt: S.glintTilt * DEG } : null };
   }
   // everything an evaluation depends on but the moment (lst) and the orbits' motion (t)
   function evalKey() {
-    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.glint, S.glintLobe, S.glintTilt].join("|");
+    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.glint, S.glintLobe, S.glintTilt].join("|");
   }
   // e was computed for orbit time tEval and sidereal time lst
   function setR(e, tEval, lst) {
@@ -228,7 +235,7 @@
   function evaluateNow() {
     var o = evalOpts();
     o.sub = P.subsample(cons(), S.n);
-    setR(P.withStarlink(P.evaluate(cons(), o), slCons, o), o.t, o.lst);
+    setR(P.withOthers(P.evaluate(cons(), o), slCons, ctcCons, o), o.t, o.lst);
   }
   // In the worker, newest wins: one evaluation at a time, and when it returns, another if anything
   // moved meanwhile. A result for settings since changed is dropped.
@@ -252,8 +259,8 @@
   var gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
   var glOK = !!gl, floatOK = false, W = 1, H = 1, dpr = 1;
   var progSky, progPts, progTone, vaoTri, bufTri, fbo = null, fboTex = null;
-  var bufSat = { boley: null, mini: null, sl: null }, nSat = { boley: 0, mini: 0, sl: 0 };
-  var bufVel = { boley: null, mini: null, sl: null };
+  var bufSat = { boley: null, mini: null, sl: null, ctc: null }, nSat = { boley: 0, mini: 0, sl: 0, ctc: 0 };
+  var bufVel = { boley: null, mini: null, sl: null, ctc: null };
   var bufStar = null, bufStarCol = null, nStar = 0;
 
   var GLSL_COMMON = [
@@ -377,7 +384,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
-    ["boley", "mini", "sl"].forEach(function (m) { bufSat[m] = gl.createBuffer(); bufVel[m] = gl.createBuffer(); });
+    ["boley", "mini", "sl", "ctc"].forEach(function (m) { bufSat[m] = gl.createBuffer(); bufVel[m] = gl.createBuffer(); });
     bufStar = gl.createBuffer(); bufStarCol = gl.createBuffer();
   }
 
@@ -396,7 +403,7 @@
 
   function uploadPoints() {
     if (!glOK || !R) return;
-    ["boley", "mini", "sl"].forEach(function (m) {
+    ["boley", "mini", "sl", "ctc"].forEach(function (m) {
       var g = R.e.draw[m];
       if (!g) { nSat[m] = 0; return; }
       gl.bindBuffer(gl.ARRAY_BUFFER, bufSat[m]);
@@ -518,7 +525,7 @@
     // screen cannot show for a flash of magnitude -5 to -12. A glow, sized by
     // magnitude, marks them. Drawn, not measured.
     // glints are the Starmind arrays': none with today's Starlink
-    var gd = R && S.model !== "sl" && R.e.glint && R.e.glint.draw;
+    var gd = R && !other(S.model) && R.e.glint && R.e.glint.draw;
     if (gd && gd.n) {
       octx.globalCompositeOperation = "lighter";
       var gv = R.e.vel && R.e.vel.glint, lag = evalLag();
@@ -629,16 +636,22 @@
     var vb = inViewCount(R.e.draw.boley, cam, sc, sc2), vm = inViewCount(R.e.draw.mini, cam, sc, sc2);
     var vs = inViewCount(R.st.draw, cam);
     var vl = R.e.draw.sl ? inViewCount(R.e.draw.sl, cam, R.e.slScale, R.e.slScale) : 0;
+    var vc = R.e.draw.ctc ? inViewCount(R.e.draw.ctc, cam, R.e.ctcScale, R.e.ctcScale) : 0;
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
+    $("nCtc").textContent = fmt(R.e.count.ctc || 0); $("vCtc").textContent = fmt(vc);
+    $("ctcTag").textContent = "as " + CTC_NAME[S.ctc];
     $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
     $("nSl").textContent = fmt(nl); $("vSl").textContent = fmt(vl);
     // over the IAU research limit for its altitude: a night-time measure, so none while the Sun is up
     var b7 = R.e.overIau, night = R.e.sunEl < 0;
     $("bSl").textContent = night ? fmt(b7.sl || 0) : "–";
+    $("bCtc").textContent = night ? fmt(b7.ctc || 0) : "–";
     $("bBoley").textContent = night ? fmt(b7.boley) : "–";
     $("bMini").textContent = night ? fmt(b7.mini) : "–";
     $("rowSl").className = "c-sl" + (S.model === "sl" ? " sel" : "");
     $("rowSl").setAttribute("aria-pressed", S.model === "sl");
+    $("rowCtc").className = "c-ctc" + (S.model === "ctc" ? " sel" : "");
+    $("rowCtc").setAttribute("aria-pressed", S.model === "ctc");
     $("vBoley").textContent = fmt(vb); $("vMini").textContent = fmt(vm); $("vStars").textContent = fmt(vs);
     $("rowBoley").className = "c-boley" + (S.model === "boley" ? " sel" : "");
     $("rowMini").className = "c-mini" + (S.model === "mini" ? " sel" : "");
@@ -653,7 +666,7 @@
     } else eo.style.display = "none";
 
     var nSel = R.e.count[S.model] || 0, ratio = $("ratio"), txt;
-    var gv = R.e.glint && S.model !== "sl" ? R.e.glint.visible : 0;
+    var gv = R.e.glint && !other(S.model) ? R.e.glint.visible : 0;
     var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints) are bright enough." : "";
     if (nSel < 0.5 && ns === 0 && gv >= 0.5) txt = "The sky is still too bright for the stars and this model." + flashTxt;
     else if (nSel < 0.5 && ns === 0) txt = "The sky is still too bright for anything to show.";
@@ -670,7 +683,7 @@
     }
     ratio.innerHTML = txt;
     var pt = R.e.parts, sp = $("split");
-    if (pt && nSel >= 0.5 && S.model !== "sl") {
+    if (pt && nSel >= 0.5 && !other(S.model)) {
       sp.innerHTML = "Of these, " + fmt(pt.ring[S.model]) + " are in the sun-synchronous ring and " +
         fmt(pt.i30[S.model]) + " in the shells near 30&deg;.";
       sp.style.display = "";
@@ -687,11 +700,13 @@
     }
     $("sunInfo").textContent = sunTxt;
 
-    var col = S.model === "boley" ? "var(--boley)" : S.model === "sl" ? "var(--sl)" : "var(--mini)";
+    var col = S.model === "boley" ? "var(--boley)" : S.model === "sl" ? "var(--sl)" :
+      S.model === "ctc" ? "var(--ctc)" : "var(--mini)";
     // the case on the sky itself, so a screen recording or screenshot says which it shows
-    $("chipView").innerHTML = "<span style='color:" + col + "'>" + fmt(S.model === "boley" ? vb : S.model === "sl" ? vl : vm) +
+    $("chipView").innerHTML = "<span style='color:" + col + "'>" + fmt(S.model === "boley" ? vb : S.model === "sl" ? vl : S.model === "ctc" ? vc : vm) +
       " satellites</span> &middot; " + fmt(vs) + " stars<br><span style='color:var(--dim)'>in this view &middot; " +
       (S.model === "boley" ? "no mitigation" : S.model === "sl" ? "today's Starlink" :
+       S.model === "ctc" ? "China's CTC filings, as " + CTC_NAME[S.ctc] :
        "optimistic mitigation, as " + EMP_NAME[S.emp]) + "</span>";
 
     var msg = $("msg"), show = "";
@@ -702,7 +717,7 @@
       var anyTonight = Object.keys(curve.data).some(function (t) {
         return curve.data[t][ck(S.model)] >= 0.5; });
       var name = S.model === "boley" ? "the no-mitigation model" : S.model === "sl" ? "today's Starlink" :
-        "the optimistic model (" + EMP_SHORT[S.emp] + ")";
+        S.model === "ctc" ? "China's CTC filings" : "the optimistic model (" + EMP_SHORT[S.emp] + ")";
       if (!anyTonight && S.bortle >= 4)
         show = "Under this much light pollution nothing from " + name + " is visible at any time tonight.";
       else if (!anyTonight)
@@ -712,13 +727,14 @@
     }
     msg.textContent = show; msg.style.display = show ? "block" : "none";
 
-    var gi = $("glintInfo"), g = S.model === "sl" ? null : R.e.glint;
+    var gi = $("glintInfo"), g = other(S.model) ? null : R.e.glint;
     $("glintRow2").style.display = S.glint >= 0 ? "" : "none";
     $("glintRow3").style.display = S.glint >= 0 ? "" : "none";
     $("btnAntiSky").style.display = S.glint >= 0 ? "" : "none";
     $("btnAntiSky").classList.toggle("cue", !!g && g.visible >= 0.5 && !antiUsed);
-    if (!g) gi.textContent = S.model === "sl" && S.glint >= 0 ?
-      "Glints are drawn for the Starmind arrays only, not for today's Starlink." : "";
+    if (!g) gi.textContent = other(S.model) && S.glint >= 0 ?
+      "Glints are drawn for the Starmind arrays only, not for " +
+      (S.model === "sl" ? "today's Starlink." : "China's CTC filings.") : "";
     else if (g.visible < 0.5) gi.innerHTML = "No satellite is flashing visibly at this moment.";
     else gi.innerHTML = "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
       fmt(g.brighter0) + " brighter than magnitude 0, " + fmt(g.brighter4) +
@@ -756,7 +772,7 @@
 
   // ------------------------------------------------------------ curve
   var curve = { key: "", data: {}, job: 0, done: false };
-  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp].join("|"); }
+  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc].join("|"); }
   function startCurve() {
     var key = curveKey();
     if (key === curve.key) return;
@@ -767,13 +783,13 @@
       if (s < step) return;
       for (var t = Math.ceil(N.lo / s) * s; t <= N.hi; t += s) if (!seen[t]) { seen[t] = 1; order.push(t); }
     });
-    var art = P.BORTLE[S.bortle], lat = S.lat, ref = N.ref, dec = N.dec, ra = N.ra, emp = S.emp, i = 0, lastDraw = 0;
+    var art = P.BORTLE[S.bortle], lat = S.lat, ref = N.ref, dec = N.dec, ra = N.ra, emp = S.emp, ctcB = S.ctc, i = 0, lastDraw = 0;
     var q0 = { spread: S.spread, full: full(), n: S.n }, B = WK ? 6 : 1;
     function work() {
       if (job !== curve.job) return;
       var batch = order.slice(i, i + B);
       call({ kind: "night", spread: q0.spread, full: q0.full, n: q0.n,
-             pts: batch.map(function (t) { return { lat: lat, lst: ref + t / 60, dec: dec, ra: ra, art: art, emp: emp }; }) })
+             pts: batch.map(function (t) { return { lat: lat, lst: ref + t / 60, dec: dec, ra: ra, art: art, emp: emp, ctc: ctcB }; }) })
         .then(function (res) {
           if (job !== curve.job) return;
           batch.forEach(function (t, k) { curve.data[t] = res[k]; });
@@ -820,7 +836,7 @@
     var ts = Object.keys(curve.data).map(Number).sort(function (a, b) { return a - b; });
     function X(t) { return padL + (t - N.lo) / (N.hi - N.lo) * (w - padL - padR); }
     var vmax = 1;
-    ts.forEach(function (t) { var d = curve.data[t]; vmax = Math.max(vmax, d.b, d.m, d.s, d.l || 0, d.m23 || 0, d.v3 || 0); });
+    ts.forEach(function (t) { var d = curve.data[t]; vmax = Math.max(vmax, d.b, d.m, d.s, d.l || 0, d.c || 0, d.m23 || 0, d.v3 || 0); });
     var top = Math.max(4, Math.ceil(Math.log10(vmax * 1.05)));
     function Y(v) { return padT + (1 - Math.log10(Math.max(v, 1)) / top) * (h - padT - padB); }
     var out = [], yt = [];
@@ -866,6 +882,7 @@
     path("s", "#cfd8e8", true, 1.2);
     path(oe, "#7ab8ff", "1 3", 1.1);
     path("l", CCOL.l, false, S.model === "sl" ? 2.2 : 1.3);
+    path("c", CCOL.c, false, S.model === "ctc" ? 2.2 : 1.3);
     path("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
     path("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3);
     // labels on the data, not in a legend. Each satellite curve is named where its evening
@@ -887,7 +904,7 @@
       for (var tries = 0; tries < 6 && placed.some(function (b) {
         return x0 < b[1] && x1 > b[0] && y - 10 < b[3] && y + 2 > b[2]; }); tries++) y -= 13;
       placed.push([x0, x1, y - 10, y + 2]);
-      var m = key === "b" ? "boley" : key === "m" ? "mini" : key === "l" ? "sl" : "";
+      var m = key === "b" ? "boley" : key === "m" ? "mini" : key === "l" ? "sl" : key === "c" ? "ctc" : "";
       out.push("<text x='" + x.toFixed(1) + "' y='" + y.toFixed(1) + "' fill='" + color + "' font-size='11' text-anchor='" +
         anchor + "' style='paint-order:stroke" + (m ? ";cursor:pointer" : "") + "' stroke='#05070c' stroke-width='3'" +
         (m ? " data-model='" + m + "'" + (S.model === m ? " font-weight='600'" : "") : "") + ">" +
@@ -897,6 +914,7 @@
     label("m", "optimistic mitigation (" + EMP_SHORT[S.emp] + ")", "#7ab8ff");
     label(oe, "optimistic (" + EMP_SHORT[S.emp === "v3" ? "mini23" : "v3"] + ")", "#7ab8ff");
     label("l", "today's Starlink", CCOL.l);
+    label("c", "China's CTC filings (" + CTC_NAME[S.ctc] + ")", CCOL.c);
     label("s", "stars", "#cfd8e8");
     var xc = X(S.t);
     out.push("<line x1='" + xc + "' x2='" + xc + "' y1='" + padT + "' y2='" + (h - padB) + "' stroke='#e8eef8' stroke-width='1'/>");
@@ -918,7 +936,7 @@
   var MONTH_INITIAL = "JFMAMJJASOND";
   var year = { key: null, data: [], job: 0, done: false };
   function dayOfYear(md) { return (Date.UTC(2026, md[0] - 1, md[1]) - Date.UTC(2026, 0, 1)) / 864e5; }
-  function yearKey() { return [S.lat, S.bortle, S.n, S.spread, S.emp].join("|"); }
+  function yearKey() { return [S.lat, S.bortle, S.n, S.spread, S.emp, S.ctc].join("|"); }
   function startYear() {
     var key = yearKey();
     if (key === year.key) { drawYear(); return; }
@@ -929,7 +947,7 @@
       if (job !== year.job) return;
       var md = YEAR_DATES[mi];
       call({ kind: "month", spread: q0.spread, full: q0.full, n: q0.n, lat: lat, year: y0, month: md[0], day: md[1],
-             art: art, emp: S.emp }).then(function (res) {
+             art: art, emp: S.emp, ctc: S.ctc }).then(function (res) {
         if (job !== year.job) return;
         year.data[mi] = res; mi++;
         year.done = mi >= 12;
@@ -1010,7 +1028,7 @@
     var vmax = 1, vmin = Infinity;
     d.forEach(function (v) {
       if (!v) return;
-      [v.b, v.m, v.s, v.l, v.m23, v.v3].forEach(function (x) { if (x >= 1) { vmax = Math.max(vmax, x); vmin = Math.min(vmin, x); } });
+      [v.b, v.m, v.s, v.l, v.c, v.m23, v.v3].forEach(function (x) { if (x >= 1) { vmax = Math.max(vmax, x); vmin = Math.min(vmin, x); } });
     });
     var top = Math.max(2, Math.ceil(Math.log10(vmax * 1.05)));
     var lo = isFinite(vmin) ? Math.floor(Math.log10(vmin)) : top - 2;
@@ -1084,16 +1102,17 @@
     line("s", "#cfd8e8", true, 1.2);
     line(oe, "#7ab8ff", "1 3", 1.1);
     line("l", CCOL.l, false, S.model === "sl" ? 2.2 : 1.3);
+    line("c", CCOL.c, false, S.model === "ctc" ? 2.2 : 1.3);
     line("m", "#7ab8ff", false, S.model === "mini" ? 2.2 : 1.3);
     line("b", "#ff9a3c", false, S.model === "boley" ? 2.2 : 1.3);
     // labels in the right margin: each series at its last month drawn, kept apart
     if (year.done) {
       var names = { b: "no mitigation", m: "optimistic (" + EMP_SHORT[S.emp] + ")", s: "stars",
-                    l: "today's Starlink" };
+                    l: "today's Starlink", c: "China's CTC (" + CTC_NAME[S.ctc] + ")" };
       names[oe] = "optimistic (" + EMP_SHORT[S.emp === "v3" ? "mini23" : "v3"] + ")";
-      var colors = { b: "#ff9a3c", m: "#7ab8ff", s: "#cfd8e8", l: CCOL.l }, ends = [];
+      var colors = { b: "#ff9a3c", m: "#7ab8ff", s: "#cfd8e8", l: CCOL.l, c: CCOL.c }, ends = [];
       colors[oe] = "#7ab8ff";
-      ["b", "m", oe, "l", "s"].forEach(function (k) {
+      ["b", "m", oe, "c", "l", "s"].forEach(function (k) {
         for (var i = 11; i >= 0; i--) if (shown(i) && d[i][k] >= 1) { ends.push([k, Y(d[i][k])]); return; }
       });
       ends.sort(function (p, q) { return p[1] - q[1]; });
@@ -1188,6 +1207,23 @@
       });
     }
     empUpdate();
+    function ctcUpdate() {
+      Array.prototype.forEach.call(document.querySelectorAll("#ctcSeg button"), function (b) {
+        var on = b.dataset.ctc === S.ctc;
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      });
+    }
+    ctcUpdate();
+    Array.prototype.forEach.call(document.querySelectorAll("#ctcSeg button"), function (b) {
+      b.addEventListener("click", function () {
+        // choosing how the CTC satellites are drawn is a choice about them: show them
+        if (S.ctc === b.dataset.ctc) { setModel("ctc"); return; }
+        S.ctc = b.dataset.ctc; ctcUpdate();
+        if (S.model !== "ctc") { S.model = "ctc"; segUpdate(); }
+        year = { key: null, data: [], job: year.job + 1, done: false };
+        dirty = true; startCurve(); drawCurve(); drawYear(); physicsChanged(false);
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#empSeg button"), function (b) {
       b.addEventListener("click", function () {
         // choosing which Starlink is a choice about the optimistic case: show it
@@ -1257,7 +1293,7 @@
       b.addEventListener("click", function () { setModel(b.dataset.model); });
     });
     // The two rows of the counts table switch the model too.
-    [["rowBoley", "boley"], ["rowMini", "mini"], ["rowSl", "sl"]].forEach(function (r) {
+    [["rowBoley", "boley"], ["rowMini", "mini"], ["rowSl", "sl"], ["rowCtc", "ctc"]].forEach(function (r) {
       var row = $(r[0]);
       row.tabIndex = 0; row.setAttribute("role", "button");
       row.title = "Show this case";

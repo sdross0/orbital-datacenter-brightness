@@ -1584,3 +1584,123 @@ apparent brightness". That is the published magnitude and phase function this
 repository has said would collapse its range (Revision 3); the page's notes now
 cite it.
 
+# Revision 15, 17 December 2026: China's CTC-1 and CTC-2 filings beside it
+
+A second comparison beside today's Starlink. Nothing published changes: the
+Starmind and Starlink counts are computed as before, the bytes of
+`docs/data.js` before the new variant are as they were, and the page gives the
+live site's numbers for every existing case (checked at three places and dates).
+
+## 15.1 The filings
+
+CTC-1 (CHN2025-79441, a coordination request) and CTC-2 (CHN2025-79398, advance
+publication), both received by the ITU on 24 December 2025 from China's
+Institute of Radio Spectrum Utilization and Technological Innovation. Each
+package in the ITU's public "as received" database holds an Access database
+whose `orbit` table lists every plane (satellites, perigee and apogee,
+inclination, longitude of the ascending node, a sun-synchronous flag and local
+time) and whose `phase` table gives every satellite's phase in its plane.
+`ctc_filings.py` turns them into `ctc_planes.csv`; `lsm.build_ctc` builds the
+constellation from that.
+
+Each filing: 3,660 planes, 96,714 satellites.
+
+| altitude | planes | satellites |
+|---|---|---|
+| 300 to 400 km | 272 | 9,344 |
+| 400 to 600 km | 554 | 17,894 |
+| 600 to 800 km | 507 | 15,984 |
+| 800 to 1,000 km | 481 | 15,566 |
+| 1,000 to 1,300 km | 482 | 15,906 |
+| 1,300 to 2,000 km | 304 | 9,120 |
+| 2,000 to 10,000 km | 500 | 6,000 |
+| 10,000 to 21,500 km | 560 | 6,900 |
+
+Inclinations run from about 20 to 100 degrees, most at 40, 60, 80, 90 and 100;
+30 satellites to a plane is typical. 520 planes (18,418 satellites) are
+sun-synchronous at 300 to 1,500 km: 235 planes at 10:30, 72 at 13:30 and 169 at
+06:00 or 18:00, the rest at other times.
+
+## 15.2 How they are built
+
+- **The two filings are one design.** CTC-2 matches CTC-1 plane for plane and
+  phase for phase, except for the local time of one sun-synchronous plane.
+  Flown as filed, the satellites of one would sit on those of the other, so
+  CTC-2's are placed half a spacing further along each plane: 193,420
+  satellites in all. Duplicate filings are a common way to secure spectrum;
+  these may be alternatives, in which case the counts here are double.
+- **Planes as filed.** Altitude, inclination, satellites per plane and the
+  phase of each satellite are the filings'. Planes that are not
+  sun-synchronous drift through all local times, so each shell keeps its filed
+  node spacing with a random start, as for the Starmind shells near 30 degrees
+  (Revision 8).
+- **Sun-synchronous planes keep their local time.** The filings give it with
+  type "D", read here as the local time of the descending node, so 10:30 is the
+  usual 10:30 descending orbit of Earth-observation satellites.
+- **Left out:** the two Molniya planes in each filing (600 by 39,700 km, 4
+  satellites), since the propagation here is for circular orbits. Seven other
+  planes are 10 to 20 km from circular and are taken at their mean altitude.
+
+## 15.3 Brightness
+
+The filings say nothing about the satellites' size, shape or surfaces, and no
+operator has said anything about darkening them. They are drawn as bright as
+the Chinese constellation satellites measured so far, at their own size (no
+scaling):
+
+- **Shape:** the phase function measured on Qianfan, a straight line of
+  0.01047 magnitudes per degree of phase angle (Mallama, Cole, Dorreman,
+  Harrington & James 2024, arXiv:2409.20432, their equation 2, from about 65
+  magnitudes at phase angles of 40 to 140 degrees). A Lambertian sphere, the
+  shape of the no-mitigation case, was considered: it is 2.3 magnitudes fainter
+  at 120 than at 30 degrees, against 0.9 measured, and its level would depend
+  on an unknown phase angle at which to anchor the mean.
+- **Level:** the mean magnitude at 1,000 km from Mallama & Cole (2025,
+  arXiv:2507.00107, Table 1), taken at a phase angle of 90 degrees: Qianfan
+  5.24 (1,161 magnitudes) or Guowang 4.21 (455). The choice of 90 degrees moves
+  the level by 0.1 magnitude per 10 degrees.
+- **Caveats.** Both means were measured while the satellites were raising their
+  orbits (Qianfan at 955 km on average, Guowang at 1,053), and Mallama et al.
+  (2025, arXiv:2505.07194) model Qianfan as an Earth-facing diffuse panel. How
+  a satellite holds its attitude in operation can change its brightness by
+  magnitudes. The CTC satellites themselves are unknown.
+
+## 15.4 What it shows
+
+Evening peaks, whole sky, dark site, each case at its own peak:
+
+| latitude | date | today's Starlink | CTC, as Qianfan | CTC, as Guowang | Starmind, optimistic | Starmind, no mitigation |
+|---|---|---|---|---|---|---|
+| 51.5 N | Mar 20 | 25 | 1,201 | 2,956 | 3,982 | 40,625 |
+| 51.5 N | Jun 21 | 18 | 1,696 | 3,077 | 0 | 1,239 |
+| 51.5 N | Dec 21 | 20 | 1,713 | 3,513 | 17,692 | 60,849 |
+| 37.2 N | Mar 20 | 21 | 1,078 | 2,598 | 6,928 | 52,880 |
+| 37.2 N | Jun 21 | 18 | 1,103 | 2,275 | 4,529 | 15,651 |
+| 37.2 N | Dec 21 | 21 | 1,794 | 3,455 | 21,779 | 78,172 |
+| 25.8 N | Mar 20 | 14 | 877 | 2,241 | 13,010 | 57,903 |
+| 25.8 N | Jun 21 | 17 | 850 | 1,889 | 10,589 | 28,334 |
+| 25.8 N | Dec 21 | 15 | 1,374 | 3,064 | 22,956 | 83,006 |
+
+- **Year-round and everywhere.** With planes at every inclination up to 100
+  degrees and altitudes to 21,500 km, the CTC filings fill the evening sky in
+  every season and at every latitude tested, about 1,000 to 3,500 at a time.
+  At 51.5 deg N in June they show 1,700 to 3,100 where the optimistic Starmind
+  case shows none.
+- **Over the IAU limit** (Revision 14), 37.2 deg N, 21 December, 90 minutes
+  after sunset: 4,314 as Qianfan, 9,153 as Guowang.
+- About 13,000 of each filing's satellites are above 2,000 km; at those ranges they are
+  too faint to see and add little to any count.
+
+## 15.5 The interactive version
+
+- **A fourth case on the sky,** "China's CTC filings", beside today's Starlink
+  (`m=ctc`), with a row in the counts table and a line on both charts. A
+  selector chooses Qianfan or Guowang (`c=q`, the default, or `c=g`); the sky,
+  the table and the charts name the choice.
+- **Data.** Variant "ctc", 193,420 satellites in 682 groups, appended to
+  `docs/data.js` by `export_web_data.py --append` with every earlier byte as it
+  was (checked); the file grows from 4.5 to 5.8 MB.
+- **Validation.** `validate_web.py` adds the CTC counts as Qianfan (whole sky,
+  drawn, over the IAU limit) and as Guowang (whole sky): 34 cases, 0
+  mismatches.
+

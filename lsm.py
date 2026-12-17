@@ -353,6 +353,83 @@ def build_starlink(seed=5, path=STARLINK_CSV):
     return out
 
 
+# =====================================================================
+# China's CTC-1 and CTC-2 (December 2026, Revision 15 in ASSUMPTIONS.md).
+#
+# ctc_planes.csv, written by ctc_filings.py from the two ITU filings: every plane
+# with its satellites, altitude, inclination, node longitude, sun-synchronous flag
+# and local time, and each satellite's phase in its plane. The two filings are one
+# design, orbit for orbit and phase for phase; flown literally the satellites of
+# the second would sit on those of the first, so CTC-2's are placed half a spacing
+# further along each plane. Planes that are not sun-synchronous drift through all
+# local times, so each shell (altitude and inclination) keeps its filed node
+# spacing but gets a random start. Sun-synchronous planes keep their filed local
+# time, read as the local time of the descending node (lt_type "D"). The two
+# Molniya planes per filing (600 x 39,700 km, 4 satellites) are left out: the
+# propagation here is for circular orbits. The others are within 10 km of
+# circular and are taken at their mean altitude.
+# =====================================================================
+
+CTC_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctc_planes.csv")
+
+
+def ctc_rows(path=CTC_CSV):
+    import csv
+    with open(path) as f:
+        return list(csv.DictReader(line for line in f if not line.startswith("#")))
+
+
+def _ctc_phases(r):
+    n = int(r["n"])
+    if r["phases"].startswith("step:"):
+        return np.arange(n) * float(r["phases"][5:])
+    return np.array([float(x) for x in r["phases"].split(";")])
+
+
+def build_ctc(seed=5, path=CTC_CSV):
+    """Both CTC filings as a list of constellation dicts, one per shell and
+    satellites per plane, in the format of build_sso. The total is the satellites
+    modeled; count with scale 1."""
+    rng = np.random.default_rng(seed)
+    zc = np.array([0.0, 0.0, 1.0])
+    start, groups = {}, {}
+    for r in ctc_rows(path):
+        peri, apo = float(r["perigee_km"]), float(r["apogee_km"])
+        if apo - peri > 100.0:
+            continue                                  # Molniya
+        alt, inc, n = (peri + apo) / 2.0, float(r["inc"]), int(r["n"])
+        if r["sso"] == "True":
+            lt = r["lt"].zfill(6)
+            t = int(lt[:2]) + int(lt[2:4]) / 60.0 + int(lt[4:]) / 3600.0
+            ltan = t + 12.0 if r["lt_type"] == "D" else t
+            raan = (ltan - 12.0) * 15.0 * DEG
+        else:
+            key = (alt, inc)
+            if key not in start:
+                start[key] = rng.uniform(0.0, 2 * np.pi)
+            raan = start[key] + float(r["node_long"]) * DEG
+        th = _ctc_phases(r) * DEG
+        if r["filing"] == "CTC-2":
+            th = th + np.pi / n                       # half a spacing along the plane
+        g = groups.setdefault((alt, inc, n), dict(node=[], m=[], th0=[]))
+        nd = np.array([np.cos(raan), np.sin(raan), 0.0])
+        h = np.cos(inc * DEG) * zc + np.sin(inc * DEG) * np.cross(zc, nd)
+        g["node"].append(nd)
+        g["m"].append(np.cross(h, nd))
+        g["th0"].append(th)
+    out = []
+    for (alt, inc, n), g in groups.items():
+        node = np.asarray(g["node"])
+        a = np.full(node.shape[0], R_E + alt)
+        out.append(dict(node=node, m=np.asarray(g["m"]), a=a, th0=np.asarray(g["th0"]),
+                        n=np.sqrt(MU / a ** 3), total=node.shape[0] * n))
+    return out
+
+
+CTC_TOTAL = sum(int(r["n"]) for r in ctc_rows()
+                if float(r["apogee_km"]) - float(r["perigee_km"]) <= 100.0)
+
+
 def build_full(relax_deg=10.0, seed=5):
     """All 1,000,000: the sun-synchronous half (build_sso) and the ~30 degree
     half (build_i30), each with its own scale so that each stands for exactly
@@ -430,6 +507,17 @@ for _e in EMPIRICAL.values():
 # own size, unscaled, for every satellite. The Mini is the most numerous type in
 # orbit; the older V1.5 and the new V3 differ (Revision 13).
 EMPIRICAL["sl"] = dict(EMPIRICAL["mini23"], dmag=0.0)
+# China's CTC filings (build_ctc), drawn as the Chinese satellites measured so far, at
+# their own size (no scaling). Shape: the phase function measured on Qianfan, a straight
+# line of 0.01047 mag per degree (Mallama et al. 2024, arXiv:2409.20432, their equation
+# 2, about 65 magnitudes at phase angles 40 to 140 deg). Level: the mean at 1,000 km,
+# taken at a phase angle of 90 deg, from Mallama & Cole 2025 (arXiv:2507.00107,
+# Table 1): Qianfan 5.24 (1,161 magnitudes), Guowang 4.21 (455). Both were measured
+# while the satellites were raising their orbits.
+CTC_SLOPE = 0.01047
+EMPIRICAL["ctcq"] = dict(phase=(5.24 - 90 * CTC_SLOPE, CTC_SLOPE, 0.0), area=None,
+                         lo=40.0, hi=140.0, dmag=0.0)
+EMPIRICAL["ctcg"] = dict(EMPIRICAL["ctcq"], phase=(4.21 - 90 * CTC_SLOPE, CTC_SLOPE, 0.0))
 
 
 def mini_v1000(phi_deg, emp="mini23"):
@@ -466,5 +554,5 @@ def brightness_fn(model):
     "sl" (today's Starlink: the Gen2 Mini measurements at the Mini's own size)."""
     if model == "boley":
         return observe
-    emp = model if model in ("v3", "sl") else "mini23"
+    emp = model if model in ("v3", "sl", "ctcq", "ctcg") else "mini23"
     return lambda *a, **kw: observe_empirical(*a, emp=emp, **kw)

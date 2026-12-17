@@ -9,7 +9,9 @@ count in the app should match what the Python prints for the same inputs.
 
 The mitigated case is checked with both measured models behind it: the Gen2 Mini
 (Mallama et al. 2023, "mini", the default) and Starlink V3 (Mallama et al. 2026, "v3").
-Today's Starlink ("sl", lsm.build_starlink) is checked in every case, and so are the
+Today's Starlink ("sl", lsm.build_starlink) and China's CTC filings ("ctcq", lsm.build_ctc,
+drawn as Qianfan; the Guowang basis is checked through the count beside it) are checked in
+every case, and so are the
 counts brighter than the IAU research limit (sky_view.bright_count) and the other measured model's count,
 which the app's charts draw beside the one shown.
 
@@ -66,6 +68,8 @@ def python_side():
     cons_by_spread, full_by_spread = {}, {}
     sl = L.build_starlink()
     sl_parts = [(sl, L.STARLINK_TOTAL / L.total_of(sl))]
+    ctc = L.build_ctc()
+    ctc_parts = [(ctc, L.CTC_TOTAL / L.total_of(ctc))]
     out = []
     for c in CASES:
         spread = c.get("spread", 10)
@@ -101,7 +105,7 @@ def python_side():
             r["drawn_stars"] = len(star[0])
             r["ring90_" + model] = SV.ring_azimuth(
                 every, y, mo, d, c["lat"], c["mins"], c["dusk"], model, bortle, 90.0)
-        for model, pp in (("boley", parts), ("mini", parts), ("sl", sl_parts)):
+        for model, pp in (("boley", parts), ("mini", parts), ("sl", sl_parts), ("ctcq", ctc_parts)):
             r["iau_" + model] = sum(SV.bright_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                                    c["dusk"], model) for cons, scale in pp)
         r["whole_sl"] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
@@ -109,6 +113,12 @@ def python_side():
         r["drawn_sl"] = sum(len(P.visible_altaz(cons, c["lat"], dec, ra, ref, signed, 90.0,
                                                 bortle, "sl")[0][0]) * scale
                             for cons, scale in sl_parts)
+        for model in ("ctcq", "ctcg"):
+            r["whole_" + model] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
+                                                         c["dusk"], bortle, model) for cons, scale in ctc_parts)
+        r["drawn_ctcq"] = sum(len(P.visible_altaz(cons, c["lat"], dec, ra, ref, signed, 90.0,
+                                                  bortle, "ctcq")[0][0]) * scale
+                              for cons, scale in ctc_parts)
         r["stars"] = SV.star_counts_zenith(c["lat"], dec, ra, ref, signed, bortle)[1]
         r["sun_el"] = float(L.sun_elevation(c["lat"], lst, dec))
         out.append(r)
@@ -124,6 +134,7 @@ vm.runInNewContext(fs.readFileSync(path.join(docs, "data.js"), "utf8"), box);
 const man = box.window.ODC_MANIFEST, buf = ODC.decodeBase64(box.window.ODC_BLOB);
 const stars = ODC.loadStars(man, buf);
 const consBy = {}, fullBy = {}, sl = ODC.loadConstellation(man, buf, "sl");
+const ctc = ODC.loadConstellation(man, buf, "ctc");
 // what the drawn satellites stand for: the second half of the full filing has its own scale
 function drawn(g, e) {
   const m = g.mark >= 0 ? g.mark : g.n;
@@ -141,7 +152,7 @@ for (const r of cases) {
   const art = ODC.BORTLE[c.bortle || 1];
   const opts = { lat: c.lat, lst: r.lst, dec: r.dec, t: 0, art: art, sub: sub, local: true };
   const t0 = Date.now();
-  const e = ODC.withStarlink(ODC.evaluate(cons, opts), sl, opts);
+  const e = ODC.withOthers(ODC.evaluate(cons, opts), sl, ctc, opts);
   const ms = Date.now() - t0;
   const st = ODC.evaluateStars(stars, { lat: c.lat, lst: r.lst, dec: r.dec, raSun: r.ra, art: art });
   // the mitigated case measured on Starlink V3 (Mallama et al. 2026) instead of the Gen2 Mini
@@ -156,7 +167,9 @@ for (const r of cases) {
     i30_v3: e3.parts ? e3.parts.i30.mini : null,
     boley_same: e3.count.boley === e.count.boley,
     whole_sl: e.count.sl, drawn_sl: e.draw.sl.n / 4 * e.slScale,
-    iau_boley: e.overIau.boley, iau_mini: e.overIau.mini, iau_sl: e.overIau.sl,
+    iau_boley: e.overIau.boley, iau_mini: e.overIau.mini, iau_sl: e.overIau.sl, iau_ctcq: e.overIau.ctc,
+    whole_ctcq: e.count.ctc, whole_ctcg: e.ctcEmps.ctcg, drawn_ctcq: e.draw.ctc.n / 4 * e.ctcScale,
+    ctc_same: e.ctcEmps.ctcq === e.count.ctc,
     // the other measured model, counted alongside: must equal its own evaluation
     emps_same: e.emps.mini23 === e.count.mini && e.emps.v3 === e3.count.mini &&
                e3.emps.v3 === e3.count.mini && e3.emps.mini23 === e.count.mini,
@@ -182,7 +195,8 @@ def main():
         js = json.loads(res.stdout)
 
     keys = ("whole_boley", "whole_mini", "whole_v3", "drawn_boley", "drawn_mini", "drawn_v3",
-            "stars", "drawn_stars", "whole_sl", "drawn_sl", "iau_boley", "iau_mini", "iau_sl")
+            "stars", "drawn_stars", "whole_sl", "drawn_sl", "iau_boley", "iau_mini", "iau_sl",
+            "whole_ctcq", "whole_ctcg", "drawn_ctcq", "iau_ctcq")
     worst, bad = 0.0, 0
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
     for p, j in zip(py, js):
@@ -202,6 +216,9 @@ def main():
             tag = ""
         if not j["boley_same"]:
             print("  the no-mitigation count changed with the measured model")
+            bad += 1
+        if not j["ctc_same"]:
+            print("  the CTC count beside the chosen basis differs from it")
             bad += 1
         if not j["emps_same"]:
             print("  the measured models counted alongside differ from their own evaluations")

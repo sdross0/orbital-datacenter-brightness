@@ -42,6 +42,15 @@ moment, depending on the season. The Starlink figure is probably low: on
 later, larger samples of the Mini's brightness it is nearer 30. ASSUMPTIONS.md
 Revisions 13 and 14.
 
+## What about China's constellations?
+
+Choose "China's CTC filings" under "Satellites on the sky". It shows CTC-1 and
+CTC-2, filed with the ITU in December 2025, 193,420 satellites, with every
+orbit as filed. Nothing is published about how bright they would be, so they
+are drawn like the Chinese satellites measured so far (Qianfan or Guowang). At
+mid-northern latitudes that is about 1,000 to 3,500 visible at the evening
+peak, in every season. ASSUMPTIONS.md Revision 15.
+
 ## Musk said the radiator is knife-edge to the Sun. Doesn't that solve it?
 
 Reference is the video you can find at the SpaceX Starmind site: https://www.spacex.com/spacexsi/starmind
