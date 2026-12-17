@@ -22,7 +22,7 @@ different shape.
 ## Which Starlink is it measured on?
 
 Gen2 Mini (Mallama et al. 2023), unless you choose Starlink V3 (Mallama et al.
-2026) under "Brightness model". Gen2 Mini is the default, so every number
+2026) under "Starmind brightness model". Gen2 Mini is the default, so every number
 published before December 12, 2026 is unchanged. SpaceX has said AI1 uses
 scaled-up V3 solar technology, which makes V3 the more relevant measurement, but
 not that AI1 will have V3's optics or attitude control. Scaled to AI1's area the
@@ -33,7 +33,7 @@ ASSUMPTIONS.md.
 
 ## How does this compare with Starlink now?
 
-Choose "Today's Starlink" under "Satellites on the sky". It shows the 11,154
+Tick "Today's Starlink" under "Satellites on the sky". It shows the 11,154
 Starlink satellites in orbit in December 2026, drawn with the measured Gen2
 Mini brightness. From a dark site at mid-northern latitudes about 20 are
 visible across the whole sky at the evening peak, in any month. The Starmind
@@ -44,7 +44,8 @@ Revisions 13 and 14.
 
 ## What about China's constellations?
 
-Choose "China's CTC filings" under "Satellites on the sky". It shows CTC-1 and
+They are on the sky by default, with Starmind; switch either off under
+"Satellites on the sky". The CTC constellation is CTC-1 and
 CTC-2, filed with the ITU in December 2025, 193,420 satellites, with every
 orbit as filed. Nothing is published about how bright they would be, so they
 are drawn like the Chinese satellites measured so far (Qianfan or Guowang). At

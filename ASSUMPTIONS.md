@@ -1630,7 +1630,13 @@ sun-synchronous at 300 to 1,500 km: 235 planes at 10:30, 72 at 13:30 and 169 at
   satellites in all. Duplicate filings are a common way to secure spectrum;
   these may be alternatives, in which case the counts here are double.
 - **Planes as filed.** Altitude, inclination, satellites per plane and the
-  phase of each satellite are the filings'. Planes that are not
+  spacing of the satellites in each plane are the filings'. The filings start
+  every plane at phase 0, a nominal value; taken literally it lined satellites
+  of neighboring planes up (every fourth of a 120-satellite plane beside one of
+  the 30-satellite planes stacked with it at the same local time, which looked
+  like every fourth satellite in a string being brighter). Since the same day
+  each plane starts at a random phase, the same for a plane of CTC-1 and its
+  CTC-2 twin. The counts moved by 0.5 to 4%; the table below is after it. Planes that are not
   sun-synchronous drift through all local times, so each shell keeps its filed
   node spacing with a random start, as for the Starmind shells near 30 degrees
   (Revision 8).
@@ -1671,32 +1677,44 @@ Evening peaks, whole sky, dark site, each case at its own peak:
 
 | latitude | date | today's Starlink | CTC, as Qianfan | CTC, as Guowang | Starmind, optimistic | Starmind, no mitigation |
 |---|---|---|---|---|---|---|
-| 51.5 N | Mar 20 | 25 | 1,201 | 2,956 | 3,982 | 40,625 |
-| 51.5 N | Jun 21 | 18 | 1,696 | 3,077 | 0 | 1,239 |
-| 51.5 N | Dec 21 | 20 | 1,713 | 3,513 | 17,692 | 60,849 |
-| 37.2 N | Mar 20 | 21 | 1,078 | 2,598 | 6,928 | 52,880 |
-| 37.2 N | Jun 21 | 18 | 1,103 | 2,275 | 4,529 | 15,651 |
-| 37.2 N | Dec 21 | 21 | 1,794 | 3,455 | 21,779 | 78,172 |
-| 25.8 N | Mar 20 | 14 | 877 | 2,241 | 13,010 | 57,903 |
-| 25.8 N | Jun 21 | 17 | 850 | 1,889 | 10,589 | 28,334 |
-| 25.8 N | Dec 21 | 15 | 1,374 | 3,064 | 22,956 | 83,006 |
+| 51.5 N | Mar 20 | 25 | 1,194 | 2,961 | 3,982 | 40,625 |
+| 51.5 N | Jun 21 | 18 | 1,654 | 3,196 | 0 | 1,239 |
+| 51.5 N | Dec 21 | 20 | 1,744 | 3,550 | 17,692 | 60,849 |
+| 37.2 N | Mar 20 | 21 | 1,092 | 2,628 | 6,928 | 52,880 |
+| 37.2 N | Jun 21 | 18 | 1,113 | 2,267 | 4,529 | 15,651 |
+| 37.2 N | Dec 21 | 21 | 1,754 | 3,441 | 21,779 | 78,172 |
+| 25.8 N | Mar 20 | 14 | 870 | 2,197 | 13,010 | 57,903 |
+| 25.8 N | Jun 21 | 17 | 865 | 1,918 | 10,589 | 28,334 |
+| 25.8 N | Dec 21 | 15 | 1,336 | 3,078 | 22,956 | 83,006 |
 
 - **Year-round and everywhere.** With planes at every inclination up to 100
   degrees and altitudes to 21,500 km, the CTC filings fill the evening sky in
   every season and at every latitude tested, about 1,000 to 3,500 at a time.
-  At 51.5 deg N in June they show 1,700 to 3,100 where the optimistic Starmind
+  At 51.5 deg N in June they show 1,700 to 3,200 where the optimistic Starmind
   case shows none.
 - **Over the IAU limit** (Revision 14), 37.2 deg N, 21 December, 90 minutes
-  after sunset: 4,314 as Qianfan, 9,153 as Guowang.
+  after sunset: 4,342 as Qianfan, 9,145 as Guowang.
 - About 13,000 of each filing's satellites are above 2,000 km; at those ranges they are
   too faint to see and add little to any count.
 
 ## 15.5 The interactive version
 
-- **A fourth case on the sky,** "China's CTC filings", beside today's Starlink
-  (`m=ctc`), with a row in the counts table and a line on both charts. A
-  selector chooses Qianfan or Guowang (`c=q`, the default, or `c=g`); the sky,
-  the table and the charts name the choice.
+- **Which constellations are on the sky is its own choice,** separate from the
+  brightness models (same day, after the first version mixed the two in one
+  selector): checkboxes for SpaceX's Starmind filing, China's CTC filings and
+  today's Starlink, any combination. **Starmind and CTC together are the
+  default** for a fresh visit. The Starmind brightness model (no mitigation or
+  optimistic, still chosen at random on a first visit) and the CTC brightness
+  (Qianfan, the default, or Guowang) are chosen separately. The counts table
+  keeps one row per constellation and case and highlights those shown; the
+  ratio to the stars, the count in view on the sky and the line under the table
+  add up what is shown. Each row of the table says in small print what its
+  brightness rests on ("measured: Gen2 Mini (2023)" for today's Starlink,
+  "measured: Qianfan (2025)" or Guowang for CTC, "model: Lambertian sphere" for
+  Starmind with no mitigation, "measured: ..., scaled up" for the optimistic
+  case). Links carry `s=` (for example `s=sm.ctc`), `m=` (the
+  Starmind case) and `c=`; links made before this carry no `s=` and open as they
+  were made, with only the case their `m=` names.
 - **Data.** Variant "ctc", 193,420 satellites in 682 groups, appended to
   `docs/data.js` by `export_web_data.py --append` with every earlier byte as it
   was (checked); the file grows from 4.5 to 5.8 MB.
