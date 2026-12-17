@@ -118,7 +118,7 @@
   table.num th { font-size: .78rem; color: var(--dim); font-weight: 400; text-align: right; padding: 0 0 4px;
     border-bottom: 1px solid var(--rule); }
   table.num th:first-child { text-align: left; }
-  table.num td { padding: 2px 0 2px 14px; text-align: right; font-size: .95rem; }
+  table.num td { padding: 2px 0 2px 9px; text-align: right; font-size: .95rem; }
   table.num td:first-child { padding-left: 0; }
   table.num td:first-child { text-align: left; font-size: .86rem; }
   table.num tr.sel td { font-size: 1.28rem; font-weight: 600; }
@@ -130,6 +130,7 @@
   #rowSl:not(.sel):hover td:first-child, #rowCtc:not(.sel):hover td:first-child { text-decoration: underline; }
   #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible, #rowCtc:focus-visible { outline: 1px dotted var(--dim); }
   table.num thead th { vertical-align: bottom; padding-left: 8px; }
+  table.num td:first-child .small { white-space: normal; display: inline-block; line-height: 1.25; }
   table.num td.b7, table.num tr.sel td.b7 { font-size: .82rem; font-weight: 400; opacity: .85; }
   table.num tbody tr:first-child td { padding-top: 5px; }
   #ratio { margin: 8px 0 0; font-size: .95rem; }
@@ -210,9 +211,9 @@
       <table class="num">
         <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
-          <tr id="rowSl" class="c-sl"><td>Today's Starlink</td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr id="rowSl" class="c-sl"><td>Today's Starlink<br><span class="small" id="slTag" style="font-weight:400"></span></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
           <tr id="rowCtc" class="c-ctc"><td>China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
-          <tr id="rowBoley" class="c-boley"><td>Starmind, no mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
+          <tr id="rowBoley" class="c-boley"><td>Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400"></span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
           <tr id="rowMini" class="c-mini"><td>Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
           <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
@@ -515,8 +516,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-17c"></script>
-<script src="physics.js?v=2026-12-17c"></script>
-<script src="app.js?v=2026-12-17c"></script>
+<script src="data.js?v=2026-12-17d"></script>
+<script src="physics.js?v=2026-12-17d"></script>
+<script src="app.js?v=2026-12-17d"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-17c";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-17d";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -666,7 +666,10 @@
     var vc = R.e.draw.ctc ? inViewCount(R.e.draw.ctc, cam, R.e.ctcScale, R.e.ctcScale) : 0;
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
     $("nCtc").textContent = fmt(R.e.count.ctc || 0); $("vCtc").textContent = fmt(vc);
-    $("ctcTag").textContent = "as " + CTC_NAME[S.ctc];
+    // what each row's brightness rests on, in small print under its name
+    $("slTag").textContent = "measured: Gen2 Mini (2023)";
+    $("ctcTag").textContent = "measured: " + CTC_NAME[S.ctc] + " (2025)";
+    $("boleyTag").textContent = "model: Lambertian sphere (Boley 2026)";
     $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
     $("nSl").textContent = fmt(nl); $("vSl").textContent = fmt(vl);
     // over the IAU research limit for its altitude: a night-time measure, so none while the Sun is up
@@ -681,7 +684,7 @@
       $(id).setAttribute("aria-pressed", isShown(m));
     });
     $("vBoley").textContent = fmt(vb); $("vMini").textContent = fmt(vm); $("vStars").textContent = fmt(vs);
-    $("empTag").textContent = "as " + EMP_NAME[S.emp];
+    $("empTag").textContent = "measured: " + EMP_NAME[S.emp] + ", scaled up";
     var em = P.EMPIRICAL[S.emp], out = R.e.miniOut || 0, eo = $("empOut");
     if (isShown("mini") && nm >= 0.5 && out >= 0.5) {
       eo.innerHTML = fmt(out) + " of the " + fmt(nm) + " are at phase angles outside the " + EMP_SHORT[S.emp] +

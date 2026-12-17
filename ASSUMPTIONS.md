@@ -1702,7 +1702,11 @@ Evening peaks, whole sky, dark site, each case at its own peak:
   (Qianfan, the default, or Guowang) are chosen separately. The counts table
   keeps one row per constellation and case and highlights those shown; the
   ratio to the stars, the count in view on the sky and the line under the table
-  add up what is shown. Links carry `s=` (for example `s=sm.ctc`), `m=` (the
+  add up what is shown. Each row of the table says in small print what its
+  brightness rests on ("measured: Gen2 Mini (2023)" for today's Starlink,
+  "measured: Qianfan (2025)" or Guowang for CTC, "model: Lambertian sphere" for
+  Starmind with no mitigation, "measured: ..., scaled up" for the optimistic
+  case). Links carry `s=` (for example `s=sm.ctc`), `m=` (the
   Starmind case) and `c=`; links made before this carry no `s=` and open as they
   were made, with only the case their `m=` names.
 - **Data.** Variant "ctc", 193,420 satellites in 682 groups, appended to
