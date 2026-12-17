@@ -20,7 +20,7 @@
 <style>
   :root {
     --bg: #05070c; --panel: #0a0e16; --rule: #1b2230; --text: #d8e0ec;
-    --dim: #8b97a8; --faint: #5c6778; --boley: #ff9a3c; --mini: #7ab8ff; --sl: #8fd19e;
+    --dim: #8b97a8; --faint: #5c6778; --boley: #ff9a3c; --mini: #7ab8ff; --sl: #8fd19e; --ctc: #d9a0e0;
     --star: #cfd8e8; --accent: #e8eef8;
   }
   * { box-sizing: border-box; }
@@ -104,7 +104,8 @@
   .seg button.on[data-model=mini] { background: var(--mini); }
   .seg button.on[data-emp] { background: var(--mini); }
   .seg button.on[data-model=sl] { background: var(--sl); }
-  #modelSeg { grid-template-columns: 1fr 1fr 1.15fr; }
+  .seg button.on[data-model=ctc], .seg button.on[data-ctc] { background: var(--ctc); }
+  #modelSeg { grid-template-columns: 1fr 1fr; }
   #modelSeg button { white-space: normal; line-height: 1.2; }
   .small { font-size: .8rem; color: var(--dim); }
   .links button { background: none; border: 0; color: var(--mini); padding: 0 6px 0 0; font-size: .8rem; }
@@ -121,11 +122,11 @@
   table.num tr.sel td { font-size: 1.28rem; font-weight: 600; }
   table.num td:first-child { white-space: nowrap; }
   table.num tr.sel td:first-child { font-size: .86rem; font-weight: 600; }
-  .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-sl { color: var(--sl); } .c-star { color: var(--star); }
-  #rowBoley, #rowMini, #rowSl { cursor: pointer; }
+  .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-sl { color: var(--sl); } .c-ctc { color: var(--ctc); } .c-star { color: var(--star); }
+  #rowBoley, #rowMini, #rowSl, #rowCtc { cursor: pointer; }
   #rowBoley:not(.sel):hover td:first-child, #rowMini:not(.sel):hover td:first-child,
-  #rowSl:not(.sel):hover td:first-child { text-decoration: underline; }
-  #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible { outline: 1px dotted var(--dim); }
+  #rowSl:not(.sel):hover td:first-child, #rowCtc:not(.sel):hover td:first-child { text-decoration: underline; }
+  #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible, #rowCtc:focus-visible { outline: 1px dotted var(--dim); }
   table.num thead th { vertical-align: bottom; padding-left: 8px; }
   table.num td.b7, table.num tr.sel td.b7 { font-size: .82rem; font-weight: 400; opacity: .85; }
   table.num tbody tr:first-child td { padding-top: 5px; }
@@ -208,6 +209,7 @@
         <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
           <tr id="rowSl" class="c-sl"><td>Today's Starlink</td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr id="rowCtc" class="c-ctc"><td>China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
           <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
           <tr id="rowMini" class="c-mini"><td>Optimistic mitigation<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
           <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
@@ -285,10 +287,17 @@
       <div class="lab">Satellites on the sky</div>
       <div class="seg" id="modelSeg">
         <button data-model="sl">Today&rsquo;s Starlink</button>
+        <button data-model="ctc">China&rsquo;s CTC filings</button>
         <button data-model="boley">No mitigation</button>
         <button data-model="mini">Optimistic mitigation</button>
       </div>
-      <div class="small" style="margin-top:4px">Today&rsquo;s Starlink is the comparison: the <span id="slN">11,154</span> in orbit now. Of the two brightness models for Starmind, which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="small" style="margin-top:4px">Two comparisons: today&rsquo;s Starlink, the <span id="slN">11,154</span> in orbit now, and China&rsquo;s CTC-1 and CTC-2 filings with the ITU, 193,420 satellites. Of the two brightness models for Starmind, which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="small" style="margin-top:10px">China&rsquo;s filings are drawn as bright as the Chinese satellites measured so far</div>
+      <div class="seg" id="ctcSeg" style="margin-top:4px" aria-label="Measured Chinese satellites the CTC filings are drawn as">
+        <button data-ctc="q">Qianfan (2025)</button>
+        <button data-ctc="g">Guowang (2025)</button>
+      </div>
+      <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
       <div class="small" style="margin-top:10px">Optimistic mitigation scales the measured brightness of</div>
       <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
         <button data-emp="mini23">Gen2 Mini (2023)</button>
@@ -411,6 +420,19 @@
   low: later and larger samples put the Mini's mean brightness 0.5 to 0.7 magnitudes above the 2023 fit used
   here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>), which would
   make about 30 visible at the evening peak where the page shows about 20.</p>
+  <p id="notesCtc"><b>China's CTC filings</b> are CTC-1 and CTC-2, filed with the International
+  Telecommunication Union on 24 December 2025 (CHN2025-79441 and CHN2025-79398, in the ITU's public
+  <a href="https://www.itu.int/ITU-R/space/asreceived/Publication/AsReceived">as-received database</a>), 96,714
+  satellites each in 3,660 orbital planes, from 300 to 21,500 km, at inclinations from 20 to 100 degrees; 18,418
+  of each are sun-synchronous, mostly at 10:30 and 13:30 local time, some dawn-dusk. Every plane and every
+  satellite's place in it is taken from the filings. The two are the same design, orbit for orbit, so the second
+  filing's satellites are placed half a spacing along from the first's. Four Molniya satellites in each are left
+  out. Nothing is published about the satellites' size or surfaces, so they are drawn as bright as the Chinese
+  satellites measured so far, at their own size: the phase function measured on Qianfan (Mallama et al. 2024,
+  <a href="https://arxiv.org/abs/2409.20432">arXiv:2409.20432</a>), at the mean brightness of Qianfan (magnitude
+  5.24 at 1,000 km) or of Guowang (4.21) (Mallama &amp; Cole 2025). Both were measured while the satellites were
+  raising their orbits. Filings with the ITU reserve spectrum and orbits; they are not plans to build, and these
+  two may be alternatives rather than one constellation of 193,420.</p>
   <p id="notesIau"><b>Over the IAU limit</b> counts the satellites above the horizon that are brighter than the
   International Astronomical Union's recommended limit for astronomical research (IAU Centre for the Protection
   of the Dark and Quiet Sky 2024, <a href="https://arxiv.org/abs/2412.08244">arXiv:2412.08244</a>, Box 1):
@@ -486,8 +508,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-14b"></script>
-<script src="physics.js?v=2026-12-14b"></script>
-<script src="app.js?v=2026-12-14b"></script>
+<script src="data.js?v=2026-12-17"></script>
+<script src="physics.js?v=2026-12-17"></script>
+<script src="app.js?v=2026-12-17"></script>
 </body>
 </html>

@@ -7,7 +7,8 @@
 //   "eval"   one instant, opts as physics.evaluate takes them (sub made here from n)
 //   "night"  points of the night curve: { pts: [{ lat, lst, dec, ra, art }] }
 //   "month"  one month of the year strip: { lat, year, month, day, art, emp }
-// Today's Starlink (variant "sl") is added to each of them (physics.withStarlink).
+// Today's Starlink (variant "sl") and the CTC filings (variant "ctc") are added to each of them
+// (physics.withOthers); "month" also carries ctc, the CTC brightness basis.
 // each with { spread, full, n } for the constellation. Messages out: { id, result } or { id, error }.
 self.window = self;
 var v = self.location.search;            // the page's ?v=, so the scripts match the page's
@@ -17,6 +18,7 @@ var P = self.ODC, man = self.ODC_MANIFEST, buf = P.decodeBase64(self.ODC_BLOB);
 self.ODC_BLOB = null;
 var stars = P.loadStars(man, buf), spreads = {}, fulls = {};
 var sl = man.variants.sl ? P.loadConstellation(man, buf, "sl") : null;
+var ctc = man.variants.ctc ? P.loadConstellation(man, buf, "ctc") : null;
 
 function cons(q) {
   var k = String(q.spread);
@@ -42,12 +44,12 @@ self.onmessage = function (ev) {
     var c = cons(q), sub = P.subsample(c, q.n), result, tr = [];
     if (q.kind === "eval") {
       q.opts.sub = sub;
-      result = P.withStarlink(P.evaluate(c, q.opts), sl, q.opts);
+      result = P.withOthers(P.evaluate(c, q.opts), sl, ctc, q.opts);
       tr = transfers(result);
     } else if (q.kind === "night") {
-      result = q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, sl); });
+      result = q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, sl, ctc); });
     } else if (q.kind === "month") {
-      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, sl);
+      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, sl, ctc, q.ctc);
     }
     self.postMessage({ id: q.id, result: result }, tr);
   } catch (err) {

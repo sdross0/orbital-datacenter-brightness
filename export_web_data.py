@@ -26,12 +26,13 @@ docs/data.js the bytes before it are the earlier export's, kept verbatim: a
 re-export on another machine differed from them in 28 bytes, last-bit
 differences in the plane vectors that change no count.
 
-Today's Starlink (lsm.build_starlink, December 2026) is variant "sl", appended
-the same way. `--append-starlink` adds it to the committed docs/data.js, or
-replaces it there, leaving every byte before it as it is.
+Today's Starlink (lsm.build_starlink, December 2026) is variant "sl", and
+China's CTC-1 and CTC-2 filings (lsm.build_ctc) are variant "ctc", appended the
+same way. `--append` adds both to the committed docs/data.js, or replaces them
+there, leaving every byte before them as it is.
 
-    python3 export_web_data.py                    # writes docs/data.js
-    python3 export_web_data.py --append-starlink  # adds today's Starlink only
+    python3 export_web_data.py           # writes docs/data.js
+    python3 export_web_data.py --append  # (re)adds today's Starlink and the CTC filings only
 """
 
 import base64
@@ -48,6 +49,7 @@ SPREADS = (10.0, 30.0)
 LSB = 1e-7                                    # rad per jitter count
 LSB_I30 = 2e-6                                # the same, for the ~30 degree shells
 LSB_SL = 2e-4                                 # today's Starlink: few satellites per plane
+LSB_CTC = 1e-4                                # the CTC filings: phases as filed, some planes unevenly filled
 
 
 def pack_constellation(relax, lsb=LSB, cons=None):
@@ -118,6 +120,7 @@ def main():
           % (format(sum(g["n_planes"] * g["per"] for g in groups), ","), worst))
 
     add_starlink(manifest, add)
+    add_ctc(manifest, add)
 
     blob = b"".join(chunks)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -142,17 +145,28 @@ def add_starlink(manifest, add):
              format(L.STARLINK_TOTAL, ","), worst))
 
 
+def add_ctc(manifest, add):
+    groups, blobs, worst = pack_constellation(None, lsb=LSB_CTC, cons=L.build_ctc(seed=SEED))
+    for g, (pl, jq) in zip(groups, blobs):
+        g["planes_offset"] = add(pl)
+        g["jitter_offset"] = add(jq)
+    manifest["variants"]["ctc"] = {"groups": groups, "lsb": LSB_CTC, "n_real": L.CTC_TOTAL}
+    print("CTC-1 and CTC-2: %s satellites in %d groups, max error %.1e rad"
+          % (format(sum(g["n_planes"] * g["per"] for g in groups), ","), len(groups), worst))
+
+
 def append_starlink():
-    """Add (or replace) variant "sl" at the end of the committed docs/data.js."""
+    """Add (or replace) variants "sl" and "ctc" at the end of the committed docs/data.js."""
     text = open(OUT).read()
     lines = text.split("\n")
     mi = next(i for i, x in enumerate(lines) if x.startswith("window.ODC_MANIFEST = "))
     bi = next(i for i, x in enumerate(lines) if x.startswith("window.ODC_BLOB = "))
     manifest = json.loads(lines[mi][len("window.ODC_MANIFEST = "):-1])
     blob = base64.b64decode(lines[bi][len('window.ODC_BLOB = "'):-2])
-    old = manifest["variants"].pop("sl", None)
-    if old:                                   # cut the old one off: it was the last thing
-        blob = blob[:min(g["planes_offset"] for g in old["groups"])]
+    olds = [manifest["variants"].pop(k, None) for k in ("sl", "ctc")]
+    firsts = [min(g["planes_offset"] for g in o["groups"]) for o in olds if o]
+    if firsts:                                # cut the old ones off: they were the last things
+        blob = blob[:min(firsts)]
     chunks = [blob]
 
     def add(b):
@@ -165,21 +179,24 @@ def append_starlink():
         return off
 
     add_starlink(manifest, add)
+    add_ctc(manifest, add)
     new = b"".join(chunks)
     assert new[:len(blob)] == blob
     lines[mi] = "window.ODC_MANIFEST = %s;" % json.dumps(manifest)
     lines[bi] = "window.ODC_BLOB = \"%s\";" % base64.b64encode(new).decode()
-    if "build_starlink" not in lines[1]:
+    if not any("build_starlink" in x for x in lines[:4]):
         lines.insert(2, "// Today's Starlink (variant sl) from lsm.build_starlink(seed=%d), "
-                        "starlink_shells.csv (CelesTrak elements).\n" % SEED)
-        lines[2] = lines[2].rstrip("\n")
+                        "starlink_shells.csv (CelesTrak elements)." % SEED)
+    if not any("build_ctc" in x for x in lines[:5]):
+        lines.insert(3, "// CTC-1 and CTC-2 (variant ctc) from lsm.build_ctc(seed=%d), "
+                        "ctc_planes.csv (ITU filings)." % SEED)
     open(OUT, "w").write("\n".join(lines))
     print("wrote %s, %.2f MB" % (OUT, os.path.getsize(OUT) / 1e6))
 
 
 if __name__ == "__main__":
     import sys
-    if "--append-starlink" in sys.argv:
+    if "--append" in sys.argv or "--append-starlink" in sys.argv:
         append_starlink()
     else:
         main()

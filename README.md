@@ -332,6 +332,18 @@ Revision 14 has the limit as the IAU states it, and a caution: larger and
 later samples put the Mini's mean 0.5 to 0.7 magnitudes brighter than the 2023
 fit used, so "about 20" is more likely about 30.
 
+## Compared with China's CTC filings
+
+Since December 17, 2026 the app also shows China's CTC-1 and CTC-2
+constellations, filed with the ITU in December 2025: 96,714 satellites each in
+3,660 planes from 300 to 21,500 km, taken plane by plane and satellite by
+satellite from the filings (`ctc_filings.py`, `lsm.build_ctc`). They are drawn
+as bright as the Chinese satellites measured so far, Qianfan or Guowang
+(Mallama et al. 2024; Mallama & Cole 2025). At Blacksburg about 1,100 to 1,800
+are visible at the evening peak as Qianfan, 2,300 to 3,500 as Guowang, in every
+season. Filings are not plans to build, and the two may be alternatives.
+ASSUMPTIONS.md Revision 15.
+
 ## How high in the sky are they?
 
 The commonest objection to these results is that a sun-synchronous ring is seen
@@ -497,6 +509,7 @@ python3 seasonal.py 55          # any latitude
 python3 seasonal.py 37.2 full   # the full filing, ring and shells near 30 degrees
 python3 seasonal.py 37.2 full v3  # the same, the mitigated case scaled from Starlink V3
 python3 starlink_today.py starlink.json  # today's Starlink shells from a CelesTrak element set
+python3 ctc_filings.py csvdir      # China's CTC-1 and CTC-2 planes from the ITU filings
 python3 counts_full.py          # the full filing's evening, ring and shells side by side
 python3 counts_full.py peaks    # the full filing by latitude and season
 python3 raan_sensitivity.py     # how much the plane spread matters
