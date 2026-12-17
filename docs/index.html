@@ -106,6 +106,8 @@
   .seg button.on[data-model=sl] { background: var(--sl); }
   .seg button.on[data-model=ctc], .seg button.on[data-ctc] { background: var(--ctc); }
   #modelSeg { grid-template-columns: 1fr 1fr; }
+  .shows label { display: block; margin: 3px 0; font-size: .9rem; cursor: pointer; }
+  .shows .c-sm { color: var(--text, #e8eef8); }
   #modelSeg button { white-space: normal; line-height: 1.2; }
   .small { font-size: .8rem; color: var(--dim); }
   .links button { background: none; border: 0; color: var(--mini); padding: 0 6px 0 0; font-size: .8rem; }
@@ -210,8 +212,8 @@
         <tbody>
           <tr id="rowSl" class="c-sl"><td>Today's Starlink</td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
           <tr id="rowCtc" class="c-ctc"><td>China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
-          <tr id="rowBoley" class="c-boley"><td>No mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
-          <tr id="rowMini" class="c-mini"><td>Optimistic mitigation<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
+          <tr id="rowBoley" class="c-boley"><td>Starmind, no mitigation</td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
+          <tr id="rowMini" class="c-mini"><td>Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
           <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
       </table>
@@ -285,25 +287,30 @@
     </div>
     <div class="box" id="boxModel">
       <div class="lab">Satellites on the sky</div>
+      <div class="shows">
+        <label class="c-sm"><input type="checkbox" id="show_sm"> SpaceX&rsquo;s Starmind filing <span class="small">(<span id="smN">1,000,000</span>)</span></label>
+        <label class="c-ctc"><input type="checkbox" id="show_ctc"> China&rsquo;s CTC-1 and CTC-2 filings <span class="small">(193,420)</span></label>
+        <label class="c-sl"><input type="checkbox" id="show_sl"> Today&rsquo;s Starlink <span class="small">(<span id="slN">11,154</span> in orbit)</span></label>
+      </div>
+      <div class="lab" style="margin-top:12px">Starmind brightness model</div>
       <div class="seg" id="modelSeg">
-        <button data-model="sl">Today&rsquo;s Starlink</button>
-        <button data-model="ctc">China&rsquo;s CTC filings</button>
         <button data-model="boley">No mitigation</button>
         <button data-model="mini">Optimistic mitigation</button>
       </div>
-      <div class="small" style="margin-top:4px">Two comparisons: today&rsquo;s Starlink, the <span id="slN">11,154</span> in orbit now, and China&rsquo;s CTC-1 and CTC-2 filings with the ITU, 193,420 satellites. Of the two brightness models for Starmind, which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
-      <div class="small" style="margin-top:10px">China&rsquo;s filings are drawn as bright as the Chinese satellites measured so far</div>
-      <div class="seg" id="ctcSeg" style="margin-top:4px" aria-label="Measured Chinese satellites the CTC filings are drawn as">
-        <button data-ctc="q">Qianfan (2025)</button>
-        <button data-ctc="g">Guowang (2025)</button>
-      </div>
-      <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
+      <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
       <div class="small" style="margin-top:10px">Optimistic mitigation scales the measured brightness of</div>
       <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
         <button data-emp="mini23">Gen2 Mini (2023)</button>
         <button data-emp="v3">Starlink V3 (2026)</button>
       </div>
       <div class="small" style="margin-top:4px">Gen2 Mini is the default, as published. Each is scaled to AI1&rsquo;s 1,000&nbsp;m&sup2;; neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
+      <div class="lab" style="margin-top:12px">CTC brightness</div>
+      <div class="small">China&rsquo;s filings are drawn as bright as the Chinese satellites measured so far</div>
+      <div class="seg" id="ctcSeg" style="margin-top:4px" aria-label="Measured Chinese satellites the CTC filings are drawn as">
+        <button data-ctc="q">Qianfan (2025)</button>
+        <button data-ctc="g">Guowang (2025)</button>
+      </div>
+      <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
     </div>
@@ -508,8 +515,8 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-17"></script>
-<script src="physics.js?v=2026-12-17"></script>
-<script src="app.js?v=2026-12-17"></script>
+<script src="data.js?v=2026-12-17c"></script>
+<script src="physics.js?v=2026-12-17c"></script>
+<script src="app.js?v=2026-12-17c"></script>
 </body>
 </html>

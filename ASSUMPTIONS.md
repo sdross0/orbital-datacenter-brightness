@@ -1693,10 +1693,18 @@ Evening peaks, whole sky, dark site, each case at its own peak:
 
 ## 15.5 The interactive version
 
-- **A fourth case on the sky,** "China's CTC filings", beside today's Starlink
-  (`m=ctc`), with a row in the counts table and a line on both charts. A
-  selector chooses Qianfan or Guowang (`c=q`, the default, or `c=g`); the sky,
-  the table and the charts name the choice.
+- **Which constellations are on the sky is its own choice,** separate from the
+  brightness models (same day, after the first version mixed the two in one
+  selector): checkboxes for SpaceX's Starmind filing, China's CTC filings and
+  today's Starlink, any combination. **Starmind and CTC together are the
+  default** for a fresh visit. The Starmind brightness model (no mitigation or
+  optimistic, still chosen at random on a first visit) and the CTC brightness
+  (Qianfan, the default, or Guowang) are chosen separately. The counts table
+  keeps one row per constellation and case and highlights those shown; the
+  ratio to the stars, the count in view on the sky and the line under the table
+  add up what is shown. Links carry `s=` (for example `s=sm.ctc`), `m=` (the
+  Starmind case) and `c=`; links made before this carry no `s=` and open as they
+  were made, with only the case their `m=` names.
 - **Data.** Variant "ctc", 193,420 satellites in 682 groups, appended to
   `docs/data.js` by `export_web_data.py --append` with every earlier byte as it
   was (checked); the file grows from 4.5 to 5.8 MB.

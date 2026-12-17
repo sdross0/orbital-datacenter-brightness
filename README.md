@@ -342,7 +342,8 @@ as bright as the Chinese satellites measured so far, Qianfan or Guowang
 (Mallama et al. 2024; Mallama & Cole 2025). At Blacksburg about 1,100 to 1,800
 are visible at the evening peak as Qianfan, 2,300 to 3,500 as Guowang, in every
 season. Filings are not plans to build, and the two may be alternatives.
-ASSUMPTIONS.md Revision 15.
+The app shows Starmind and the CTC filings on the same sky by default; each
+constellation can be switched on or off. ASSUMPTIONS.md Revision 15.
 
 ## How high in the sky are they?
 
