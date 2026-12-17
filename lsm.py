@@ -361,7 +361,11 @@ def build_starlink(seed=5, path=STARLINK_CSV):
 # and local time, and each satellite's phase in its plane. The two filings are one
 # design, orbit for orbit and phase for phase; flown literally the satellites of
 # the second would sit on those of the first, so CTC-2's are placed half a spacing
-# further along each plane. Planes that are not sun-synchronous drift through all
+# further along each plane. The filings start every plane at phase 0, a nominal
+# value: taken literally it lines up satellites of neighboring planes (for one,
+# every fourth of a 120-satellite plane with those of the 30-satellite planes
+# stacked beside it), so each plane keeps its filed spacing but starts at a random
+# phase (December 17, 2026), the same for a plane of CTC-1 and its CTC-2 twin. Planes that are not sun-synchronous drift through all
 # local times, so each shell (altitude and inclination) keeps its filed node
 # spacing but gets a random start. Sun-synchronous planes keep their filed local
 # time, read as the local time of the descending node (lt_type "D"). The two
@@ -391,8 +395,9 @@ def build_ctc(seed=5, path=CTC_CSV):
     satellites per plane, in the format of build_sso. The total is the satellites
     modeled; count with scale 1."""
     rng = np.random.default_rng(seed)
+    rng_ph = np.random.default_rng(seed + 1)          # starting phases, one per CTC-1 plane
     zc = np.array([0.0, 0.0, 1.0])
-    start, groups = {}, {}
+    start, groups, phase0 = {}, {}, {}
     for r in ctc_rows(path):
         peri, apo = float(r["perigee_km"]), float(r["apogee_km"])
         if apo - peri > 100.0:
@@ -409,6 +414,10 @@ def build_ctc(seed=5, path=CTC_CSV):
                 start[key] = rng.uniform(0.0, 2 * np.pi)
             raan = start[key] + float(r["node_long"]) * DEG
         th = _ctc_phases(r) * DEG
+        pid = int(r["plane"])
+        if pid not in phase0:
+            phase0[pid] = rng_ph.uniform(0.0, 2 * np.pi)
+        th = th + phase0[pid]
         if r["filing"] == "CTC-2":
             th = th + np.pi / n                       # half a spacing along the plane
         g = groups.setdefault((alt, inc, n), dict(node=[], m=[], th0=[]))
