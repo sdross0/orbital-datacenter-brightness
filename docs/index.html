@@ -61,6 +61,8 @@
     #boxWhen .lab { display: none; }
     #skyButtons button { font-size: .78rem; padding: 4px 8px; }
   }
+  #chipPhone { display: none; }
+  #skyButtons .short { display: none; }
   #skyButtons { position: absolute; bottom: 10px; right: 10px; left: 10px; display: flex; gap: 6px;
     justify-content: flex-end; flex-wrap: wrap; pointer-events: none; }
   /* glints on: the button that turns to them glows until it is first used */
@@ -70,6 +72,18 @@
   @media (prefers-reduced-motion: reduce) {
     #btnAntiSky.cue { animation: none; box-shadow: 0 0 8px 2px rgba(255, 217, 138, .45); } }
   #skyButtons button { pointer-events: auto; }
+  /* phones: one short caption on the sky; the buttons under it, off the horizon */
+  @media (max-width: 640px) {
+    #chipWhen, #chipView { display: none; }
+    #chipPhone { display: block; top: 8px; left: 8px; max-width: calc(100% - 16px); font-size: .74rem; line-height: 1.35;
+      background: rgba(5, 8, 14, .5); border-radius: 4px; padding: 3px 6px; }
+    #skywrap { overflow: visible; margin-bottom: 42px; }
+    #sky, #overlay { border-radius: 6px; }
+    #skyButtons { bottom: -38px; left: 0; right: 0; flex-wrap: nowrap; }
+    #skywrap:fullscreen #skyButtons { bottom: 10px; left: 10px; right: 10px; }
+    #skyButtons .long { display: none; } #skyButtons .short { display: inline; }
+  }
+  #btnMoon[aria-pressed="true"] { border-color: #e9dfb8; color: #f3ecd2; }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
     border-radius: 6px; color: var(--text); display: none; pointer-events: none; }
@@ -173,10 +187,12 @@
       <div class="chip" id="chipWhen"></div>
       <div class="chip" id="chipView"></div>
       <div class="chip" id="chipCursor"></div>
+      <div class="chip" id="chipPhone"></div>
       <div id="msg"></div>
       <div id="skyButtons">
-        <button id="btnAntiSky" title="Turn to where glints flash: low in the sky opposite the Sun" style="display:none">Look opposite the Sun</button>
-        <button id="btnAim" title="Turn to the fullest part of the sky at this moment">Aim at densest sky</button>
+        <button id="btnAntiSky" title="Turn to where glints flash: low in the sky opposite the Sun" style="display:none"><span class="long">Look opposite the Sun</span><span class="short">Opposite the Sun</span></button>
+        <button id="btnMoon" title="Show the Moon where it is at this moment, and the light it adds to the sky" aria-pressed="false"><span class="long">Show the Moon</span><span class="short">Moon: off</span></button>
+        <button id="btnAim" title="Turn to the fullest part of the sky at this moment"><span class="long">Aim at densest sky</span><span class="short">Densest sky</span></button>
         <button id="btnFull" title="Fullscreen">Fullscreen</button>
       </div>
     </div>
@@ -292,6 +308,7 @@
         <label class="c-sm"><input type="checkbox" id="show_sm"> SpaceX&rsquo;s Starmind filing <span class="small">(<span id="smN">1,000,000</span>)</span></label>
         <label class="c-ctc"><input type="checkbox" id="show_ctc"> China&rsquo;s CTC-1 and CTC-2 filings <span class="small">(193,420)</span></label>
         <label class="c-sl"><input type="checkbox" id="show_sl"> Today&rsquo;s Starlink <span class="small">(<span id="slN">11,154</span> in orbit)</span></label>
+        <label class="c-sl small" style="margin-left:22px"><input type="checkbox" id="sltOn"> by satellite type <span class="small">(Gen1 brighter, with scatter)</span></label>
       </div>
       <div class="lab" style="margin-top:12px">Starmind brightness model</div>
       <div class="seg" id="modelSeg">
@@ -304,7 +321,7 @@
         <button data-emp="mini23">Gen2 Mini (2023)</button>
         <button data-emp="v3">Starlink V3 (2026)</button>
       </div>
-      <div class="small" style="margin-top:4px">Gen2 Mini is the default, as published. Each is scaled to AI1&rsquo;s 1,000&nbsp;m&sup2;; neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
+      <div class="small" style="margin-top:4px">V3 is the default, since SpaceX has said AI1 uses scaled-up V3 solar technology; links made before December 12, 2026 open with Gen2 Mini, as published. Each is scaled to AI1&rsquo;s 1,000&nbsp;m&sup2;; neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
       <div class="lab" style="margin-top:12px">CTC brightness</div>
       <div class="small">China&rsquo;s filings are drawn as bright as the Chinese satellites measured so far</div>
       <div class="seg" id="ctcSeg" style="margin-top:4px" aria-label="Measured Chinese satellites the CTC filings are drawn as">
@@ -314,6 +331,12 @@
       <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
+      <div class="lab" style="margin-top:12px">Moon</div>
+      <label class="small"><input type="checkbox" id="moonOn"> Show the Moon and its light on the sky</label>
+      <div class="small" id="moonInfo" style="margin-top:2px"></div>
+      <div class="small" style="margin-top:4px">Off unless chosen: the published numbers are for a sky with no Moon
+        up. On, the Moon is where it is for this date and time and brightens the sky as measured, so fewer
+        faint satellites and stars show (<a href="#notesMoon">notes</a>).</div>
     </div>
     <div class="box" id="boxGlint">
       <div class="lab">Glints from the solar arrays <span class="small">(trial)</span></div>
@@ -405,8 +428,9 @@
   <p id="notesEmp"><b>Gen2 Mini or V3.</b> Since 12 December 2026 the optimistic case can instead be scaled
   from Starlink V3, measured on the first Starship batch (Mallama et al. 2026,
   <a href="https://arxiv.org/abs/2612.15623">arXiv:2612.15623</a>; 118 magnitudes at phase angles from 11 to
-  138 degrees). Gen2 Mini stays the default, so every number published before then is unchanged; a link
-  carries the choice (<code>e=v3</code>), and the sky and the charts name the one shown. Scaled to
+  138 degrees). Gen2 Mini was the default until December 2026 and every number published before then uses it;
+  V3 is now the default. A link carries the choice (<code>e=v3</code> or <code>e=mini23</code>), links made
+  before 12 December 2026 open with Gen2 Mini as they were made, and the sky and the charts name the one shown. Scaled to
   1,000 m<sup>2</sup>, the two have nearly the same mean brightness (magnitude 5.01 from the Mini's 2026 mean,
   5.02 from V3's), but their phase functions differ: per unit area V3 is fainter with the Sun behind the
   observer (2.6 magnitudes at a phase angle of 20 degrees) and brighter at 100 to 140 degrees (0.5 to 0.8
@@ -428,6 +452,13 @@
   low: later and larger samples put the Mini's mean brightness 0.5 to 0.7 magnitudes above the 2023 fit used
   here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>), which would
   make about 30 visible at the evening peak where the page shows about 20.</p>
+  <p id="notesSlt"><b>Today's Starlink by satellite type</b> (an option, off unless chosen). Each satellite
+  is drawn as its type, from its launch (GCAT, J. McDowell) matched to the shells: the first-generation
+  Original, VisorSat and v1.5 satellites (29% of the fleet) brighter than the Mini by 1.79, 0.87 and 1.53
+  magnitudes, the means at 1000&nbsp;km in Mallama et al. (2023), and the Minis, optimized Minis and
+  direct-to-cell satellites on the Mini's curve. Each satellite is also given its own fixed offset from the
+  curve, drawn from the scatter of the 2023 measurements about it (0.59 magnitudes), since a satellite at
+  the edge of visibility is seen when it happens to be brighter than the mean. Both raise the count.</p>
   <p id="notesCtc"><b>China's CTC filings</b> are CTC-1 and CTC-2, filed with the International
   Telecommunication Union on 24 December 2025 (CHN2025-79441 and CHN2025-79398, in the ITU's public
   <a href="https://www.itu.int/ITU-R/space/asreceived/Publication/AsReceived">as-received database</a>), 96,714
@@ -484,9 +515,33 @@
   seconds and all you would see is flicker; any one moment of it is statistically the same sky. While
   playing, the speed is shown in the corner of the sky, so a screen recording carries it.</p>
   <p><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
-  longitude. The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
+  longitude (the Moon is the exception: see below). The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
   in its dark-sky parks), city centers at 8, the brightest class here. Any city at the same latitude sees the same
   sky.</p>
+  <p id="notesMoon"><b>The Moon.</b> Off unless chosen; every number published before December 2026 is for a sky
+  with no Moon up. On, the Moon is placed by the series in Meeus's <i>Astronomical Algorithms</i> (1998, chapter 47),
+  which puts it within about 0.1&deg; of where the JPL ephemeris has it from the ground. How much it brightens the sky
+  comes from <a href="https://ui.adsabs.harvard.edu/abs/1991PASP..103.1033K">Krisciunas &amp; Schaefer (1991)</a>,
+  the model in common use, fitted to measurements on Mauna Kea and good to about 8 to 23% by their account. Mauna Kea's
+  air holds unusually little dust and haze, and the glow they scatter around the Moon is the part that varies most
+  from place to place: it was found about ten times stronger at Timau in Indonesia
+  (<a href="https://arxiv.org/abs/2211.08918">Priyatikanto et al., 2022</a>) and taken ten times stronger for Paranal
+  in Chile (<a href="https://arxiv.org/abs/1205.2003">Noll et al. 2012</a>). It is taken ten times stronger here,
+  which spreads the Moon's glow over tens of degrees, as most people see it. The model is
+  applied with the extinction used everywhere else here, 0.15 magnitude per airmass. Within 10&deg; of the Moon the
+  paper also gives a steeper form; it is not used, since with the stronger glow it would only add a bright spot
+  within 2&deg; of the Moon, which a smooth forward-scattering law for haze
+  (<a href="https://arxiv.org/abs/2205.07773">Winkler 2022</a>) does not have. The Moon's light is added to the sky at
+  each satellite and star: the counts take the moonless sky at the zenith, as always, plus the Moon's light at the
+  object's own place, so with the Moon down they are exactly the numbers without it. Satellites are not brightened
+  by moonlight, which is about 400,000 times fainter than sunlight. The year strip stays without the Moon, which
+  would make it swing with the month. This app has no longitude, so the Moon is placed for the chosen sun time at
+  longitude 0. It moves about half a degree an hour against the stars, so elsewhere it can be a few degrees from
+  where it is drawn (up to about 6&deg; on the far side of the world), and its lit fraction a few percent. The Moon
+  drawn is NASA's Lunar Reconnaissance Orbiter map (Scientific Visualization Studio, CGI Moon Kit), at its true size,
+  lit from the Sun and turned by the IAU rotation model, so its tilt and librations are those seen from this
+  latitude. At the widest views it is a few pixels across. How bright it looks on screen is a drawing, not a
+  measurement.</p>
   <p><b>Glints (trial).</b> The two models treat each satellite as a dull average. A flat solar array is also a
   mirror. Facing the Sun exactly, it sends sunlight straight back toward the Sun, where no one on the night side
   can see it. A small pointing error lets the reflection land on the ground as a flash a few seconds long. Each
@@ -517,8 +572,9 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-17e"></script>
-<script src="physics.js?v=2026-12-17e"></script>
-<script src="app.js?v=2026-12-17e"></script>
+<script src="data.js?v=2026-12-21a"></script>
+<script src="physics.js?v=2026-12-21a"></script>
+<script src="moonmap.js?v=2026-12-21a"></script>
+<script src="app.js?v=2026-12-21a"></script>
 </body>
 </html>

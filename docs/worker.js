@@ -49,7 +49,7 @@ self.onmessage = function (ev) {
     } else if (q.kind === "night") {
       result = q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, sl, ctc); });
     } else if (q.kind === "month") {
-      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, sl, ctc, q.ctc);
+      result = P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, sl, ctc, q.ctc, q.slt);
     }
     self.postMessage({ id: q.id, result: result }, tr);
   } catch (err) {
