@@ -322,8 +322,8 @@ Since December 13, 2026 the app shows today's Starlink as well: the 11,154
 satellites in CelesTrak's element set of 12 December 2026, in shells built from
 their inclinations and altitudes, each drawn at its own size with the Gen2 Mini
 measurements, and since December 21, 2026 shifted by its type (the first-generation
-satellites brighter, each satellite with its own scatter; ASSUMPTIONS.md
-Revision 16). At Blacksburg at the evening peak, 26 to 46 of them are visible
+and direct-to-cell satellites brighter, each satellite with its own scatter; ASSUMPTIONS.md
+Revisions 16 and 19). At Blacksburg at the evening peak, 27 to 48 of them are visible
 across the whole sky, by month (11 to 22 drawn all as Minis, as before December
 21), against 4,000 to 22,000 for the optimistic
 Starmind case and 16,000 to 79,000 with no mitigation. The counts table also

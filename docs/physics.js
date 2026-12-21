@@ -57,8 +57,8 @@
   // magnitude, whatever the sky's brightness (sky_view.bright_count).
   // Today's Starlink by satellite type (option S.slt, opts.slt; starlink_types.py, December 2026).
   // Off by default: every Starlink is drawn as a mitigated Gen2 Mini (Revision 13). With it on,
-  // each satellite is one of Gen1 Original, Gen1 VisorSat, Gen1 Post-VisorSat (v1.5) or Gen2
-  // (Mini, optimized Mini, direct-to-cell: all on the Mini curve), by the share of each type in
+  // each satellite is one of Gen1 Original, Gen1 VisorSat, Gen1 Post-VisorSat (v1.5), Gen2
+  // (Mini and optimized Mini, on the Mini curve) or direct-to-cell (below), by the share of each in
   // its shell (GCAT bus and launch date, CelesTrak elements of 20 December 2026), and brighter
   // than the Mini curve by Mallama et al. (2023, arXiv:2306.06657) Table 3: means at 1,000 km of
   // 6.08, 7.00 and 6.34 against 7.87. On top, each satellite has its own offset from a normal
@@ -67,6 +67,22 @@
   // order, one group each), the cumulative shares of Original, VisorSat and Post-VisorSat.
   var SL_DMAG = [7.87 - 6.08, 7.87 - 7.00, 7.87 - 6.34, 0.0], SL_SIGMA = 0.59;
   var SL_TYPES_CUM = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.1801,0,0,0,0,0,0.1801,0,0,0,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.4286,0,0,0.4545,0,0,0.8824,0,0,0.5556,0,0,0,0,0,0,0,0,0.1111,0,0,0,0,0,0,0,0,0,0,0,0.1952,0,0,1,0,0,0,0,0,0,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,1,1,1,0.1429,0.2143,1,0,0.3333,0.8333,0.4,0.4,1,0.2,0.4,1,0.2,0.4,0.9333,0.25,0.5833,0.9166,0.0769,0.3846,0.6923,0.1538,0.4615,0.4615,0.1667,0.6667,0.9167,0.3514,0.7838,0.946,0.2464,0.6522,0.971,0.0348,0.1043,0.1792,0.0721,0.5406,0.982,0,0.5188,0.9925,0.0085,0.2051,0.9914,0.0615,0.4923,0.9538,0,0.7759,0.9483,0.1852,0.5185,0.8889,0.1176,0.647,0.8823,0.0455,0.7955,1,0.0526,0.5789,0.7894,0.0092,0.3303,0.9725,0,0.0006,0.2394,0.0045,0.009,0.3081,0.1667,0.1667,1,0.5,0.5,1,0.0769,0.3077,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.495,0,0,0.495,0,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.495,0,0,1,0,0,1,0,0,0.6,0,0,1,0,0,0.4427,0,0,0.495,0,0,0.495,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.75,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0.0007,0.1377,0,0.0007,0.1377,0,0.0007,0.1377,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,1,1,0,1,1,0,1,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0.0007,0.1377,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,1,0,0,0,0,0,0];
+  // Direct-to-cell satellites have a measured curve of their own: Mallama et al. (2025,
+  // arXiv:2502.03651) Table 1, "DTC Late", their brightness since SpaceX began dimming them, V at
+  // 1,000 km. The points of its Fig. 3 lie in two groups, most near the Minis and about one in eight
+  // two or more magnitudes brighter than the curve, so each satellite's offset from the curve is one
+  // of 20 equally likely values read from those points (magnitudes, ASSUMPTIONS.md Revision 19),
+  // not a normal deviate. SL_DTC: their share of each shell.
+  var DTC_PHASE = [3.365, 0.06376, -1.716e-4, -1.139e-6];
+  var DTC_RES = [-3, -2.54, -2.01, -1.19, -0.76, -0.46, -0.23, -0.09, 0.11, 0.24, 0.38, 0.46, 0.56, 0.65, 0.73, 0.8, 0.96, 1.13, 1.29, 1.7];
+  var SL_DTC = [0,0,0,0,0,0.091,0,0.091,0,0,0,0,0,0,0.982,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0632,0.0632,0.0632,0.0632,0,0,0,0,0,0,0,0,0,0.0417,0.027,0.0145,0.8182,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  function slIsDtc(gi, id) {
+    return SL_DTC[gi] > 0 && (hash32(3 * id + 0x2545F491) + 0.5) / 4294967296 >= 1 - SL_DTC[gi];
+  }
+  function dtcMag(pd, id) {          // V at 1,000 km, no extinction
+    return DTC_PHASE[0] + pd * (DTC_PHASE[1] + pd * (DTC_PHASE[2] + pd * DTC_PHASE[3])) +
+      DTC_RES[Math.floor((hash32(3 * id + 0x71C9A2D5) + 0.5) / 4294967296 * DTC_RES.length)];
+  }
   function slOffset(gi, id) {
     // brighter than the Mini curve by this many mag: the satellite's type, then its own scatter
     var u = (hash32(3 * id + 0x2545F491) + 0.5) / 4294967296, b = gi * 3, j = 3;
@@ -664,7 +680,11 @@
           var VM = c0M + c1M * pd + c2M * pd * pd - dM + lg + kx;
           var VA = pA[0] + pA[1] * pd + pA[2] * pd * pd - dA + lg + kx;
           var VV = pV[0] + pV[1] * pd + pV[2] * pd * pd - dV + lg + kx;
-          if (slt) { var dT = slOffset(gi, idBase + p * per + k); VM -= dT; VA -= dT; VV -= dT; }
+          if (slt) {
+            var idT = idBase + p * per + k;
+            if (slIsDtc(gi, idT)) VM = VA = VV = dtcMag(pd, idT) + lg + kx;
+            else { var dT = slOffset(gi, idT); VM -= dT; VA -= dT; VV -= dT; }
+          }
           // moonlight only lowers the limit: a satellite fainter than the moonless one is not
           // counted either way, so the Moon's sky is computed only where it can matter
           var vls = vl, vMoon = Infinity, mDone = false;

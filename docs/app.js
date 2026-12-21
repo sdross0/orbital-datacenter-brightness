@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-21h";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-21i";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -878,7 +878,7 @@
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
     put("nCtc", "textContent", fmt(R.e.count.ctc || 0)); put("vCtc", "textContent", fmt(vc));
     // what each row's brightness rests on, in small print under its name
-    put("slTag", "textContent", S.slt ? "measured (2023)" : "measured: Gen2 Mini (2023)");
+    put("slTag", "textContent", S.slt ? "measured (2023, 2025)" : "measured: Gen2 Mini (2023)");
     put("ctcTag", "textContent", "measured: " + CTC_NAME[S.ctc] + " (2025)");
     put("boleyTag", "textContent", "model: Lambertian sphere (Boley 2026)");
     put("nBoley", "textContent", fmt(nb)); put("nMini", "textContent", fmt(nm)); put("nStars", "textContent", fmt(ns));

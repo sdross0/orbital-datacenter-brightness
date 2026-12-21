@@ -1751,8 +1751,10 @@ are in `docs/physics.js` (`SL_TYPES_CUM`).
 Mallama et al. (2023, arXiv:2306.06657) Table 3, means at 1000 km: Mini 7.87,
 Original 6.08, VisorSat 7.00, v1.5 6.34. The first-generation types are drawn
 on the Mini's phase curve brightened by the difference (1.79, 0.87, 1.53
-magnitudes); the Minis, optimized Minis and direct-to-cell satellites on the
-curve itself, since no separate measurements are published for the last two.
+magnitudes); the Minis and optimized Minis on the curve itself. (Until version
+2026-12-21i the direct-to-cell satellites were on it too, and this section said
+that no measurements of them were published. That was wrong: see Revision 19,
+which also updates the "by type" row below.)
 Each satellite also has a fixed offset drawn from a normal distribution of
 0.59 magnitudes, the scatter of the paper's Figure 5 points (digitized, 58 of
 about 77) about its fit: near the limit of visibility the satellites seen are
@@ -1820,3 +1822,40 @@ hills for points higher than 1.6 degrees, which the hills never reach (their
 highest point is 1.37 degrees): the counts are the same to the satellite, in
 about a third of the time, and on a phone the moving sky no longer drops a
 frame each time they are refreshed.
+
+# Revision 19, 21 December 2026: direct-to-cell Starlinks have their own curve
+
+A correction to Revision 16, which drew the direct-to-cell satellites (5.6% of
+the fleet) as ordinary Minis and said that no measurements of them were
+published. Two papers have them. Mallama et al. (2024, arXiv:2407.03092) found
+them 4.9 times brighter than the other Minis at a common distance, before SpaceX
+began dimming them. Mallama, Cole, Respler & Harrington (2025, arXiv:2502.03651),
+from 551 observations of July to December 2024, found them 2.0 times brighter
+after it. The app now uses the second.
+
+- **Curve.** Table 1, "DTC Late": V at 1,000 km = 3.365 + 0.06376 phi
+  - 1.716e-4 phi^2 - 1.139e-6 phi^3, phi the phase angle in degrees, measured
+  from about 19 to 155 degrees and extrapolated outside.
+- **Scatter.** The observations in the paper's Figure 3 lie in two groups: most
+  near the Minis, and a smaller one near magnitude 4, which the authors suggest
+  are satellites out of their dimming attitude while they hold their low orbits.
+  About one in eight is two or more magnitudes brighter than the curve. A normal
+  distribution would miss that, so each satellite's offset is one of 20 equally
+  likely values, the 2.5th to 97.5th percentiles of the points about the curve.
+  466 points could be read off the figure, where some of the 551 overlap; their
+  mean and standard deviation, 6.39 and 1.36, compare with 6.47 and 1.32 in the
+  paper. In the app a satellite keeps its offset; a real one would change with
+  its attitude.
+- **Shares.** `SL_DTC` in `docs/physics.js`, from `starlink_types.csv` as before.
+- **Effect.** Evening peak of today's Starlink by type, whole sky, 37.2 degrees
+  N, dark site, 21st of each month of 2026:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Revision 16 | 36 | 43 | 46 | 32 | 26 | 32 | 26 | 33 | 45 | 45 | 37 | 34 |
+| now | 36 | 45 | 48 | 37 | 27 | 34 | 27 | 38 | 47 | 47 | 37 | 36 |
+
+  The Starmind and CTC counts do not change, nor does today's Starlink with "by
+  satellite type" off, which every count published before 21 December used. Links
+  with `st=1` made earlier on 21 December open with the corrected brightness.
+- **Validation.** `validate_web.py`: 0 mismatches (option off, as before).
