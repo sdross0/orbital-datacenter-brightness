@@ -22,7 +22,7 @@ different shape.
 ## Which Starlink is it measured on?
 
 Starlink V3 (Mallama et al. 2026), unless you choose Gen2 Mini (Mallama et al.
-2023) under "Starmind brightness model". Gen2 Mini was the default until December
+2023) under "Starmind, optimistic" in the panel. Gen2 Mini was the default until December
 2026, and every number published before December 12, 2026 uses it; links made
 before then still open with it. SpaceX has said AI1 uses
 scaled-up V3 solar technology, which makes V3 the more relevant measurement, but
@@ -34,19 +34,21 @@ ASSUMPTIONS.md.
 
 ## How does this compare with Starlink now?
 
-Tick "Today's Starlink" under "Satellites on the sky". It shows the 11,154
-Starlink satellites in orbit in December 2026, drawn with the measured Gen2
-Mini brightness. From a dark site at mid-northern latitudes about 20 are
-visible across the whole sky at the evening peak, in any month. The Starmind
+"Today's Starlink" is on the sky by default (its checkbox in the counts table). It
+shows the 11,154 Starlink satellites in orbit in December 2026, each drawn with
+the measured brightness of its type: the older first-generation satellites brighter than
+the Gen2 Mini, with each satellite's own scatter about the measured curve.
+From a dark site at mid-northern latitudes about 25 to 45 are visible across
+the whole sky at the evening peak, depending on the month. The Starmind
 filing's optimistic case is a few thousand to about twenty thousand at the same
-moment, depending on the season. The Starlink figure is probably low: on
-later, larger samples of the Mini's brightness it is nearer 30. ASSUMPTIONS.md
-Revisions 13 and 14.
+moment, depending on the season. Unticking "by satellite type" draws every one
+as a Mini, as the app did until December 21, 2026 (about 10 to 20).
+ASSUMPTIONS.md Revisions 13, 14 and 16.
 
 ## What about China's constellations?
 
-They are on the sky by default, with Starmind; switch either off under
-"Satellites on the sky". The CTC constellation is CTC-1 and
+They are on the sky by default, with Starmind and today's Starlink; switch any off with
+its checkbox in the counts table. The CTC constellation is CTC-1 and
 CTC-2, filed with the ITU in December 2025, 193,420 satellites, with every
 orbit as filed. Nothing is published about how bright they would be, so they
 are drawn like the Chinese satellites measured so far (Qianfan or Guowang). At
@@ -197,6 +199,14 @@ the mitigation, the higher in the sky the survivors sit.** If mitigation works,
 what remains is not a band near the horizon you can turn away from.
 
 Run `elevation.py` for the full distribution.
+
+## Can I hold my phone up to the sky and see them where they would be?
+
+Yes. On a phone or tablet, "Point at the sky" under the sky fills the screen with it and turns the view as you
+move the phone, from its motion sensors and compass (iPhones ask for permission first). After dark it jumps to the
+present moment, so the stars match; in daylight it shows the evening chosen and says so. The compass can be off by 5 to 15 degrees; drag sideways to line the view up with a star
+you know. The satellites show where they would be thick and how they would move at that hour, not individual
+passes to wait for.
 
 ## What single assumption here is most likely to be wrong?
 

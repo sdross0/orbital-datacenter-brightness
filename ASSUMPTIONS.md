@@ -1722,3 +1722,101 @@ Evening peaks, whole sky, dark site, each case at its own peak:
   drawn, over the IAU limit) and as Guowang (whole sky): 34 cases, 0
   mismatches.
 
+# Revision 16, 21 December 2026: today's Starlink by satellite type
+
+Today's Starlink was drawn with every satellite on the Gen2 Mini's measured
+curve. It is now drawn by type, the default from version 2026-12-21b. The
+Starmind and CTC counts do not change; with "by satellite type" unticked (link
+`st=0`) the Starlink counts are as before, and links made before this carry
+`lat=` but no `st=` and open that way. Today's Starlink is also on the sky by
+default from this version, beside Starmind and the CTC filings (links carry
+`s=` and open as made).
+
+## 16.1 Types
+
+`starlink_types.py` reads CelesTrak's elements of 20 December 2026 and GCAT's
+satellite catalog (J. McDowell, planet4589.org). The GCAT bus names the type:
+"Starlink V2M" Mini, "V2MO" optimized Mini, "V2MD" direct-to-cell, "Starlink"
+first generation, split by launch date into Original (before 7 August 2020),
+VisorSat (to 1 September 2021) and v1.5. Each satellite is assigned to the
+`starlink_shells.csv` rows of its inclination group and 10 km altitude band;
+18 shells with no satellite matched take their group's mix, and the 30.5
+degree group (absent from the 20 December elements) is drawn as Minis.
+Fleet: Original 0.8%, VisorSat 4.2%, v1.5 24.3%, Mini 23.4%, optimized Mini
+41.7%, direct-to-cell 5.6%. Output `starlink_types.csv`; the per-shell shares
+are in `docs/physics.js` (`SL_TYPES_CUM`).
+
+## 16.2 Brightness
+
+Mallama et al. (2023, arXiv:2306.06657) Table 3, means at 1000 km: Mini 7.87,
+Original 6.08, VisorSat 7.00, v1.5 6.34. The first-generation types are drawn
+on the Mini's phase curve brightened by the difference (1.79, 0.87, 1.53
+magnitudes); the Minis, optimized Minis and direct-to-cell satellites on the
+curve itself, since no separate measurements are published for the last two.
+Each satellite also has a fixed offset drawn from a normal distribution of
+0.59 magnitudes, the scatter of the paper's Figure 5 points (digitized, 58 of
+about 77) about its fit: near the limit of visibility the satellites seen are
+the ones that happen to be brighter than the mean. Types and offsets are
+assigned by a deterministic hash of each satellite's index, so a link always
+shows the same sky.
+
+## 16.3 Effect
+
+Evening peak of today's Starlink, whole sky, 37.2 degrees N, dark site
+(Bortle 1), 21st of each month of 2026:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all as Minis | 18 | 21 | 22 | 19 | 11 | 18 | 11 | 19 | 21 | 22 | 17 | 21 |
+| by type | 36 | 43 | 46 | 32 | 26 | 32 | 26 | 33 | 45 | 45 | 37 | 34 |
+
+Most of the increase is the first-generation offsets; the scatter alone moves
+a peak by a few satellites either way. The satellites over the IAU limit rise
+by about the same factor (at the December peak, 36 to 60).
+
+## 16.4 Caution
+
+These are fleet means. The 2023 sample of first-generation satellites was
+small and older, and some are now being lowered for reentry, when they may
+not fly in their dimming attitude. A first-generation offset of a magnitude
+or more is uncertain; the option to draw every satellite as a Mini stays.
+
+- **Validation.** `validate_web.py` compares the default Python and browser
+  counts with the option off: 0 mismatches.
+
+# Revision 17, 21 December 2026: clock times
+
+The sky depends only on latitude and sun time (local apparent solar time), so
+nothing computed changes. A longitude, if given, now turns sun time into clock
+time: UTC = sun time - longitude/15 - equation of time (the Sun's mean
+longitude minus its right ascension, from the same low-precision solar
+formulas), shown in the place's time zone through the browser's time-zone
+database, which applies each zone's daylight saving for the date. The presets
+carry their zones; for your own place the browser's zone is used if its offset
+is within 2.5 hours of longitude/15, otherwise whole hours from the longitude
+("UTC+n", without daylight saving). A fresh visit opens at 37.2 N, 80.4 W in
+US Eastern time; links made before carry `lat=` but no `lon=` and open in sun
+time, as made. Links carry `lon=` and `tz=`. Sunset and sunrise are for the
+Sun's center on a level horizon without refraction, about four minutes earlier
+and later than an almanac's (checked: Blacksburg, London, Sydney, Santiago and
+Mumbai at both solstices, with and without daylight saving). With a longitude
+the Moon is placed for it instead of for longitude 0.
+
+# Revision 18, 21 December 2026: pointing a phone at the sky
+
+Nothing computed changes. On phones and tablets, "Point at the sky" fills the
+screen with the sky and turns the view with the device, from the browser's
+device-orientation angles: R = Rz(alpha) Rx(beta) Ry(gamma) takes the device's
+axes to east, north and up, the camera looks out of the back, and the screen's
+own axes turn with its orientation. On iPhones alpha starts from an arbitrary
+heading and the compass heading sets it, taken while the phone is within 50
+degrees of flat; on Android the absolute event is used. North is magnetic, and
+phone compasses are often 5 to 15 degrees off, so a sideways drag turns the
+view to line it up. After dark it jumps to the present moment at the place's
+longitude; in daylight it keeps the evening chosen and says so on the sky.
+
+The in-view counts (the table and the caption on the sky) skip the horizon's
+hills for points higher than 1.6 degrees, which the hills never reach (their
+highest point is 1.37 degrees): the counts are the same to the satellite, in
+about a third of the time, and on a phone the moving sky no longer drops a
+frame each time they are refreshed.
