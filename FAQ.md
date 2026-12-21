@@ -36,14 +36,14 @@ ASSUMPTIONS.md.
 
 "Today's Starlink" is on the sky by default (its checkbox in the counts table). It
 shows the 11,154 Starlink satellites in orbit in December 2026, each drawn with
-the measured brightness of its type: the older first-generation satellites brighter than
-the Gen2 Mini, with each satellite's own scatter about the measured curve.
-From a dark site at mid-northern latitudes about 25 to 45 are visible across
+the measured brightness of its type: the older first-generation satellites and the
+direct-to-cell ones brighter than the Gen2 Mini, with each satellite's own scatter about the measured curve.
+From a dark site at mid-northern latitudes about 25 to 50 are visible across
 the whole sky at the evening peak, depending on the month. The Starmind
 filing's optimistic case is a few thousand to about twenty thousand at the same
 moment, depending on the season. Unticking "by satellite type" draws every one
 as a Mini, as the app did until December 21, 2026 (about 10 to 20).
-ASSUMPTIONS.md Revisions 13, 14 and 16.
+ASSUMPTIONS.md Revisions 13, 14, 16 and 19.
 
 ## What about China's constellations?
 

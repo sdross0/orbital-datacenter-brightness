@@ -7,7 +7,9 @@ Gen1 satellites are brighter: Mallama et al. (2023, arXiv:2306.06657) Table 3
 gives the mean magnitude at 1,000 km as 7.87 for mitigated Minis, 7.00 for Gen1
 VisorSat, 6.34 for Gen1 Post-VisorSat (v1.5) and 6.08 for the Gen1 Original.
 The option "Starlink by type" (physics.js SL_TYPES) draws each satellite as one
-of these, by the share of each type in its shell.
+of these, by the share of each type in its shell. Direct-to-cell satellites are
+not on the Mini curve: they have their own (Mallama et al. 2025,
+arXiv:2502.03651; physics.js DTC_PHASE, ASSUMPTIONS.md Revision 19).
 
 Types come from Jonathan McDowell's GCAT satellite catalog (column Bus):
 "Starlink" is Gen1, "Starlink V2M" the Gen2 Mini, "Starlink V2MO" the optimized
@@ -41,9 +43,10 @@ from starlink_today import INC_GROUPS, BAND_KM, MU, R_E
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "starlink_types.csv")
 TYPES = ("original", "visorsat", "v15", "mini", "mini_opt", "dtc")
-# brighter than the Gen2 Mini curve, mag (Mallama et al. 2023, Table 3, means at 1,000 km)
+# brighter than the Gen2 Mini curve, mag (Mallama et al. 2023, Table 3, means at 1,000 km);
+# direct-to-cell has a curve of its own instead (physics.js DTC_PHASE)
 DMAG = {"original": 7.87 - 6.08, "visorsat": 7.87 - 7.00, "v15": 7.87 - 6.34,
-        "mini": 0.0, "mini_opt": 0.0, "dtc": 0.0}
+        "mini": 0.0, "mini_opt": 0.0}
 VISOR_FROM = dt.date(2020, 8, 7)
 V15_FROM = dt.date(2021, 9, 1)
 
@@ -135,12 +138,14 @@ def main(tle, satcat):
     print("%d elements, %d not in GCAT; %d shells, %d from their group's mix -> %s"
           % (len(els), missing, len(out), sum(r["source"] == "group" for r in out), OUT))
     print("fleet as drawn: " + ", ".join("%s %.1f%%" % (t, 100 * tot[t] / N) for t in TYPES))
-    # physics.js: per shell, cumulative shares of original, visorsat, v15 (the rest is Mini-like)
+    # physics.js: per shell, cumulative shares of original, visorsat, v15 (the rest is Mini-like,
+    # less the direct-to-cell share, SL_DTC)
     cum = []
     for r in out:
         a = r["original"]; b = a + r["visorsat"]; c = b + r["v15"]
         cum.append("%g,%g,%g" % (round(a, 4), round(b, 4), round(c, 4)))
     print("SL_TYPES_CUM = [" + ",".join(cum) + "]")
+    print("SL_DTC = [" + ",".join("%g" % r["dtc"] for r in out) + "]")
 
 
 if __name__ == "__main__":
