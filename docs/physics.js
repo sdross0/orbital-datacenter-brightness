@@ -55,6 +55,25 @@
   // arXiv:2412.08244, Box 1): V fainter than 7.0 for satellites up to 550 km, and than
   // 7.0 + 2.5 log10(altitude / 550 km) above. Counted for each satellite at its apparent
   // magnitude, whatever the sky's brightness (sky_view.bright_count).
+  // Today's Starlink by satellite type (option S.slt, opts.slt; starlink_types.py, December 2026).
+  // Off by default: every Starlink is drawn as a mitigated Gen2 Mini (Revision 13). With it on,
+  // each satellite is one of Gen1 Original, Gen1 VisorSat, Gen1 Post-VisorSat (v1.5) or Gen2
+  // (Mini, optimized Mini, direct-to-cell: all on the Mini curve), by the share of each type in
+  // its shell (GCAT bus and launch date, CelesTrak elements of 20 December 2026), and brighter
+  // than the Mini curve by Mallama et al. (2023, arXiv:2306.06657) Table 3: means at 1,000 km of
+  // 6.08, 7.00 and 6.34 against 7.87. On top, each satellite has its own offset from a normal
+  // distribution of SL_SIGMA mag, the scatter about the Mini phase curve of Mallama's measured
+  // points (Fig. 5, read off the figure: 0.59). SL_TYPES_CUM: per shell (starlink_shells.csv
+  // order, one group each), the cumulative shares of Original, VisorSat and Post-VisorSat.
+  var SL_DMAG = [7.87 - 6.08, 7.87 - 7.00, 7.87 - 6.34, 0.0], SL_SIGMA = 0.59;
+  var SL_TYPES_CUM = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.1801,0,0,0,0,0,0.1801,0,0,0,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.4286,0,0,0.4545,0,0,0.8824,0,0,0.5556,0,0,0,0,0,0,0,0,0.1111,0,0,0,0,0,0,0,0,0,0,0,0.1952,0,0,1,0,0,0,0,0,0,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,0.0188,0.1049,0.3805,1,1,1,0.1429,0.2143,1,0,0.3333,0.8333,0.4,0.4,1,0.2,0.4,1,0.2,0.4,0.9333,0.25,0.5833,0.9166,0.0769,0.3846,0.6923,0.1538,0.4615,0.4615,0.1667,0.6667,0.9167,0.3514,0.7838,0.946,0.2464,0.6522,0.971,0.0348,0.1043,0.1792,0.0721,0.5406,0.982,0,0.5188,0.9925,0.0085,0.2051,0.9914,0.0615,0.4923,0.9538,0,0.7759,0.9483,0.1852,0.5185,0.8889,0.1176,0.647,0.8823,0.0455,0.7955,1,0.0526,0.5789,0.7894,0.0092,0.3303,0.9725,0,0.0006,0.2394,0.0045,0.009,0.3081,0.1667,0.1667,1,0.5,0.5,1,0.0769,0.3077,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.495,0,0,0.495,0,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.495,0,0,1,0,0,1,0,0,0.6,0,0,1,0,0,0.4427,0,0,0.495,0,0,0.495,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.75,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0.0007,0.1377,0,0.0007,0.1377,0,0.0007,0.1377,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,1,1,0,1,1,0,1,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0.0007,0.1377,0,0.0007,0.1377,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,0.1083,0,0,1,0,0,0,0,0,0];
+  function slOffset(gi, id) {
+    // brighter than the Mini curve by this many mag: the satellite's type, then its own scatter
+    var u = (hash32(3 * id + 0x2545F491) + 0.5) / 4294967296, b = gi * 3, j = 3;
+    if (u < SL_TYPES_CUM[b]) j = 0; else if (u < SL_TYPES_CUM[b + 1]) j = 1; else if (u < SL_TYPES_CUM[b + 2]) j = 2;
+    return SL_DMAG[j] + SL_SIGMA * gauss2(id + 0x3C6EF372)[0];
+  }
+
   var V_IAU = 7.0, H_IAU = 550.0;
   function iauLimit(altKm) { return V_IAU + 2.5 * Math.log10(Math.max(altKm, H_IAU) / H_IAU); }
   function empirical(key) { return EMPIRICAL[key] || EMPIRICAL.mini23; }
@@ -241,6 +260,189 @@
     };
   }
 
+  // ------------------------------------------------------------- moon.py
+  // The Moon, an option (opts.moon); off, nothing below runs and every number is as before.
+  // Where it is: Meeus, Astronomical Algorithms (2nd ed. 1998), chapter 47, the terms of tables
+  // 47.A and 47.B down to about 0.001 deg, referred to the J2000 equinox like the star catalog,
+  // then topocentric (the Moon is up to a degree lower than its geocentric place). The app has no
+  // longitude: the Moon is placed for the chosen local solar time at longitude 0 (UT = local
+  // time), which puts it within about 0.5 deg per hour of time-zone offset of where a given site
+  // sees it (the Moon moves about 0.5 deg an hour against the stars).
+  var MOON_R = 1737.4, AU_KM = 149597870.7, MOON_D0 = 384400.0;
+  // D, M, M', F, longitude (1e-6 deg), distance (1e-3 km)
+  var MOON_LR = [
+    [0, 0, 1, 0, 6288774, -20905355], [2, 0, -1, 0, 1274027, -3699111], [2, 0, 0, 0, 658314, -2955968],
+    [0, 0, 2, 0, 213618, -569925], [0, 1, 0, 0, -185116, 48888], [0, 0, 0, 2, -114332, -3149],
+    [2, 0, -2, 0, 58793, 246158], [2, -1, -1, 0, 57066, -152138], [2, 0, 1, 0, 53322, -170733],
+    [2, -1, 0, 0, 45758, -204586], [0, 1, -1, 0, -40923, -129620], [1, 0, 0, 0, -34720, 108743],
+    [0, 1, 1, 0, -30383, 104755], [2, 0, 0, -2, 15327, 10321], [0, 0, 1, 2, -12528, 0],
+    [0, 0, 1, -2, 10980, 79661], [4, 0, -1, 0, 10675, -34782], [0, 0, 3, 0, 10034, -23210],
+    [4, 0, -2, 0, 8548, -21636], [2, 1, -1, 0, -7888, 24208], [2, 1, 0, 0, -6766, 30824],
+    [1, 0, -1, 0, -5163, -8379], [1, 1, 0, 0, 4987, -16675], [2, -1, 1, 0, 4036, -12831],
+    [2, 0, 2, 0, 3994, -10445], [4, 0, 0, 0, 3861, -11650], [2, 0, -3, 0, 3665, 14403],
+    [0, 1, -2, 0, -2689, -7003], [2, 0, -1, 2, -2602, 0], [2, -1, -2, 0, 2390, 10056],
+    [1, 0, 1, 0, -2348, 6322], [2, -2, 0, 0, 2236, -9884], [0, 1, 2, 0, -2120, 5751],
+    [0, 2, 0, 0, -2069, 0], [2, -2, -1, 0, 2048, -4950], [2, 0, 1, -2, -1773, 4130],
+    [2, 0, 0, 2, -1595, 0], [4, -1, -1, 0, 1215, -3958], [0, 0, 2, 2, -1110, 0],
+    [3, 0, -1, 0, -892, 3258], [2, 1, 1, 0, -810, 2616], [4, -1, -2, 0, 759, -1897],
+    [0, 2, -1, 0, -713, -2117], [2, 2, -1, 0, -700, 2354], [2, 1, -2, 0, 691, 0],
+    [2, -1, 0, -2, 596, 0], [4, 0, 1, 0, 549, -1423], [0, 0, 4, 0, 537, -1117],
+    [4, -1, 0, 0, 520, -1571], [1, 0, -2, 0, -487, -1739], [2, 1, 0, -2, -399, 0],
+    [0, 0, 2, -2, -381, -4421], [1, 1, 1, 0, 351, 0], [3, 0, -2, 0, -340, 0],
+    [4, 0, -3, 0, 330, 0], [2, -1, 2, 0, 327, 0], [0, 2, 1, 0, -323, 1165],
+    [1, 1, -1, 0, 299, 0], [2, 0, 3, 0, 294, 0], [2, 0, -1, -2, 0, 8752]];
+  // D, M, M', F, latitude (1e-6 deg)
+  var MOON_B = [
+    [0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693], [2, 0, 0, -1, 173237],
+    [2, 0, -1, 1, 55413], [2, 0, -1, -1, 46271], [2, 0, 0, 1, 32573], [0, 0, 2, 1, 17198],
+    [2, 0, 1, -1, 9266], [0, 0, 2, -1, 8822], [2, -1, 0, -1, 8216], [2, 0, -2, -1, 4324],
+    [2, 0, 1, 1, 4200], [2, 1, 0, -1, -3359], [2, -1, -1, 1, 2463], [2, -1, 0, 1, 2211],
+    [2, -1, -1, -1, 2065], [0, 1, -1, -1, -1870], [4, 0, -1, -1, 1828], [0, 1, 0, 1, -1794],
+    [0, 0, 0, 3, -1749], [0, 1, -1, 1, -1565], [1, 0, 0, 1, -1491], [0, 1, 1, 1, -1475],
+    [0, 1, 1, -1, -1410], [0, 1, 0, -1, -1344], [1, 0, 0, -1, -1335], [0, 0, 3, 1, 1107],
+    [4, 0, 0, -1, 1021], [4, 0, -1, 1, 833], [0, 0, 1, -3, 777], [4, 0, -2, 1, 671],
+    [2, 0, 0, -3, 607], [2, 0, 2, -1, 596], [2, -1, 1, -1, 491], [2, 0, -2, 1, -451],
+    [0, 0, 3, -1, 439], [2, 0, 2, 1, 422], [2, 0, -3, -1, 421], [2, 1, -1, 1, -366],
+    [2, 1, 0, 1, -351], [4, 0, 0, 1, 331], [2, -1, 1, 1, 315], [2, -2, 0, -1, 302],
+    [0, 0, 1, 3, -283], [2, 1, 1, -1, -229], [1, 1, 0, -1, 223], [1, 1, 0, 1, 223],
+    [0, 1, -2, -1, -220], [2, 1, -1, -1, -220], [1, 0, 1, 1, -185], [2, -1, -2, -1, 181],
+    [0, 1, 2, 1, -177], [4, 0, -2, -1, 176], [4, -1, -1, -1, 166], [1, 0, 1, -1, -164],
+    [4, 0, 1, -1, 132], [1, 0, -1, -1, -119], [4, -1, 0, -1, 115], [2, -2, 0, 1, 107]];
+
+  /** Geocentric Moon at Julian date jd: RA (h) and Dec (deg), J2000 equinox, distance (km). */
+  function moonGeo(jd) {
+    var T = (jd - 2451545.0) / 36525.0;
+    var Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+    var D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+    var M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+    var Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+    var F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T;
+    var E = 1.0 - 0.002516 * T - 0.0000074 * T * T;
+    var A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T, A3 = 313.45 + 481266.484 * T;
+    var sl = 0, sr = 0, sb = 0, i, r, e, arg;
+    for (i = 0; i < MOON_LR.length; i++) {
+      r = MOON_LR[i]; e = Math.abs(r[1]) === 1 ? E : (Math.abs(r[1]) === 2 ? E * E : 1);
+      arg = (r[0] * D + r[1] * M + r[2] * Mp + r[3] * F) * DEG;
+      sl += r[4] * e * Math.sin(arg); sr += r[5] * e * Math.cos(arg);
+    }
+    for (i = 0; i < MOON_B.length; i++) {
+      r = MOON_B[i]; e = Math.abs(r[1]) === 1 ? E : (Math.abs(r[1]) === 2 ? E * E : 1);
+      sb += r[4] * e * Math.sin((r[0] * D + r[1] * M + r[2] * Mp + r[3] * F) * DEG);
+    }
+    sl += 3958 * Math.sin(A1 * DEG) + 1962 * Math.sin((Lp - F) * DEG) + 318 * Math.sin(A2 * DEG);
+    sb += -2235 * Math.sin(Lp * DEG) + 382 * Math.sin(A3 * DEG) + 175 * Math.sin((A1 - F) * DEG) +
+      175 * Math.sin((A1 + F) * DEG) + 127 * Math.sin((Lp - Mp) * DEG) - 115 * Math.sin((Lp + Mp) * DEG);
+    // of date, then back to the J2000 equinox by the general precession in longitude
+    var lam = (Lp + sl / 1e6 - 1.396971 * T) * DEG, bet = sb / 1e6 * DEG;
+    var dist = 385000.56 + sr / 1000.0, eps = 23.4392911 * DEG;
+    var x = Math.cos(bet) * Math.cos(lam), y = Math.cos(bet) * Math.sin(lam), z = Math.sin(bet);
+    var ye = y * Math.cos(eps) - z * Math.sin(eps), ze = y * Math.sin(eps) + z * Math.cos(eps);
+    return { ra: mod(Math.atan2(ye, x) / DEG, 360.0) / 15.0, dec: Math.asin(clip(ze, -1, 1)) / DEG, dist: dist };
+  }
+  /**
+   * The Moon's orientation at Julian date jd (TDB): its north pole and the directions of
+   * selenographic longitude 0 and 90 E on its equator, as unit vectors in J2000 equatorial
+   * coordinates. IAU rotation model (Archinal et al. 2011, the WGCCRE 2009 report, Table 2),
+   * which carries the physical librations; the optical ones come from where the Moon is.
+   * For drawing only.
+   */
+  function moonAxes(jd) {
+    var d = jd - 2451545.0, T = d / 36525.0;
+    function E(a, b) { return (a + b * d) * DEG; }
+    var E1 = E(125.045, -0.0529921), E2 = E(250.089, -0.1059842), E3 = E(260.008, 13.0120009),
+        E4 = E(176.625, 13.3407154), E5 = E(357.529, 0.9856003), E6 = E(311.589, 26.4057084),
+        E7 = E(134.963, 13.0649930), E8 = E(276.617, 0.3287146), E9 = E(34.226, 1.7484877),
+        E10 = E(15.134, -0.1589763), E11 = E(119.743, 0.0036096), E12 = E(239.961, 0.1643573),
+        E13 = E(25.053, 12.9590088), sn = Math.sin, cs = Math.cos;
+    var a0 = (269.9949 + 0.0031 * T - 3.8787 * sn(E1) - 0.1204 * sn(E2) + 0.0700 * sn(E3) - 0.0172 * sn(E4) +
+              0.0072 * sn(E6) - 0.0052 * sn(E10) + 0.0043 * sn(E13)) * DEG;
+    var d0 = (66.5392 + 0.0130 * T + 1.5419 * cs(E1) + 0.0239 * cs(E2) - 0.0278 * cs(E3) + 0.0068 * cs(E4) -
+              0.0029 * cs(E6) + 0.0009 * cs(E7) + 0.0008 * cs(E10) - 0.0009 * cs(E13)) * DEG;
+    var W = (38.3213 + 13.17635815 * d - 1.4e-12 * d * d + 3.5610 * sn(E1) + 0.1208 * sn(E2) - 0.0642 * sn(E3) +
+             0.0158 * sn(E4) + 0.0252 * sn(E5) - 0.0066 * sn(E6) - 0.0047 * sn(E7) - 0.0046 * sn(E8) +
+             0.0028 * sn(E9) + 0.0052 * sn(E10) + 0.0040 * sn(E11) + 0.0019 * sn(E12) - 0.0044 * sn(E13)) * DEG;
+    var pole = [cs(d0) * cs(a0), cs(d0) * sn(a0), sn(d0)];
+    var node = [-sn(a0), cs(a0), 0];                  // the lunar equator's ascending node on the Earth's
+    var q = cross(pole, node);                        // 90 deg past the node, along the lunar equator
+    var x0 = [cs(W) * node[0] + sn(W) * q[0], cs(W) * node[1] + sn(W) * q[1], cs(W) * node[2] + sn(W) * q[2]];
+    return { pole: pole, lon0: x0, lon90: cross(pole, x0) };
+  }
+
+  /** Julian date of a local solar time (hours, may run past 24) on a date, at longitude 0. */
+  function julianDate(year, month, day, lst) {
+    return 2451544.0 + daysSinceJ2000(year, month, day) + lst / 24.0;
+  }
+
+  /**
+   * The Moon for the observer at one instant: m = { y, m, d, ra } (date and the Sun's RA, hours,
+   * as sun() gives it). Topocentric, in east/north/up (enu) and in evaluate's frame (frame);
+   * alt (deg), az (rad), phase angle (deg; 0 = full), lit fraction, waxing, distance (km), angular
+   * radius (rad), magnitude V above the atmosphere, and kfac, the moonlight that reaches the
+   * atmosphere for Krisciunas & Schaefer's model (0 with the Moon down).
+   */
+  function moonState(lat, lst, dec, m) {
+    // lst is apparent solar time; the instant is UT = lst - the equation of time (longitude 0).
+    // The series run on terrestrial time, about 69 s ahead of UT in 2026.
+    var jd = julianDate(m.y, m.m, m.d, lst), raS = 0;
+    for (var it = 0; it < 2; it++) {
+      var dj = jd - 2451545.0, gs = mod(357.528 + 0.9856003 * dj, 360.0) * DEG;
+      var L0 = mod(280.460 + 0.9856474 * dj, 360.0);
+      var ls = (L0 + 1.915 * Math.sin(gs) + 0.020 * Math.sin(2 * gs)) * DEG, ep = 23.4392911 * DEG;
+      var raD = mod(Math.atan2(Math.cos(ep) * Math.sin(ls), Math.cos(ls)) / DEG, 360.0);
+      var eot = mod(L0 - raD + 180.0, 360.0) - 180.0;          // deg, apparent minus mean
+      jd = julianDate(m.y, m.m, m.d, lst) - eot / 15.0 / 24.0;
+      raS = mod(raD - 1.396971 * dj / 36525.0, 360.0) / 15.0;  // the Sun's RA, J2000 equinox
+    }
+    var g = moonGeo(jd + 69.0 / 86400.0);
+    // placed from the Sun: the Sun's hour angle is the app's (lst - 12 h), and the Moon is
+    // (RA Moon - RA Sun) east of it
+    var ha = (lst - 12.0 - (g.ra - raS)) * 15.0 * DEG, dd = g.dec * DEG, la = lat * DEG;
+    var sd = Math.sin(dd), cd = Math.cos(dd), ch = Math.cos(ha), sl = Math.sin(la), cl = Math.cos(la);
+    var gE = -cd * Math.sin(ha), gN = sd * cl - cd * sl * ch, gU = sd * sl + cd * cl * ch;
+    var pE = gE * g.dist, pN = gN * g.dist, pU = gU * g.dist - R_E;
+    var rr = Math.sqrt(pE * pE + pN * pN + pU * pU);
+    var enu = [pE / rr, pN / rr, pU / rr];
+    var o = observer(lat, lst), frame = [0, 0, 0];
+    for (var k = 0; k < 3; k++) frame[k] = enu[0] * o.east[k] + enu[1] * o.north[k] + enu[2] * o.up[k];
+    var sa = sunAltAz(lat, lst, dec), se = sa.el * DEG;
+    var sENU = [Math.cos(se) * Math.sin(sa.az), Math.cos(se) * Math.cos(sa.az), Math.sin(se)];
+    var psi = Math.acos(clip(enu[0] * sENU[0] + enu[1] * sENU[1] + enu[2] * sENU[2], -1, 1));
+    var ph = Math.atan2(AU_KM * Math.sin(psi), rr - AU_KM * Math.cos(psi)) / DEG;
+    var alt = Math.asin(clip(enu[2], -1, 1));
+    // Krisciunas & Schaefer 1991 eq. 20 (with the distance), dimmed by the air above the
+    // observer along the line to the Moon (the airmass every other source here uses)
+    var mx = 0.026 * ph + 4e-9 * ph * ph * ph * ph, dist2 = (MOON_D0 / rr) * (MOON_D0 / rr);
+    var Istar = Math.pow(10, -0.4 * (3.84 + mx)) * dist2;
+    var kfac = alt > 0 ? Istar * Math.pow(10, -0.4 * K_EXT * airmassLSM(alt)) : 0;
+    return { jd: jd, ra: g.ra, dec: g.dec, enu: enu, frame: frame, alt: alt / DEG,
+             az: mod(Math.atan2(enu[0], enu[1]), 2 * Math.PI), phase: ph,
+             frac: (1 + Math.cos(ph * DEG)) / 2, waxing: mod(g.ra - raS, 24.0) < 12.0,
+             dist: rr, radius: Math.asin(MOON_R / rr), sunENU: sENU,
+             // the sidereal time that places the Moon (hours): J2000 equatorial to east/north/up
+             st: mod(lst - 12.0 + raS, 24.0), jdTT: jd + 69.0 / 86400.0,
+             mag: -12.73 + mx + 5.0 * Math.log10(rr / MOON_D0), kfac: kfac };
+  }
+
+  /** The sky brightness moonlight adds, mag/arcsec2, in a direction cosRho from the Moon at
+   *  elevation sin(alt) = sinAlt (Krisciunas & Schaefer 1991, eqs. 15-21, in V, extinction
+   *  K_EXT). Infinity with the Moon down. Closer than 10 deg to the Moon the paper also gives a
+   *  steeper form, 6.2e7/rho^2. It is not used: with the stronger aerosol term below it only
+   *  adds a bright core within 2 deg of the Moon, which a Henyey-Greenstein aerosol phase
+   *  function (as in Winkler 2022, MNRAS, g = 0.8) does not have: that rises only about twofold
+   *  from 10 deg to the Moon's edge.
+   *  Their aerosol (Mie) term, fitted on Mauna Kea, is multiplied by MOON_MIE = 10: ten times
+   *  the aerosol glow was found at Timau (Priyatikanto et al., MNRAS, arXiv:2211.08918: fitted 9.82) and
+   *  adopted for Paranal (Noll et al. 2012, A&A 543, A92), and is what most sites see. */
+  var MOON_MIE = 10.0;
+  function moonSky(mo, cosRho, sinAlt) {
+    if (!(mo.kfac > 0)) return Infinity;
+    var rho = Math.max(Math.acos(clip(cosRho, -1, 1)) / DEG, 0.25), c = Math.cos(rho * DEG);
+    var f = 229086.765 * (1.06 + c * c) + MOON_MIE * Math.pow(10, 6.15 - rho / 40.0);
+    var s = Math.max(sinAlt, 0), X = 1.0 / Math.sqrt(1.0 - 0.96 * (1.0 - s * s));
+    var B = mo.kfac * f * (1.0 - Math.pow(10, -0.4 * K_EXT * X));
+    return (20.7233 - Math.log(B / 34.08)) / 0.92104;
+  }
+
   // ------------------------------------------------------ data and layout
   function decodeBase64(b64) {
     if (typeof Buffer !== "undefined" && typeof window === "undefined") {
@@ -356,6 +558,11 @@
     var art = (opts.art === undefined) ? null : opts.art;
     var vl = limitingMag(addGlow(skyBrightness(sunEl), art));
     var ctx = skyContext(sunEl, art);
+    // the Moon (opts.moon = { y, m, d, ra }): its light is added to the sky at each satellite, to
+    // the zenith sky for the counts and to the local sky for the drawn lists. None: as before.
+    var mo = opts.moon ? moonState(opts.lat, opts.lst, opts.dec, opts.moon) : null;
+    var mOn = !!(mo && mo.kfac > 0), sZen = addGlow(skyBrightness(sunEl), art);
+    var mfx = mOn ? mo.frame[0] : 0, mfy = mOn ? mo.frame[1] : 0, mfz = mOn ? mo.frame[2] : 0;
     var t = opts.t || 0, local = !!opts.local;
     var sub = opts.sub || subsample(cons, 500000);
     var s1 = sub.scale, s2 = sub.scale2 === undefined ? sub.scale : sub.scale2;
@@ -374,6 +581,7 @@
     var velG = vel && drawG ? new Growable(1 << 10) : null;
     var em = empirical(opts.emp), c0M = em.phase[0], c1M = em.phase[1], c2M = em.phase[2];
     var dM = em.dmag, phLo = em.lo, phHi = em.hi, nMx = 0, nMx2 = 0;   // nMx: counted, phase outside lo..hi
+    var slt = opts.emp === "sl" && !!opts.slt;   // today's Starlink by type (SL_TYPES_CUM)
     // both measured models, whichever is shown, so the charts can draw the other beside it
     // opts.pair: the two counted (default Gen2 Mini and V3; for the CTC filings, Qianfan and Guowang)
     var pair = opts.pair || ["mini23", "v3"];
@@ -455,8 +663,16 @@
           var VM = c0M + c1M * pd + c2M * pd * pd - dM + lg + kx;
           var VA = pA[0] + pA[1] * pd + pA[2] * pd * pd - dA + lg + kx;
           var VV = pV[0] + pV[1] * pd + pV[2] * pd * pd - dV + lg + kx;
-          if (VA < vl) { nA += 1; if (second) nA2 += 1; }
-          if (VV < vl) { nV += 1; if (second) nV2 += 1; }
+          if (slt) { var dT = slOffset(gi, idBase + p * per + k); VM -= dT; VA -= dT; VV -= dT; }
+          // moonlight only lowers the limit: a satellite fainter than the moonless one is not
+          // counted either way, so the Moon's sky is computed only where it can matter
+          var vls = vl, vMoon = Infinity, mDone = false;
+          if (mOn && (VA < vl || VV < vl || VB < vl || VM < vl)) {
+            vMoon = moonSky(mo, vx * mfx + vy * mfy + vz * mfz, sinAlt); mDone = true;
+            vls = limitingMag(addGlow(sZen, vMoon));
+          }
+          if (VA < vls) { nA += 1; if (second) nA2 += 1; }
+          if (VV < vls) { nV += 1; if (second) nV2 += 1; }
           if (VB < vIau) { b7B += 1; if (second) b7B2 += 1; }
           if (VM < vIau) { b7M += 1; if (second) b7M2 += 1; }
 
@@ -492,7 +708,11 @@
                 VG = PLATE_V_SUN - 2.5 * Math.log10(F) + K_EXT * airmassLSM(alt);
               }
             }
-            if (VG < vl) {
+            if (mOn && !mDone && VG < vl) {
+              vMoon = moonSky(mo, vx * mfx + vy * mfy + vz * mfz, sinAlt); mDone = true;
+              vls = limitingMag(addGlow(sZen, vMoon));
+            }
+            if (VG < vls) {
               nFv += 1; if (VG < 0) nF0 += 1; if (VG < -4) nF4 += 1;
               if (second) { nFv2 += 1; if (VG < 0) nF02 += 1; if (VG < -4) nF42 += 1; }
               if (VG < gBest) gBest = VG;
@@ -504,7 +724,7 @@
             }
           }
 
-          var inB = VB < vl, inM = VM < vl, bin = -1;
+          var inB = VB < vls, inM = VM < vls, bin = -1;
           if (inB || inM) {
             nB += inB ? 1 : 0; nM += inM ? 1 : 0;
             if (second) { nB2 += inB ? 1 : 0; nM2 += inM ? 1 : 0; }
@@ -525,7 +745,9 @@
           if (local && alt > 0 && (VB < NELM_MAX || VM < NELM_MAX)) {
             // angle from the Sun: cos theta = u . s = -cos phi
             var theta = Math.acos(-cosphi) / DEG;
-            var lim = limitingMag(skyAt(alt, theta, ctx));
+            var skyL = skyAt(alt, theta, ctx);
+            if (mOn && !mDone) { vMoon = moonSky(mo, vx * mfx + vy * mfy + vz * mfz, sinAlt); mDone = true; }
+            var lim = limitingMag(mOn ? addGlow(skyL, vMoon) : skyL);
             if (VB < lim || VM < lim) {
               var dE = vx * ex + vy * ey + vz * ez;
               var dN = vx * nx + vy * ny + vz * nz;
@@ -548,7 +770,7 @@
     }
     return {
       // scale2: what each drawn satellite from the draw lists' mark on stands for
-      sunEl: sunEl, vlim: vl, scale: s1, scale2: s2,
+      sunEl: sunEl, vlim: vl, scale: s1, scale2: s2, moon: mo,
       count: { boley: (nB - nB2) * s1 + nB2 * s2, mini: (nM - nM2) * s1 + nM2 * s2 },
       // the two measured models, whichever opts.emp chose (the chosen one equals count.mini)
       emps: (function () {
@@ -614,9 +836,9 @@
   // One point of the night curve: whole-sky counts of both models, the other measured model,
   // today's Starlink (if sl), the CTC filings (if ctc) and the stars (app.js).
   function nightPoint(cons, sub, stars, o, sl, ctc) {
-    var eo = { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false, emp: o.emp, ctc: o.ctc };
+    var eo = { lat: o.lat, lst: o.lst, dec: o.dec, art: o.art, sub: sub, local: false, emp: o.emp, ctc: o.ctc, slt: o.slt, moon: o.moon };
     var e = withOthers(evaluate(cons, eo), sl, ctc, eo);
-    var st = evaluateStars(stars, { lat: o.lat, lst: o.lst, dec: o.dec, raSun: o.ra, art: o.art, countOnly: true });
+    var st = evaluateStars(stars, { lat: o.lat, lst: o.lst, dec: o.dec, raSun: o.ra, art: o.art, countOnly: true, moon: o.moon });
     return { b: e.count.boley, m: e.count.mini, s: st.count, m23: e.emps.mini23, v3: e.emps.v3,
              l: sl ? e.count.sl : 0, c: ctc ? e.count.ctc : 0 };
   }
@@ -626,8 +848,8 @@
   // mitigated peak. With no sunset: either the sky never darkens (midnight sun, nothing visible),
   // or it never brightens (polar night): then the busiest hour of the whole day, every 30 minutes
   // from noon, as the night curve runs then.
-  function monthPeak(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis) {
-    var m = monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis);
+  function monthPeak(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis, slt) {
+    var m = monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis, slt);
     while (!m.step()) { /* one evaluation a step */ }
     return m.result;
   }
@@ -635,7 +857,7 @@
   // step() returns true when m.result is ready.
   // m23, v3, l: the peaks of the two measured models and of today's Starlink (if sl), each at its
   // own time, for the lines the strip draws beside the case shown
-  function monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis) {
+  function monthStepper(cons, sub, stars, lat, year, month, day, art, emp, sl, ctc, ctcBasis, slt) {
     var sn = sun(year, month, day), ss = sunset(lat, sn.dec), out = { result: null };
     if (ss.kind === "midnight_sun") {
       out.result = { b: 0, m: 0, s: 0, m23: 0, v3: 0, l: 0, c: 0, kind: ss.kind };
@@ -651,7 +873,7 @@
         var lst = ref + minute / 60;
         minute += dm;
         if (sunAltAz(lat, lst, sn.dec).el <= 0) {
-          var eo = { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false, emp: emp, ctc: ctcBasis };
+          var eo = { lat: lat, lst: lst, dec: sn.dec, art: art, sub: sub, local: false, emp: emp, ctc: ctcBasis, slt: !!slt };
           var e = withOthers(evaluate(cons, eo), sl, ctc, eo);
           if (e.count.boley > b) { b = e.count.boley; bT = lst; }
           if (e.count.mini > m) { m = e.count.mini; mT = lst; }
@@ -679,6 +901,8 @@
     var art = (opts.art === undefined) ? null : opts.art;
     var zen = limitingMag(addGlow(skyBrightness(sa.el), art));
     var ctx = skyContext(sa.el, art);
+    var mo = opts.moon ? moonState(opts.lat, opts.lst, opts.dec, opts.moon) : null;
+    var mOn = !!(mo && mo.kfac > 0), sZen = addGlow(skyBrightness(sa.el), art);
     var sEl = sa.el * DEG;
     var sE = Math.cos(sEl) * Math.sin(sa.az), sN = Math.cos(sEl) * Math.cos(sa.az), sU = Math.sin(sEl);
     var countOnly = !!opts.countOnly;
@@ -691,12 +915,19 @@
       if (!(alt > 0)) continue;
       var azN = sd * cl - cd * sl * ch, azE = -cd * Math.sin(ha);
       var m = stars.mag[i] + K_EXT * airmassLSM(alt);
-      if (m < zen) n++;
+      var ca, az, dE, dN, dU, vMoon = Infinity;
+      if (mOn) {
+        ca = Math.cos(alt); az = Math.atan2(azE, azN);
+        dE = ca * Math.sin(az); dN = ca * Math.cos(az); dU = Math.sin(alt);
+        vMoon = moonSky(mo, dE * mo.enu[0] + dN * mo.enu[1] + dU * mo.enu[2], dU);
+        if (m < limitingMag(addGlow(sZen, vMoon))) n++;
+      } else if (m < zen) n++;
       if (countOnly) continue;
-      var ca = Math.cos(alt), az = Math.atan2(azE, azN);
-      var dE = ca * Math.sin(az), dN = ca * Math.cos(az), dU = Math.sin(alt);
+      ca = Math.cos(alt); az = Math.atan2(azE, azN);
+      dE = ca * Math.sin(az); dN = ca * Math.cos(az); dU = Math.sin(alt);
       var theta = Math.acos(clip(dE * sE + dN * sN + dU * sU, -1, 1)) / DEG;
-      if (m < limitingMag(skyAt(alt, theta, ctx))) {
+      var skyL = skyAt(alt, theta, ctx);
+      if (m < limitingMag(mOn ? addGlow(skyL, vMoon) : skyL)) {
         draw.push4(dE, dN, dU, m);
         rgb.push(stars.rgb[i * 3], stars.rgb[i * 3 + 1], stars.rgb[i * 3 + 2]);
       }
@@ -732,6 +963,7 @@
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
     monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, withCtc: withCtc, withOthers: withOthers, iauLimit: iauLimit,
+    _moonGeo: moonGeo, moonAxes: moonAxes, moonState: moonState, moonSky: moonSky, julianDate: julianDate,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
            GLOW_Q: GLOW_Q }

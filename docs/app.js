@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-17e";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-21a";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -76,11 +76,11 @@
   // show: the constellations on the sky. Starmind and China's CTC filings together are the default
   // since December 17, 2026; links made before then carry no s= and open as they were made, with
   // the one case their m= names.
-  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "mini23", ctc: "q",
+  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "v3", ctc: "q",
             show: { sm: true, ctc: true, sl: false },
             bortle: 1, n: 1000000,
             spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
-            glint: 1, glintLobe: 1, glintTilt: 0 };
+            glint: 1, glintLobe: 1, glintTilt: 0, moon: false, slt: false };
   var autoAim = true, elFromHash = false;
 
   (function readHash() {
@@ -103,8 +103,10 @@
     } else if (q.m) {
       S.show = { sm: true, ctc: false, sl: false };
     }
-    // links made before December 12, 2026 carry no e= and open with Gen2 Mini, as they were made
+    // V3 is the default since December 2026. Links made before December 12, 2026 carry the whole
+    // state but no e=, and open with Gen2 Mini, the default they were made with
     if (q.e === "v3" || q.e === "mini23") S.emp = q.e;
+    else if (q.lat !== undefined) S.emp = "mini23";
     if ((v = num("b", 1, 8)) !== null) S.bortle = Math.round(v);
     // n up to 500,000 is the sun-synchronous ring (all links made before December 2026);
     // above it, the full filing: the ring and the shells near 30 degrees
@@ -119,6 +121,10 @@
     if ([-1, 0, 0.5, 1, 2, 5].indexOf(parseFloat(q.g)) >= 0) S.glint = parseFloat(q.g);
     if (q.gw === "1" || q.gw === "0") S.glintLobe = Number(q.gw);
     if (q.gt === "20" || q.gt === "0") S.glintTilt = Number(q.gt);
+    // the Moon is off unless a link turns it on (December 2026)
+    if (q.mo === "1") S.moon = true;
+    // today's Starlink by satellite type is a local option, off unless a link turns it on (December 2026)
+    if (q.st === "1") S.slt = true;
   })();
 
   var hashTimer = null;
@@ -129,7 +135,8 @@
         "&s=" + ["sm", "ctc", "sl"].filter(function (k) { return S.show[k]; }).join(".") +
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
         "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
-        "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "");
+        "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "") +
+        (S.moon ? "&mo=1" : "") + (S.slt ? "&st=1" : "");
       history.replaceState(null, "", "#" + s);
     }, 300);
   }
@@ -166,13 +173,13 @@
       return P.withOthers(P.evaluate(c, o), slCons, ctcCons, o);
     }
     if (q.kind === "night") return q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, slCons, ctcCons); });
-    return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc);
+    return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc, q.slt);
   }
   function hereLater(q, res, rej, delay) {
     if (q.kind === "month") {
       // a month is 25 evaluations: in pieces of about 14 ms, as before the worker
       var c = consFor(q.spread, q.full);
-      var m = P.monthStepper(c, P.subsample(c, q.n), stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc);
+      var m = P.monthStepper(c, P.subsample(c, q.n), stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc, q.slt);
       var piece = function () {
         try {
           var t0 = performance.now(), done = false;
@@ -231,25 +238,35 @@
     return n;
   }
   function lstNow() { return N.ref + S.t / 60.0; }
+  // the Moon for physics.js (opts.moon): the date and the Sun's RA, or null with it off
+  function moonOpt() {
+    if (!S.moon) return null;
+    var ymd = S.date.split("-").map(Number);
+    return { y: ymd[0], m: ymd[1], d: ymd[2], ra: N.ra };
+  }
 
   // ------------------------------------------------------ the instant
   var R = null, orbitT = 0;
   function evalOpts() {
-    return { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: P.BORTLE[S.bortle], local: true, vel: true, emp: S.emp, ctc: S.ctc,
+    return { lat: S.lat, lst: lstNow(), dec: N.dec, t: orbitT, art: P.BORTLE[S.bortle], local: true, vel: true, emp: S.emp, ctc: S.ctc, slt: S.slt,
+             moon: moonOpt(),
              glint: S.glint >= 0 ? { sigma: S.glint * DEG, lobe: S.glintLobe * DEG,
                                      tilt: S.glintTilt * DEG } : null };
   }
   // everything an evaluation depends on but the moment (lst) and the orbits' motion (t)
   function evalKey() {
-    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.glint, S.glintLobe, S.glintTilt].join("|");
+    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.glint, S.glintLobe, S.glintTilt, S.moon, S.slt].join("|");
   }
   // e was computed for orbit time tEval and sidereal time lst
   function setR(e, tEval, lst) {
-    var art = P.BORTLE[S.bortle], stKey = [S.lat, lst, N.dec, N.ra, S.bortle].join("|");
+    var art = P.BORTLE[S.bortle], mopt = moonOpt(), stKey = [S.lat, lst, N.dec, N.ra, S.bortle, S.moon].join("|");
     var st = R && R.stKey === stKey ? R.st :
-      P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art });
-    var sa = P.sunAltAz(S.lat, lst, N.dec);
-    R = { e: e, st: st, sun: sa, szen: P.addGlow(P.skyBrightness(sa.el), art), tEval: tEval, lst: lst, stKey: stKey };
+      P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art, moon: mopt });
+    var sa = P.sunAltAz(S.lat, lst, N.dec), mo = mopt ? P.moonState(S.lat, lst, N.dec, mopt) : null;
+    var szen = P.addGlow(P.skyBrightness(sa.el), art);
+    // the eye adapts to the moonlit sky too: the exposure follows the zenith with the Moon's light
+    if (mo && mo.kfac > 0) szen = P.addGlow(szen, P.moonSky(mo, mo.enu[2], 1));
+    R = { e: e, st: st, sun: sa, moon: mo, szen: szen, tEval: tEval, lst: lst, stKey: stKey };
     uploadPoints();
     dirty = true;
   }
@@ -306,6 +323,7 @@
     "in vec2 vNdc; out vec4 o;",
     "uniform vec3 uFwd, uRight, uUp, uSun; uniform vec2 uTan;",
     "uniform float uS0, uTwi, uShad, uH, uArt, uExposure, uGlowQ, uDirect;",
+    "uniform vec3 uMoon; uniform float uMoonK, uKext;",
     "float airmassSK(float alt) {",
     "  float z = clamp(90.0 - max(alt / DEG, 2.0), 0.0, 88.0);",
     "  return 1.0 / (cos(z * DEG) + 0.50572 * pow(96.07995 - z, -1.6364)); }",
@@ -330,12 +348,25 @@
     "  float u = (e - uH - 4.0) / 5.0;",
     "  S += uShad * anti * (0.85 * inside - 0.55 * exp(-u * u));",
     "  if (uArt > 0.0) S = -2.5 * log10f(pow10(-0.4 * S) + pow10(-0.4 * (uArt + ag)));",
+    // moonlight, physics.moonSky (Krisciunas & Schaefer 1991, aerosol term x10). Added as light,
+    // compressed logarithmically (for the screen only) so the glow keeps its gradient out to tens
+    // of degrees and the Moon stays brighter than its own glow
+    "  float Fm = 0.0;",
+    "  if (uMoonK > 0.0) {",
+    "    float rho = max(acos(clamp(dot(d, uMoon), -1.0, 1.0)) / DEG, 0.25); float cr = cos(rho * DEG);",
+    "    float f = 229086.765 * (1.06 + cr * cr) + 10.0 * pow10(6.15 - rho / 40.0);",
+    "    float sa = max(d.z, 0.0); float X = 1.0 / sqrt(1.0 - 0.96 * (1.0 - sa * sa));",
+    "    float B = uMoonK * f * (1.0 - pow10(-0.4 * uKext * X));",
+    "    float Vm = (20.7233 - log(B / 34.08)) / 0.92104;",
+    "    Fm = pow10(-0.4 * (Vm - 21.7)) * uExposure;",
+    "    Fm = 0.15 * log(1.0 + Fm / 0.15);",
+    "  }",
     "  float w = clamp(exp(-theta / 46.0) * clamp(1.0 - a / (35.0 * DEG), 0.0, 1.0) * (0.15 + 0.85 * uTwi), 0.0, 1.0);",
     "  float ub = (e - uH - 4.0) / 6.0;",
     "  float b = clamp(exp(-ub * ub) * clamp((theta - 100.0) / 60.0, 0.0, 1.0) * uShad, 0.0, 1.0);",
     "  vec3 c = mix(vec3(0.42, 0.55, 1.0), vec3(1.0, 0.62, 0.34), w);",
     "  c = mix(c, vec3(1.0, 0.68, 0.72), b);",
-    "  vec3 v = pow10(-0.4 * (S - 21.7)) * uExposure * c;",
+    "  vec3 v = (pow10(-0.4 * (S - 21.7)) * uExposure + Fm) * c;",
     "  if (ground > 0.5) v = vec3((v.r + v.g + v.b) / 3.0) * 0.018 * vec3(1.0, 0.94, 0.86);",
     "  o = vec4(uDirect > 0.5 ? tone(v) : v, 1.0);",
     "}"].join("\n");
@@ -489,6 +520,9 @@
     gl.uniform1f(u.uS0, ctx.S0); gl.uniform1f(u.uTwi, ctx.twi); gl.uniform1f(u.uShad, ctx.shad); gl.uniform1f(u.uH, ctx.h);
     gl.uniform1f(u.uArt, ctx.art === null ? -1 : ctx.art); gl.uniform1f(u.uExposure, exposure);
     gl.uniform1f(u.uGlowQ, P.SKY.GLOW_Q); gl.uniform1f(u.uDirect, direct);
+    var mo = R.moon;
+    gl.uniform3fv(u.uMoon, mo ? mo.enu : [0, 0, 1]); gl.uniform1f(u.uMoonK, mo ? mo.kfac : 0);
+    gl.uniform1f(u.uKext, P.K_EXT);
     gl.bindVertexArray(vaoTri); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -537,6 +571,110 @@
     drawOverlay(cam);
   }
 
+  // ------------------------------------------------------------- the Moon
+  // Drawn, not measured (the counts use physics.moonSky). NASA's LRO albedo map (moonmap.js) on a
+  // sphere at the Moon's true size, lit from the Sun's direction (Lommel-Seeliger: a full Moon is
+  // as bright at its edge as at its center), turned as the IAU rotation model and the Moon's place
+  // put it, so its tilt and librations are those seen from this latitude. Reddened and dimmed by
+  // the air along the line of sight (redder light passes more easily); the dark part shows
+  // earthshine in proportion to how much of the Earth is lit as seen from the Moon.
+  var moonTex = null, moonLoading = false, moonCanvas = null;
+  function loadMoonTex() {
+    if (moonTex || moonLoading || !window.ODC_MOONMAP) return;
+    moonLoading = true;
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      var px = x.getImageData(0, 0, c.width, c.height).data, a = new Float32Array(c.width * c.height);
+      for (var i = 0; i < a.length; i++) a[i] = px[4 * i] / 255;
+      // the brightest highlands to white (the 98th percentile), so a full Moon reads as bright
+      var srt = Array.prototype.slice.call(a).sort(function (p, q) { return p - q; }), top = srt[Math.floor(0.98 * srt.length)];
+      for (i = 0; i < a.length; i++) a[i] = Math.min(a[i] / top, 1);
+      moonTex = { w: c.width, h: c.height, a: a }; dirty = true;
+    };
+    img.src = window.ODC_MOONMAP;
+  }
+  function moonAlbedo(lon, lat) {          // radians; bilinear, wrapping in longitude
+    var t = moonTex, u = (lon / (2 * Math.PI) + 0.5) * t.w - 0.5, v = (0.5 - lat / Math.PI) * t.h - 0.5;
+    var i0 = Math.floor(u), j0 = clamp(Math.floor(v), 0, t.h - 2), fu = u - i0, fv = clamp(v - j0, 0, 1);
+    var i1 = mod(i0 + 1, t.w); i0 = mod(i0, t.w);
+    var a = t.a, w = t.w;
+    return (a[j0 * w + i0] * (1 - fu) + a[j0 * w + i1] * fu) * (1 - fv) +
+           (a[(j0 + 1) * w + i0] * (1 - fu) + a[(j0 + 1) * w + i1] * fu) * fv;
+  }
+  function drawMoon(cam) {
+    var mo = R && R.moon;
+    if (!mo || mo.alt < -1) return;
+    loadMoonTex();
+    if (!moonTex) return;
+    var m = mo.enu, c = project(cam, m);
+    if (!c) return;
+    var rPx = Math.tan(mo.radius) / cam.tanH * W / 2, box = Math.ceil(rPx + 2);
+    if (c[0] < -box || c[0] > W + box || c[1] < -box || c[1] > H + box) return;
+    // east/north/up to J2000 equatorial, through the sidereal time that placed the Moon
+    var th = mo.st * 15 * DEG, ph = S.lat * DEG, st = Math.sin(th), ct = Math.cos(th);
+    var sp = Math.sin(ph), cp = Math.cos(ph);
+    var Ex = [-st, ct, 0], Nx = [-sp * ct, -sp * st, cp], Ux = [cp * ct, cp * st, sp];
+    var ax = P.moonAxes(mo.jdTT);
+    // the Moon's three axes in east/north/up
+    function toENU(v) { return [v[0] * Ex[0] + v[1] * Ex[1] + v[2] * Ex[2], v[0] * Nx[0] + v[1] * Nx[1] + v[2] * Nx[2],
+                                v[0] * Ux[0] + v[1] * Ux[1] + v[2] * Ux[2]]; }
+    var A0 = toENU(ax.lon0), A90 = toENU(ax.lon90), AP = toENU(ax.pole);
+    // directions across the disk: e1 to the right of the screen, e2 up, both square to the Moon
+    var e1 = [cam.right[0], cam.right[1], cam.right[2]], k = e1[0] * m[0] + e1[1] * m[1] + e1[2] * m[2];
+    e1 = [e1[0] - k * m[0], e1[1] - k * m[1], e1[2] - k * m[2]];
+    var n1 = Math.hypot(e1[0], e1[1], e1[2]); e1 = [e1[0] / n1, e1[1] / n1, e1[2] / n1];
+    var e2 = [m[1] * e1[2] - m[2] * e1[1], m[2] * e1[0] - m[0] * e1[2], m[0] * e1[1] - m[1] * e1[0]];
+    if (e2[0] * cam.up[0] + e2[1] * cam.up[1] + e2[2] * cam.up[2] < 0) e2 = [-e2[0], -e2[1], -e2[2]];
+    var sun = mo.sunENU;
+    var X = P.airmassLSM(Math.max(mo.alt, 0) * DEG);
+    // through X airmasses: extinction per airmass of about 0.10 (red), 0.15 (green), 0.25 (blue)
+    var tint = [Math.pow(10, 0.4 * 0.05 * (X - 1)), 1, Math.pow(10, -0.4 * 0.10 * (X - 1))];
+    var tm = Math.max(tint[0], 1); tint = [tint[0] / tm, tint[1] / tm, tint[2] / tm];
+    var dim = clamp(Math.pow(10, -0.4 * P.K_EXT * (X - 1) * 0.35), 0.3, 1);
+    var earthLit = (1 - Math.cos(mo.phase * DEG)) / 2;     // the Earth's phase seen from the Moon
+    var es = 0.012 * earthLit;
+    var size = 2 * box + 1, ss = rPx < 12 ? 4 : (rPx < 40 ? 3 : 2);
+    if (!moonCanvas) moonCanvas = document.createElement("canvas");
+    if (moonCanvas.width !== size || moonCanvas.height !== size) { moonCanvas.width = size; moonCanvas.height = size; }
+    var mctx = moonCanvas.getContext("2d"), img = mctx.createImageData(size, size), px = img.data;
+    var x0 = Math.round(c[0]) - box, y0 = Math.round(c[1]) - box;
+    for (var j = 0; j < size; j++) for (var i = 0; i < size; i++) {
+      var acc = 0, cov = 0;
+      for (var sj = 0; sj < ss; sj++) for (var si = 0; si < ss; si++) {
+        var dx = (x0 + i + (si + 0.5) / ss - c[0]) / rPx, dy = -(y0 + j + (sj + 0.5) / ss - c[1]) / rPx;
+        var r2 = dx * dx + dy * dy;
+        if (r2 >= 1) continue;
+        var mu = Math.sqrt(1 - r2);
+        // the point on the near side, and its direction from here (for the horizon)
+        var n = [dx * e1[0] + dy * e2[0] - mu * m[0], dx * e1[1] + dy * e2[1] - mu * m[1], dx * e1[2] + dy * e2[2] - mu * m[2]];
+        var sr = Math.sin(mo.radius);
+        var dir = [m[0] + sr * (dx * e1[0] + dy * e2[0]), m[1] + sr * (dx * e1[1] + dy * e2[1]), m[2] + sr * (dx * e1[2] + dy * e2[2])];
+        var dl = Math.hypot(dir[0], dir[1], dir[2]);
+        if (Math.asin(dir[2] / dl) / DEG < ridgeDeg(Math.atan2(dir[0], dir[1]))) continue;
+        var lon = Math.atan2(n[0] * A90[0] + n[1] * A90[1] + n[2] * A90[2], n[0] * A0[0] + n[1] * A0[1] + n[2] * A0[2]);
+        var lat = Math.asin(clamp(n[0] * AP[0] + n[1] * AP[1] + n[2] * AP[2], -1, 1));
+        var alb = moonAlbedo(lon, lat);
+        var mu0 = n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2];
+        // Lommel-Seeliger, 1 at the center of a full Moon; earthshine where the Sun is down
+        var L = mu0 > 0 ? 2 * mu0 / (mu0 + mu) : 0;
+        var lin = Math.pow(alb, 2.2) * (L + es);
+        // far brighter than anything else in the sky: the maria mid-gray, the highlands white
+        var v = Math.min(1.3 * Math.pow(lin, 1 / 2.2), 1) * dim;
+        acc += v; cov++;
+      }
+      if (!cov) continue;
+      // the Moon's light over the sky, which lies in front of it: brightness as opacity, so the
+      // unlit part shows the sky's own glow and a bright limb covers it
+      var q = 4 * (j * size + i);
+      px[q] = 255 * tint[0]; px[q + 1] = 255 * tint[1]; px[q + 2] = 255 * tint[2];
+      px[q + 3] = 255 * acc / (ss * ss);
+    }
+    mctx.putImageData(img, 0, 0);
+    octx.drawImage(moonCanvas, x0, y0);
+  }
+
   // ---------------------------------------------------------- overlay
   function project(cam, d) {
     var z = d[0] * cam.fwd[0] + d[1] * cam.fwd[1] + d[2] * cam.fwd[2];
@@ -548,6 +686,7 @@
   function drawOverlay(cam) {
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.clearRect(0, 0, W, H);
+    drawMoon(cam);
     // Glints: the GL points keep their physical peak brightness, which a
     // screen cannot show for a flash of magnitude -5 to -12. A glow, sized by
     // magnitude, marks them. Drawn, not measured.
@@ -667,7 +806,7 @@
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
     $("nCtc").textContent = fmt(R.e.count.ctc || 0); $("vCtc").textContent = fmt(vc);
     // what each row's brightness rests on, in small print under its name
-    $("slTag").textContent = "measured: Gen2 Mini (2023)";
+    $("slTag").textContent = S.slt ? "measured: by satellite type (2023)" : "measured: Gen2 Mini (2023)";
     $("ctcTag").textContent = "measured: " + CTC_NAME[S.ctc] + " (2025)";
     $("boleyTag").textContent = "model: Lambertian sphere (Boley 2026)";
     $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
@@ -749,6 +888,14 @@
     $("chipView").innerHTML = "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " +
       fmt(vs) + " stars<br><span style='color:var(--dim)'>in this view &middot; " +
       (what.length ? what.join("<br>+ ") : "no satellites shown") + "</span>";
+    // the phone's one caption: the same facts, shorter
+    var shortWhat = [];
+    if (S.show.sm) shortWhat.push("Starmind " + (S.model === "boley" ? "no mitigation" : "optimistic (" + EMP_SHORT[S.emp] + ")"));
+    if (S.show.ctc) shortWhat.push("CTC (" + CTC_NAME[S.ctc] + ")");
+    if (S.show.sl) shortWhat.push("Starlink");
+    PHONE.view = "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " + fmt(vs) +
+      " stars in view<br><span style='color:var(--dim)'>" + (shortWhat.length ? shortWhat.join(" + ") : "no satellites shown") + "</span>";
+    phoneChip();
     ["sm", "ctc", "sl"].forEach(function (k) { $("show_" + k).checked = S.show[k]; });
 
     var msg = $("msg"), show = "";
@@ -799,7 +946,24 @@
     var ds = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     $("chipWhen").innerHTML = ds + " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
       " &middot; Sun " + Math.abs(el).toFixed(1) + "&deg; " + (el < 0 ? "below" : "above") + " horizon" +
-      "<br>" + txt + (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
+      "<br>" + txt + (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
+      (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
+    $("moonInfo").textContent = S.moon && R && R.moon ? moonText(R.moon, false) : "";
+    PHONE.when = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " &middot; " + sunTime(lst) +
+      " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
+      (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
+      (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
+    phoneChip();
+  }
+  // Phones: one short caption on the sky instead of the two chips (the rest is right under the sky)
+  var PHONE = { when: "", view: "" };
+  function phoneChip() { $("chipPhone").innerHTML = PHONE.when + (PHONE.view ? "<br>" + PHONE.view : ""); }
+  // "Moon 92% lit, waxing, 42° up in the E" or "Moon below the horizon (92% lit)"
+  function moonText(mo, short) {
+    var lit = Math.round(100 * mo.frac) + "% lit";
+    if (mo.alt <= 0) return "Moon below the horizon (" + lit + ")";
+    return "Moon " + lit + (short ? "" : ", " + (mo.waxing ? "waxing" : "waning")) + ", " +
+      Math.round(mo.alt) + "° up in the " + pointName(mo.az / DEG);
   }
 
   // Shown on the sky while playing, so a screen recording carries its own speed
@@ -812,7 +976,7 @@
 
   // ------------------------------------------------------------ curve
   var curve = { key: "", data: {}, job: 0, done: false };
-  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc].join("|"); }
+  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.moon, S.slt].join("|"); }
   function startCurve() {
     var key = curveKey();
     if (key === curve.key) return;
@@ -823,13 +987,14 @@
       if (s < step) return;
       for (var t = Math.ceil(N.lo / s) * s; t <= N.hi; t += s) if (!seen[t]) { seen[t] = 1; order.push(t); }
     });
-    var art = P.BORTLE[S.bortle], lat = S.lat, ref = N.ref, dec = N.dec, ra = N.ra, emp = S.emp, ctcB = S.ctc, i = 0, lastDraw = 0;
+    var art = P.BORTLE[S.bortle], lat = S.lat, ref = N.ref, dec = N.dec, ra = N.ra, emp = S.emp, ctcB = S.ctc, slt = S.slt, i = 0, lastDraw = 0;
+    var mopt = moonOpt();
     var q0 = { spread: S.spread, full: full(), n: S.n }, B = WK ? 6 : 1;
     function work() {
       if (job !== curve.job) return;
       var batch = order.slice(i, i + B);
       call({ kind: "night", spread: q0.spread, full: q0.full, n: q0.n,
-             pts: batch.map(function (t) { return { lat: lat, lst: ref + t / 60, dec: dec, ra: ra, art: art, emp: emp, ctc: ctcB }; }) })
+             pts: batch.map(function (t) { return { lat: lat, lst: ref + t / 60, dec: dec, ra: ra, art: art, emp: emp, ctc: ctcB, slt: slt, moon: mopt }; }) })
         .then(function (res) {
           if (job !== curve.job) return;
           batch.forEach(function (t, k) { curve.data[t] = res[k]; });
@@ -868,6 +1033,31 @@
       if (best.length) low = { t: best[Math.floor(best.length / 2)], v: vm };
     }
     return { eve: eve, morn: morn, low: low };
+  }
+
+  // Moonrise and moonset over the night shown (minutes after sunset), by bisection on the Moon's
+  // altitude at 5-minute steps. { up: [[t0, t1], ...], marks: [[t, "moonrise" | "moonset"], ...] }
+  var moonEv = { key: null };
+  function moonEvents() {
+    var mopt = moonOpt(), key = [S.lat, S.date, N.lo, N.hi].join("|");
+    if (moonEv.key === key) return moonEv;
+    function alt(t) { return P.moonState(S.lat, N.ref + t / 60, N.dec, mopt).alt; }
+    var up = [], marks = [], step = 5, t0 = N.lo, a0 = alt(t0), start = a0 > 0 ? N.lo : null;
+    for (var t1 = N.lo + step; t0 < N.hi; t1 = Math.min(t1 + step, N.hi)) {
+      var a1 = alt(t1);
+      if ((a0 > 0) !== (a1 > 0)) {
+        var lo = t0, hi = t1, alo = a0;
+        for (var k = 0; k < 14; k++) { var mid = (lo + hi) / 2, am = alt(mid); if ((am > 0) === (alo > 0)) { lo = mid; alo = am; } else hi = mid; }
+        var tc = (lo + hi) / 2;
+        if (a1 > 0) { marks.push([tc, "moonrise"]); start = tc; }
+        else { marks.push([tc, "moonset"]); up.push([start, tc]); start = null; }
+      }
+      t0 = t1; a0 = a1;
+      if (t1 >= N.hi) break;
+    }
+    if (start !== null) up.push([start, N.hi]);
+    moonEv = { key: key, up: up, marks: marks };
+    return moonEv;
   }
 
   function drawCurve() {
@@ -956,6 +1146,24 @@
     label("l", "today's Starlink", CCOL.l);
     label("c", "China's CTC filings (" + CTC_NAME[S.ctc] + ")", CCOL.c);
     label("s", "stars", "#cfd8e8");
+    // with the Moon on: when it is up, a faint band edged by moonrise and moonset, since the counts
+    // drop while it is up (above the geometric horizon, as the counts take it)
+    if (S.moon) {
+      var ev = moonEvents(), yb = h - padB;
+      ev.up.forEach(function (iv) {
+        var x0 = X(Math.max(iv[0], N.lo)), x1 = X(Math.min(iv[1], N.hi));
+        out.push("<rect x='" + x0.toFixed(1) + "' y='" + padT + "' width='" + Math.max(x1 - x0, 0).toFixed(1) +
+          "' height='" + (yb - padT) + "' fill='#e9dfb8' fill-opacity='0.06'/>");
+      });
+      ev.marks.forEach(function (mk) {
+        var x = X(mk[0]);
+        out.push("<line x1='" + x.toFixed(1) + "' x2='" + x.toFixed(1) + "' y1='" + padT + "' y2='" + yb +
+          "' stroke='#e9dfb8' stroke-width='1' stroke-dasharray='2 3'/>");
+        var right = x < w - padR - 70;
+        out.push("<text x='" + (x + (right ? 4 : -4)).toFixed(1) + "' y='" + (padT + 9) + "' fill='#e9dfb8' font-size='10.5' text-anchor='" +
+          (right ? "start" : "end") + "' style='paint-order:stroke' stroke='#05070c' stroke-width='3'>" + mk[1] + "</text>");
+      });
+    }
     var xc = X(S.t);
     out.push("<line x1='" + xc + "' x2='" + xc + "' y1='" + padT + "' y2='" + (h - padB) + "' stroke='#e8eef8' stroke-width='1'/>");
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
@@ -976,7 +1184,7 @@
   var MONTH_INITIAL = "JFMAMJJASOND";
   var year = { key: null, data: [], job: 0, done: false };
   function dayOfYear(md) { return (Date.UTC(2026, md[0] - 1, md[1]) - Date.UTC(2026, 0, 1)) / 864e5; }
-  function yearKey() { return [S.lat, S.bortle, S.n, S.spread, S.emp, S.ctc].join("|"); }
+  function yearKey() { return [S.lat, S.bortle, S.n, S.spread, S.emp, S.ctc, S.slt].join("|"); }
   function startYear() {
     var key = yearKey();
     if (key === year.key) { drawYear(); return; }
@@ -987,7 +1195,7 @@
       if (job !== year.job) return;
       var md = YEAR_DATES[mi];
       call({ kind: "month", spread: q0.spread, full: q0.full, n: q0.n, lat: lat, year: y0, month: md[0], day: md[1],
-             art: art, emp: S.emp, ctc: S.ctc }).then(function (res) {
+             art: art, emp: S.emp, ctc: S.ctc, slt: S.slt }).then(function (res) {
         if (job !== year.job) return;
         year.data[mi] = res; mi++;
         year.done = mi >= 12;
@@ -1352,6 +1560,23 @@
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setModel(r[1], true); }
       });
     });
+    function setMoon(on) {
+      S.moon = on; $("moonOn").checked = on;
+      $("btnMoon").innerHTML = "<span class='long'>" + (on ? "Hide the Moon" : "Show the Moon") +
+        "</span><span class='short'>Moon: " + (on ? "on" : "off") + "</span>";
+      $("btnMoon").setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    setMoon(S.moon);
+    $("moonOn").addEventListener("change", function () {
+      setMoon(this.checked); startCurve(); physicsChanged(false);
+    });
+    $("sltOn").checked = S.slt;
+    $("sltOn").addEventListener("change", function () {
+      S.slt = this.checked; writeHash(); startCurve(); physicsChanged(false);
+    });
+    $("btnMoon").addEventListener("click", function () {
+      setMoon(!S.moon); startCurve(); physicsChanged(false);
+    });
     $("bortle").addEventListener("input", function () {
       S.bortle = Number(this.value); $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
       placeSync(); startCurve(); physicsChanged();
@@ -1425,7 +1650,7 @@
     // drag, wheel and pinch on the sky
     var wrap = $("skywrap"), ptrs = {}, pinch0 = null;
     wrap.addEventListener("pointerdown", function (e) {
-      if (e.target.tagName === "BUTTON") return;
+      if (e.target.closest && e.target.closest("button, #skyButtons")) return;
       wrap.setPointerCapture(e.pointerId); ptrs[e.pointerId] = [e.clientX, e.clientY];
       wrap.classList.add("dragging");
       var ids = Object.keys(ptrs);
