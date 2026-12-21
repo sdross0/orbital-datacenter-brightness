@@ -320,9 +320,12 @@ half. SpaceX could fill them differently. See Revision 8 in ASSUMPTIONS.md.
 
 Since December 13, 2026 the app shows today's Starlink as well: the 11,154
 satellites in CelesTrak's element set of 12 December 2026, in shells built from
-their inclinations and altitudes, each drawn with the Gen2 Mini measurements at
-its own size. At Blacksburg at the evening peak, about 20 of them are visible
-across the whole sky in every month, against 4,000 to 22,000 for the optimistic
+their inclinations and altitudes, each drawn at its own size with the Gen2 Mini
+measurements, and since December 21, 2026 shifted by its type (the first-generation
+satellites brighter, each satellite with its own scatter; ASSUMPTIONS.md
+Revision 16). At Blacksburg at the evening peak, 26 to 46 of them are visible
+across the whole sky, by month (11 to 22 drawn all as Minis, as before December
+21), against 4,000 to 22,000 for the optimistic
 Starmind case and 16,000 to 79,000 with no mitigation. The counts table also
 gives the satellites over the IAU's recommended brightness limit for
 astronomical research (magnitude 7.0 up to 550 km, fainter with altitude above
@@ -330,7 +333,7 @@ that), whatever the sky's brightness. ASSUMPTIONS.md Revision 13 has the method
 and the month-by-month table (`starlink_today.py`, `lsm.build_starlink`).
 Revision 14 has the limit as the IAU states it, and a caution: larger and
 later samples put the Mini's mean 0.5 to 0.7 magnitudes brighter than the 2023
-fit used, so "about 20" is more likely about 30.
+fit used, so the counts may still be low.
 
 ## Compared with China's CTC filings
 
@@ -342,8 +345,9 @@ as bright as the Chinese satellites measured so far, Qianfan or Guowang
 (Mallama et al. 2024; Mallama & Cole 2025). At Blacksburg about 1,100 to 1,800
 are visible at the evening peak as Qianfan, 2,300 to 3,400 as Guowang, in every
 season. Filings are not plans to build, and the two may be alternatives.
-The app shows Starmind and the CTC filings on the same sky by default; each
-constellation can be switched on or off. ASSUMPTIONS.md Revision 15.
+The app shows Starmind, the CTC filings and today's Starlink on the same sky by
+default (Starlink since December 21, 2026); each constellation can be switched
+on or off. ASSUMPTIONS.md Revision 15.
 
 ## How high in the sky are they?
 

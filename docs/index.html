@@ -45,6 +45,12 @@
     background: #000; border-radius: 6px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
   #skywrap.dragging { cursor: grabbing; }
   #skywrap:fullscreen { height: 100vh; border-radius: 0; }
+  /* phones without element fullscreen (iPhone): the sky fills the window instead */
+  #skywrap.pfull { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; min-height: 0;
+    margin: 0; border-radius: 0; z-index: 1000; overflow: hidden; }
+  body.pfullLock { overflow: hidden; }
+  /* the header sentence in full on wide screens; on phones folded after the count */
+  #introBtn, .introDot { display: none; }
   #sky, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #overlay { pointer-events: none; }
   .chip { position: absolute; padding: 2px 4px; font-size: .82rem; color: var(--text); pointer-events: none;
@@ -65,12 +71,9 @@
   #skyButtons .short { display: none; }
   #skyButtons { position: absolute; bottom: 10px; right: 10px; left: 10px; display: flex; gap: 6px;
     justify-content: flex-end; flex-wrap: wrap; pointer-events: none; }
-  /* glints on: the button that turns to them glows until it is first used */
-  #btnAntiSky.cue { border-color: #ffd98a; animation: cue 1.6s ease-in-out infinite; }
-  @keyframes cue { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 217, 138, 0); }
-                   50% { box-shadow: 0 0 10px 3px rgba(255, 217, 138, .55); } }
-  @media (prefers-reduced-motion: reduce) {
-    #btnAntiSky.cue { animation: none; box-shadow: 0 0 8px 2px rgba(255, 217, 138, .45); } }
+  button.more { background: none; border: 0; padding: 0; margin: 0 0 4px; color: var(--dim); font-size: .85rem;
+    text-decoration: underline dotted; cursor: pointer; }
+  button.more:hover { color: var(--text); }
   #skyButtons button { pointer-events: auto; }
   /* phones: one short caption on the sky; the buttons under it, off the horizon */
   @media (max-width: 640px) {
@@ -81,8 +84,24 @@
     #sky, #overlay { border-radius: 6px; }
     #skyButtons { bottom: -38px; left: 0; right: 0; flex-wrap: nowrap; }
     #skywrap:fullscreen #skyButtons { bottom: 10px; left: 10px; right: 10px; }
+    /* the panel's Play is just below the sky: the sky's own only in fullscreen */
+    #btnPlaySky { display: none; } #skywrap:fullscreen #btnPlaySky, #skywrap.pfull #btnPlaySky { display: inline-block; }
+    #skywrap.pfull #skyButtons { bottom: 10px; left: 10px; right: 10px; }
+    #skywrap.pfull #sky, #skywrap.pfull #overlay { border-radius: 0; }
+    header:not(.open) .introMore { display: none; }
+    header:not(.open) .introDot { display: inline; }
+    #introBtn { display: inline; font-size: inherit; }
+    body table.num .rk { width: 13px; height: 13px; margin-right: 5px; }
+    body table.num td:first-child > .small, body table.num td:first-child > label.sub { margin-left: 18px; }
+    body table.num td { padding-left: 6px; } body table.num td:first-child { padding-left: 0; }
     #skyButtons .long { display: none; } #skyButtons .short { display: inline; }
   }
+  #pointMsg { display: none; top: 30%; left: 50%; transform: translateX(-50%); max-width: 80%; text-align: center;
+    background: rgba(5, 8, 14, .72); }
+  #pointDay { display: none; bottom: 58px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: rgba(5, 8, 14, .6); font-size: .8rem; }
+  #skywrap.pointing #btnAim, #skywrap.pointing #btnAntiSky, #skywrap.pointing #chipCursor { display: none !important; }
+  #btnPoint[aria-pressed="true"] { border-color: #9cc2ff; color: #d6e6ff; }
   #btnMoon[aria-pressed="true"] { border-color: #e9dfb8; color: #f3ecd2; }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
@@ -97,7 +116,7 @@
   .lab .small { font-weight: 400; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
-  input[type=number], input[type=date], select {
+  input[type=number], input[type=date], input[type=time], select {
     background: #0f1420; color: var(--text); border: 1px solid #263044; border-radius: 4px;
     padding: 5px 7px; font: inherit; font-size: .9rem; }
   input[type=number] { width: 6.2rem; }
@@ -119,10 +138,12 @@
   .seg button.on[data-emp] { background: var(--mini); }
   .seg button.on[data-model=sl] { background: var(--sl); }
   .seg button.on[data-model=ctc], .seg button.on[data-ctc] { background: var(--ctc); }
-  #modelSeg { grid-template-columns: 1fr 1fr; }
-  .shows label { display: block; margin: 3px 0; font-size: .9rem; cursor: pointer; }
-  .shows .c-sm { color: var(--text, #e8eef8); }
-  #modelSeg button { white-space: normal; line-height: 1.2; }
+  /* the counts table's checkboxes: what is drawn on the sky */
+  table.num .rk { display: inline-block; width: 15px; height: 15px; margin: 0 7px 0 0; vertical-align: -2px; cursor: pointer; }
+  table.num tr:not(.sel) input.rk { opacity: .8; }
+  table.num td:first-child > .small, table.num td:first-child > label.sub { margin-left: 22px; }
+  table.num td:first-child label.sub { display: block; margin-top: 1px; cursor: pointer; font-weight: 400; }
+  table.num label.sub input { margin: 0 4px 0 0; vertical-align: -2px; }
   .small { font-size: .8rem; color: var(--dim); }
   .links button { background: none; border: 0; color: var(--mini); padding: 0 6px 0 0; font-size: .8rem; }
   .readout { font-variant-numeric: tabular-nums; font-size: .88rem; }
@@ -170,11 +191,12 @@
     <option value="1000">1,000</option><option value="10000">10,000</option><option value="50000">50,000</option>
     <option value="100000">100,000</option><option value="250000">250,000</option><option value="500000">500,000</option>
     <option value="1000000" selected>1,000,000</option>
-  </select> of SpaceX's Starmind satellites, <span id="ringWhat">the whole filing: the sun-synchronous ring and the shells near 30&deg;</span>, at their computed
+  </select> of SpaceX's Starmind satellites<span class="introMore">, <span id="ringWhat">the whole filing: the sun-synchronous ring and the shells near 30&deg;</span>, at their computed
   positions for your latitude, date and time. They are rendered among the real stars in a modeled twilight sky, using published
   brightness models based on measurements and first-principles physics. A satellite or star is drawn only if it is bright enough to see.
   <b>The FCC approved 1,000,000.</b> <span id="floorNote">This is all of them: half in the ring, half in the shells, as SpaceX filed.</span>
-  Computed in your browser. Drag the sky to look around.</p>
+  Computed in your browser. Drag the sky to look around.</span><span class="introDot"> on your sky.</span>
+  <button class="more" id="introBtn" aria-expanded="false">More info</button></p>
 </header>
 <noscript>This page needs JavaScript and WebGL 2.</noscript>
 <div id="fatal" hidden></div>
@@ -189,10 +211,14 @@
       <div class="chip" id="chipCursor"></div>
       <div class="chip" id="chipPhone"></div>
       <div id="msg"></div>
+      <div class="chip" id="pointMsg"></div>
+      <div class="chip" id="pointDay"></div>
       <div id="skyButtons">
+        <button id="btnPlaySky" title="Play or pause the motion of the sky" style="min-width:4.2rem">Play</button>
         <button id="btnAntiSky" title="Turn to where glints flash: low in the sky opposite the Sun" style="display:none"><span class="long">Look opposite the Sun</span><span class="short">Opposite the Sun</span></button>
         <button id="btnMoon" title="Show the Moon where it is at this moment, and the light it adds to the sky" aria-pressed="false"><span class="long">Show the Moon</span><span class="short">Moon: off</span></button>
         <button id="btnAim" title="Turn to the fullest part of the sky at this moment"><span class="long">Aim at densest sky</span><span class="short">Densest sky</span></button>
+        <button id="btnPoint" title="The view follows your phone: hold it up to the sky" aria-pressed="false" style="display:none">Point at the sky</button>
         <button id="btnFull" title="Fullscreen">Fullscreen</button>
       </div>
     </div>
@@ -227,18 +253,22 @@
       <table class="num">
         <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
-          <tr id="rowSl" class="c-sl"><td>Today's Starlink<br><span class="small" id="slTag" style="font-weight:400"></span></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
-          <tr id="rowCtc" class="c-ctc"><td>China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
-          <tr id="rowBoley" class="c-boley"><td>Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400"></span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
-          <tr id="rowMini" class="c-mini"><td>Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
-          <tr class="c-star"><td>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
+          <tr id="rowSl" class="c-sl"><td><input type="checkbox" class="rk" id="show_sl" tabindex="-1" aria-hidden="true">Today's Starlink<br><span class="small" id="slTag" style="font-weight:400"></span><label class="small sub" id="sltLab"><input type="checkbox" id="sltOn"> by satellite type</label></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr id="rowCtc" class="c-ctc"><td><input type="checkbox" class="rk" id="show_ctc" tabindex="-1" aria-hidden="true">China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
+          <tr id="rowMini" class="c-mini"><td><input type="checkbox" class="rk" id="show_mini" tabindex="-1" aria-hidden="true">Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
+          <tr id="rowBoley" class="c-boley"><td><input type="checkbox" class="rk" id="show_boley" tabindex="-1" aria-hidden="true">Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400"></span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
+          <tr class="c-star"><td><span class="rk"></span>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
       </table>
       <p id="ratio"></p>
+      <button class="more" id="numMore" aria-expanded="false" aria-controls="numNotes">More about these numbers</button>
+      <div id="numNotes" hidden>
+      <div class="small" style="margin-bottom:6px">The checkboxes choose what is drawn on the sky. Starmind is drawn one case at a time; which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
       <div class="small" id="split" style="display:none"></div>
       <div class="small" id="empOut" style="display:none;margin-top:6px"></div>
       <div class="small" id="b7Note" style="margin-top:6px">Over the IAU limit: brighter than the IAU&rsquo;s recommended limit for astronomical research, magnitude 7.0 up to 550&nbsp;km and fainter with altitude (7.65 at 1,002&nbsp;km). Counted above the horizon whatever the sky&rsquo;s brightness, since a telescope records them all (<a href="#notesIau">notes</a>).</div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
+      </div>
     </div>
     <div class="box" id="boxWhere">
       <div class="lab">Where</div>
@@ -247,22 +277,22 @@
         <select id="place" aria-label="Preset places: sets latitude and light pollution">
           <option value="">Your own (set below)</option>
           <optgroup label="Dark-sky sites, north to south">
-            <option value="68.4|1">Abisko, Sweden (68.4&deg; N)</option>
-            <option value="53.4|4">Lauwersmeer, Netherlands (53.4&deg; N)</option>
-            <option value="41.7|1">Cherry Springs, Pennsylvania (41.7&deg; N)</option>
-            <option value="28.8|1">La Palma, Canary Islands (28.8&deg; N)</option>
-            <option value="19.8|1">Mauna Kea, Hawaii (19.8&deg; N)</option>
-            <option value="-30.2|1">Rubin Observatory, Chile (30.2&deg; S)</option>
-            <option value="-44|1">Aoraki Mackenzie, New Zealand (44.0&deg; S)</option>
+            <option value="68.4|1|18.8|Europe/Stockholm">Abisko, Sweden (68.4&deg; N)</option>
+            <option value="53.4|4|6.2|Europe/Amsterdam">Lauwersmeer, Netherlands (53.4&deg; N)</option>
+            <option value="41.7|1|-77.8|America/New_York">Cherry Springs, Pennsylvania (41.7&deg; N)</option>
+            <option value="28.8|1|-17.9|Atlantic/Canary">La Palma, Canary Islands (28.8&deg; N)</option>
+            <option value="19.8|1|-155.5|Pacific/Honolulu">Mauna Kea, Hawaii (19.8&deg; N)</option>
+            <option value="-30.2|1|-70.7|America/Santiago">Rubin Observatory, Chile (30.2&deg; S)</option>
+            <option value="-44|1|170.5|Pacific/Auckland">Aoraki Mackenzie, New Zealand (44.0&deg; S)</option>
           </optgroup>
           <optgroup label="Cities, north to south">
-            <option value="59.3|8">Stockholm (59.3&deg; N)</option>
-            <option value="51.5|8">London (51.5&deg; N)</option>
-            <option value="40.7|8">New York (40.7&deg; N)</option>
-            <option value="19.1|8">Mumbai (19.1&deg; N)</option>
-            <option value="1.3|8">Singapore (1.3&deg; N)</option>
-            <option value="-23.5|8">S&atilde;o Paulo (23.5&deg; S)</option>
-            <option value="-33.9|8">Sydney (33.9&deg; S)</option>
+            <option value="59.3|8|18.1|Europe/Stockholm">Stockholm (59.3&deg; N)</option>
+            <option value="51.5|8|-0.1|Europe/London">London (51.5&deg; N)</option>
+            <option value="40.7|8|-74|America/New_York">New York (40.7&deg; N)</option>
+            <option value="19.1|8|72.9|Asia/Kolkata">Mumbai (19.1&deg; N)</option>
+            <option value="1.3|8|103.8|Asia/Singapore">Singapore (1.3&deg; N)</option>
+            <option value="-23.5|8|-46.6|America/Sao_Paulo">S&atilde;o Paulo (23.5&deg; S)</option>
+            <option value="-33.9|8|151.2|Australia/Sydney">Sydney (33.9&deg; S)</option>
           </optgroup>
         </select>
       </div>
@@ -271,10 +301,16 @@
         <input type="number" id="lat" min="-90" max="90" step="5" title="The arrows move 5 degrees; type any value"
           aria-label="Latitude in degrees, negative for south. The arrows move 5 degrees; type any value.">
         <span class="small" id="latNS">&deg; N</span>
-        <button id="btnGeo" title="Uses your latitude only. Nothing leaves your browser.">Use my location</button>
+        <button id="btnGeo" title="Uses your latitude and longitude. Nothing leaves your browser.">Use my location</button>
       </div>
-      <div class="small" style="margin-top:6px">A place sets latitude and light pollution. Longitude does not
-        matter (see the notes).</div>
+      <div class="row">
+        <label class="small" for="lon">Longitude</label>
+        <input type="number" id="lon" min="-180" max="180" step="5" placeholder="optional"
+          aria-label="Longitude in degrees, negative for west. Optional: it sets clock times only.">
+        <span class="small" id="lonEW">&deg; E</span>
+      </div>
+      <div class="small" style="margin-top:6px">A place sets latitude and light pollution. Longitude is optional and
+        only gives clock times: the sky depends on latitude and sun time (see the notes).</div>
     </div>
     <div class="box" id="boxWhen">
       <div class="lab">When</div>
@@ -283,6 +319,10 @@
         <input type="range" id="time" min="0" max="720" step="1" aria-label="Time of night" style="flex:1">
       </div>
       <div class="readout" id="timeReadout" style="margin-top:4px"></div>
+      <div class="row" id="clockRow" style="display:none">
+        <label class="small" for="clockIn">Go to clock time</label>
+        <input type="time" id="clockIn" aria-label="Go to this clock time tonight">
+      </div>
       <div class="row">
         <select id="motion" aria-label="What moves">
           <option value="sats1">Satellites moving, real time</option>
@@ -303,20 +343,8 @@
       </div>
     </div>
     <div class="box" id="boxModel">
-      <div class="lab">Satellites on the sky</div>
-      <div class="shows">
-        <label class="c-sm"><input type="checkbox" id="show_sm"> SpaceX&rsquo;s Starmind filing <span class="small">(<span id="smN">1,000,000</span>)</span></label>
-        <label class="c-ctc"><input type="checkbox" id="show_ctc"> China&rsquo;s CTC-1 and CTC-2 filings <span class="small">(193,420)</span></label>
-        <label class="c-sl"><input type="checkbox" id="show_sl"> Today&rsquo;s Starlink <span class="small">(<span id="slN">11,154</span> in orbit)</span></label>
-        <label class="c-sl small" style="margin-left:22px"><input type="checkbox" id="sltOn"> by satellite type <span class="small">(Gen1 brighter, with scatter)</span></label>
-      </div>
-      <div class="lab" style="margin-top:12px">Starmind brightness model</div>
-      <div class="seg" id="modelSeg">
-        <button data-model="boley">No mitigation</button>
-        <button data-model="mini">Optimistic mitigation</button>
-      </div>
-      <div class="small" style="margin-top:4px">Which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
-      <div class="small" style="margin-top:10px">Optimistic mitigation scales the measured brightness of</div>
+      <div class="lab">Starmind, optimistic</div>
+      <div class="small">Scales the measured brightness of</div>
       <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
         <button data-emp="mini23">Gen2 Mini (2023)</button>
         <button data-emp="v3">Starlink V3 (2026)</button>
@@ -331,6 +359,7 @@
       <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
+      <div class="small" style="margin-top:2px">Not sure? Look up your sky&rsquo;s class on <a href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener noreferrer">lightpollutionmap.info</a>.</div>
       <div class="lab" style="margin-top:12px">Moon</div>
       <label class="small"><input type="checkbox" id="moonOn"> Show the Moon and its light on the sky</label>
       <div class="small" id="moonInfo" style="margin-top:2px"></div>
@@ -445,20 +474,19 @@
   element set of 12 December 2026, counting those still raising their orbits or coming down. They are grouped
   into shells by inclination (30.5, 43, 53, 70 and 97 degrees) and 10 km of altitude, with planes spread evenly
   in node, except that the nearly sun-synchronous 97 degree planes keep the local times the elements give them.
-  Every one is drawn with the Gen2 Mini measurements at the Mini's own size, with no scaling (Mallama et al.
-  2023). The Mini is the type launched since 2023, and 7,282 of the 11,154 went up in 2024 to 2026; the 2,092
-  launched before 2023 are older designs, and the first V3s are among the rest, all drawn as Minis. Like the
-  Starmind sky, it stands for a latitude, date and sun time, not tonight's passes. These counts are probably
-  low: later and larger samples put the Mini's mean brightness 0.5 to 0.7 magnitudes above the 2023 fit used
-  here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>), which would
-  make about 30 visible at the evening peak where the page shows about 20.</p>
-  <p id="notesSlt"><b>Today's Starlink by satellite type</b> (an option, off unless chosen). Each satellite
-  is drawn as its type, from its launch (GCAT, J. McDowell) matched to the shells: the first-generation
-  Original, VisorSat and v1.5 satellites (29% of the fleet) brighter than the Mini by 1.79, 0.87 and 1.53
-  magnitudes, the means at 1000&nbsp;km in Mallama et al. (2023), and the Minis, optimized Minis and
-  direct-to-cell satellites on the Mini's curve. Each satellite is also given its own fixed offset from the
-  curve, drawn from the scatter of the 2023 measurements about it (0.59 magnitudes), since a satellite at
-  the edge of visibility is seen when it happens to be brighter than the mean. Both raise the count.</p>
+  Each is drawn at its own size with the Gen2 Mini's measured phase curve (Mallama et al. 2023), shifted by
+  its type. Since 21 December 2026 the types come from each satellite's launch (GCAT, J. McDowell) matched
+  to the shells: the first-generation Original, VisorSat and v1.5 satellites (29% of the fleet) are brighter
+  than the Mini by 1.79, 0.87 and 1.53 magnitudes, the means at 1000&nbsp;km in the same paper, and the Minis,
+  optimized Minis and direct-to-cell satellites are on the Mini's curve. Each satellite also has its own fixed
+  offset from the curve, drawn from the scatter of the 2023 measurements about it (0.59 magnitudes), since a
+  satellite at the edge of visibility is seen when it happens to be brighter than the mean. From a dark site
+  at 37&deg; N that gives 26 to 46 visible at the evening peak, by month. Unticking &ldquo;by satellite
+  type&rdquo; draws every one as a Mini, as the page did from 13 to 20 December (11 to 22), and links made
+  then open that way. Like the Starmind sky, it stands for a latitude, date and sun time, not tonight's
+  passes. Later and larger samples put the Mini's own mean brightness 0.5 to 0.7 magnitudes above the 2023
+  fit used here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>),
+  so the count may still be low.</p>
   <p id="notesCtc"><b>China's CTC filings</b> are CTC-1 and CTC-2, filed with the International
   Telecommunication Union on 24 December 2025 (CHN2025-79441 and CHN2025-79398, in the ITU's public
   <a href="https://www.itu.int/ITU-R/space/asreceived/Publication/AsReceived">as-received database</a>), 96,714
@@ -515,7 +543,10 @@
   seconds and all you would see is flicker; any one moment of it is statistically the same sky. While
   playing, the speed is shown in the corner of the sky, so a screen recording carries it.</p>
   <p><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
-  longitude (the Moon is the exception: see below). The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
+  longitude (the Moon is the exception: see below). A longitude, if given, turns sun time into clock time: the
+  place's time zone for the presets, otherwise your browser's if it fits the longitude, otherwise whole hours from
+  the longitude (&ldquo;UTC+n&rdquo;). Sunset and sunrise are for the Sun's center on a level horizon, without
+  refraction, so they come about four minutes earlier and later than an almanac's. The places are presets: dark-sky sites at Bortle 1 (Lauwersmeer at 4: the Netherlands is bright even
   in its dark-sky parks), city centers at 8, the brightest class here. Any city at the same latitude sees the same
   sky.</p>
   <p id="notesMoon"><b>The Moon.</b> Off unless chosen; every number published before December 2026 is for a sky
@@ -535,13 +566,20 @@
   each satellite and star: the counts take the moonless sky at the zenith, as always, plus the Moon's light at the
   object's own place, so with the Moon down they are exactly the numbers without it. Satellites are not brightened
   by moonlight, which is about 400,000 times fainter than sunlight. The year strip stays without the Moon, which
-  would make it swing with the month. This app has no longitude, so the Moon is placed for the chosen sun time at
-  longitude 0. It moves about half a degree an hour against the stars, so elsewhere it can be a few degrees from
-  where it is drawn (up to about 6&deg; on the far side of the world), and its lit fraction a few percent. The Moon
+  would make it swing with the month. With a longitude given, the Moon is placed for that longitude; without one,
+  for the chosen sun time at longitude 0. It moves about half a degree an hour against the stars, so without a
+  longitude it can be a few degrees from where it is drawn (up to about 6&deg; on the far side of the world), and
+  its lit fraction a few percent off. The Moon
   drawn is NASA's Lunar Reconnaissance Orbiter map (Scientific Visualization Studio, CGI Moon Kit), at its true size,
   lit from the Sun and turned by the IAU rotation model, so its tilt and librations are those seen from this
   latitude. At the widest views it is a few pixels across. How bright it looks on screen is a drawing, not a
   measurement.</p>
+  <p id="notesPoint"><b>Point at the sky</b> (phones and tablets, since 21 December 2026). The sky fills the screen and
+  follows the phone, as in a stargazing app, from its motion sensors and compass; nothing leaves the browser. The
+  compass gives magnetic north and is often off by 5 to 15&deg; near metal or after a while in a pocket; a sideways
+  drag turns the view to line it up with a star or landmark you know. After dark it jumps to the present moment (it needs
+  the longitude for that), so the stars match the real sky; in daylight it keeps the evening chosen and says so. The satellites stand for a latitude, date and sun time:
+  where they are thick, how fast they move and how bright they are, not passes you can wait for overhead.</p>
   <p><b>Glints (trial).</b> The two models treat each satellite as a dull average. A flat solar array is also a
   mirror. Facing the Sun exactly, it sends sunlight straight back toward the Sun, where no one on the night side
   can see it. A small pointing error lets the reflection land on the ground as a flash a few seconds long. Each
@@ -572,9 +610,9 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-21a"></script>
-<script src="physics.js?v=2026-12-21a"></script>
-<script src="moonmap.js?v=2026-12-21a"></script>
-<script src="app.js?v=2026-12-21a"></script>
+<script src="data.js?v=2026-12-21h"></script>
+<script src="physics.js?v=2026-12-21h"></script>
+<script src="moonmap.js?v=2026-12-21h"></script>
+<script src="app.js?v=2026-12-21h"></script>
 </body>
 </html>

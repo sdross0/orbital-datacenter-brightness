@@ -139,7 +139,8 @@
     var e = 23.439 * DEG;
     var dec = Math.asin(Math.sin(e) * Math.sin(lam)) / DEG;
     var ra = mod(Math.atan2(Math.cos(e) * Math.sin(lam), Math.cos(lam)) / DEG, 360.0);
-    return { dec: dec, ra: ra / 15.0 };
+    // eot: apparent minus mean solar time, hours (for clock times; nothing here uses it)
+    return { dec: dec, ra: ra / 15.0, eot: (mod(Lm - ra + 180.0, 360.0) - 180.0) / 15.0 };
   }
 
   /**
@@ -390,7 +391,7 @@
       var ls = (L0 + 1.915 * Math.sin(gs) + 0.020 * Math.sin(2 * gs)) * DEG, ep = 23.4392911 * DEG;
       var raD = mod(Math.atan2(Math.cos(ep) * Math.sin(ls), Math.cos(ls)) / DEG, 360.0);
       var eot = mod(L0 - raD + 180.0, 360.0) - 180.0;          // deg, apparent minus mean
-      jd = julianDate(m.y, m.m, m.d, lst) - eot / 15.0 / 24.0;
+      jd = julianDate(m.y, m.m, m.d, lst) - eot / 15.0 / 24.0 - (m.lon || 0) / 15.0 / 24.0;   // m.lon: east, degrees
       raS = mod(raD - 1.396971 * dj / 36525.0, 360.0) / 15.0;  // the Sun's RA, J2000 equinox
     }
     var g = moonGeo(jd + 69.0 / 86400.0);

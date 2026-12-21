@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-21a";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-21h";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -62,6 +62,52 @@
     var ap = hh < 12 ? "am" : "pm", h12 = hh % 12 === 0 ? 12 : hh % 12;
     return h12 + ":" + (mm < 10 ? "0" : "") + mm + " " + ap;
   }
+  // ---------------------------------------------------------- clock times (December 2026)
+  // The sky depends only on latitude and sun time; with a longitude the app also gives clock times.
+  // The zone: the place's own (presets), else this browser's if it fits the longitude (within 2.5 h
+  // of longitude/15), else whole hours from the longitude, labeled "UTC+n".
+  function validZone(z) { try { new Intl.DateTimeFormat("en-US", { timeZone: z }); return true; } catch (e) { return false; } }
+  var BROWSER_TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; } })();
+  // formatters are slow to make on phones: one per zone and kind, kept
+  var FMT_CACHE = {};
+  function dtf(key, z, o) { return FMT_CACHE[key + z] || (FMT_CACHE[key + z] = new Intl.DateTimeFormat("en-US", o)); }
+  function zoneOffsetH(z, ms) {          // hours east of UTC for zone z at instant ms
+    var p = {}; dtf("parts|", z, { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric",
+      day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(ms))
+      .forEach(function (x) { p[x.type] = Number(x.value); });
+    return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 3600e3;
+  }
+  // the instant (ms) of sun time lst (hours, may pass 24) on the night of S.date, or null without a longitude
+  function utcOf(lst) {
+    if (S.lon === null) return null;
+    var p = S.date.split("-").map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]) + (lst - S.lon / 15 - N.eot) * 3600e3;
+  }
+  function zoneOf(ms) {
+    if (S.tz) return { z: S.tz };
+    if (BROWSER_TZ && Math.abs(zoneOffsetH(BROWSER_TZ, ms) - S.lon / 15) <= 2.5) return { z: BROWSER_TZ };
+    var h = Math.round(S.lon / 15);
+    return { off: h, name: "UTC" + (h > 0 ? "+" + h : h < 0 ? "\u2212" + -h : "") };
+  }
+  // "5:50 pm EST" for sun time lst, or null without a longitude; bare: no zone name
+  function clockTime(lst, bare) {
+    var ms = utcOf(lst);
+    if (ms === null) return null;
+    var zo = zoneOf(ms), s;
+    if (zo.z) {
+      s = dtf(bare ? "bare|" : "zone|", zo.z, { timeZone: zo.z, hour: "numeric", minute: "2-digit",
+        timeZoneName: bare ? undefined : "short" }).format(new Date(ms));
+    } else {
+      s = dtf("bare|", "UTC", { timeZone: "UTC", hour: "numeric", minute: "2-digit" })
+        .format(new Date(ms + zo.off * 3600e3)) + (bare ? "" : " " + zo.name);
+    }
+    return s.replace(/\u202f|\u00a0/g, " ").replace(" AM", " am").replace(" PM", " pm");
+  }
+  // clock minus sun time, hours, near sun time lst (for the chart's hour marks and the clock box)
+  function clockShift(lst) {
+    var ms = utcOf(lst), zo = zoneOf(ms);
+    return -S.lon / 15 - N.eot + (zo.z ? zoneOffsetH(zo.z, ms) : zo.off);
+  }
   function todayISO() {
     var d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
     return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
@@ -73,14 +119,16 @@
   // expected outcome; a shared link keeps the one it was made with (m=).
   // The mitigated case rests on measured Starlink brightness, scaled by area: Gen2 Mini (Mallama
   // et al. 2023), as published, unless e=v3 picks Starlink V3 (Mallama et al. 2026).
-  // show: the constellations on the sky. Starmind and China's CTC filings together are the default
-  // since December 17, 2026; links made before then carry no s= and open as they were made, with
-  // the one case their m= names.
+  // show: the constellations on the sky. Starmind and China's CTC filings together were the default
+  // from December 17, 2026, with today's Starlink as well since December 21; links carry s= and
+  // open as they were made, and links made before December 17 carry none and open with the one
+  // case their m= names.
   var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "v3", ctc: "q",
-            show: { sm: true, ctc: true, sl: false },
+            show: { sm: true, ctc: true, sl: true },
             bortle: 1, n: 1000000,
             spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
-            glint: 1, glintLobe: 1, glintTilt: 0, moon: false, slt: false };
+            glint: 1, glintLobe: 1, glintTilt: 0, moon: false, slt: true,
+            lon: -80.4, tz: "America/New_York" };   // longitude (east) and zone: clock times only (December 2026)
   var autoAim = true, elFromHash = false;
 
   (function readHash() {
@@ -123,8 +171,14 @@
     if (q.gt === "20" || q.gt === "0") S.glintTilt = Number(q.gt);
     // the Moon is off unless a link turns it on (December 2026)
     if (q.mo === "1") S.moon = true;
-    // today's Starlink by satellite type is a local option, off unless a link turns it on (December 2026)
-    if (q.st === "1") S.slt = true;
+    // the default place has a longitude and zone since December 21, 2026; links made before carry
+    // lat= but no lon= and open in sun time, as made
+    if ((v = num("lon", -180, 180)) !== null) S.lon = Math.round(v * 10) / 10;
+    else if (q.lat !== undefined) S.lon = null;
+    S.tz = q.tz && validZone(q.tz) ? q.tz : q.lat !== undefined || q.lon !== undefined ? null : S.tz;
+    // today's Starlink by satellite type: the default since December 21, 2026; links made before
+    // then carry lat= but no st= and open as they were made, with every Starlink drawn as a Mini
+    S.slt = q.st === "1" ? true : q.st === "0" ? false : q.lat === undefined;
   })();
 
   var hashTimer = null;
@@ -136,7 +190,8 @@
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
         "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
         "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "") +
-        (S.moon ? "&mo=1" : "") + (S.slt ? "&st=1" : "");
+        (S.moon ? "&mo=1" : "") + "&st=" + (S.slt ? 1 : 0) +
+        (S.lon !== null ? "&lon=" + S.lon : "") + (S.tz ? "&tz=" + encodeURIComponent(S.tz) : "");
       history.replaceState(null, "", "#" + s);
     }, 300);
   }
@@ -222,12 +277,11 @@
   // The night for this latitude and date. Time is minutes after sunset, or
   // after local solar noon where the Sun does not set or rise.
   var N = null;
-  var antiUsed = false;   // has "Look opposite the Sun" been used this visit (it glows until then)
   function computeNight() {
     var ymd = S.date.split("-").map(Number);
     var sun = P.sun(ymd[0], ymd[1], ymd[2]);
     var ss = P.sunset(S.lat, sun.dec);
-    var n = { dec: sun.dec, ra: sun.ra, kind: ss.kind };
+    var n = { dec: sun.dec, ra: sun.ra, eot: sun.eot, kind: ss.kind };
     if (ss.kind === "normal") {
       n.ref = ss.lst;
       n.len = (48 - 2 * ss.lst) * 60;          // sunset to next sunrise, minutes
@@ -242,7 +296,7 @@
   function moonOpt() {
     if (!S.moon) return null;
     var ymd = S.date.split("-").map(Number);
-    return { y: ymd[0], m: ymd[1], d: ymd[2], ra: N.ra };
+    return { y: ymd[0], m: ymd[1], d: ymd[2], ra: N.ra, lon: S.lon === null ? 0 : S.lon };
   }
 
   // ------------------------------------------------------ the instant
@@ -255,11 +309,11 @@
   }
   // everything an evaluation depends on but the moment (lst) and the orbits' motion (t)
   function evalKey() {
-    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.glint, S.glintLobe, S.glintTilt, S.moon, S.slt].join("|");
+    return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.glint, S.glintLobe, S.glintTilt, S.moon, S.slt, S.moon && S.lon].join("|");
   }
   // e was computed for orbit time tEval and sidereal time lst
   function setR(e, tEval, lst) {
-    var art = P.BORTLE[S.bortle], mopt = moonOpt(), stKey = [S.lat, lst, N.dec, N.ra, S.bortle, S.moon].join("|");
+    var art = P.BORTLE[S.bortle], mopt = moonOpt(), stKey = [S.lat, lst, N.dec, N.ra, S.bortle, S.moon, S.moon && S.lon].join("|");
     var st = R && R.stKey === stKey ? R.st :
       P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art, moon: mopt });
     var sa = P.sunAltAz(S.lat, lst, N.dec), mo = mopt ? P.moonState(S.lat, lst, N.dec, mopt) : null;
@@ -288,7 +342,11 @@
     call({ kind: "eval", opts: o }, WK ? 0 : Math.min(2 * evalMs, 400)).then(function (e) {
       evalBusy = false; evalMs = performance.now() - t0;
       if (evalKey() === key) {
-        setR(e, o.t, o.lst); updatePanels(); updateTimeReadout();
+        setR(e, o.t, o.lst);
+        // while playing, the table and counts a few times a second, not with every new set of
+        // positions: on a phone that work stalled the frame and the moving dots stepped unevenly
+        var now = performance.now();
+        if (!playing || !(now - lastPanels < 400)) { lastPanels = now; updatePanels(); updateTimeReadout(); }
         if (S.t !== lastCurveT) { drawCurve(); lastCurveT = S.t; }
       }
       if (evalKey() !== key || lstNow() !== o.lst || orbitT !== o.t) evalAsync();
@@ -478,6 +536,10 @@
 
   // Camera: frame.basis, in east/north/up
   function camera() {
+    if (PT.on && PT.cur) {
+      var t = Math.tan(S.fov * DEG / 2);
+      return { fwd: PT.cur.f, right: PT.cur.r, up: PT.cur.u, tanH: t, tanV: t * H / W };
+    }
     var a = S.az * DEG, e = clamp(S.el, -10, 89.5) * DEG;
     var fwd = [Math.cos(e) * Math.sin(a), Math.cos(e) * Math.cos(a), Math.sin(e)];
     var right = [fwd[1], -fwd[0], 0], rn = Math.hypot(right[0], right[1]);
@@ -789,13 +851,23 @@
       if (zz <= 0.02) continue;
       if (Math.abs((x * r[0] + y * r[1] + z * r[2]) / (zz * cam.tanH)) > 1) continue;
       if (Math.abs((x * u[0] + y * u[1] + z * u[2]) / (zz * cam.tanV)) > 1) continue;
-      if (Math.asin(z) / DEG < ridgeDeg(Math.atan2(x, y))) continue;
+      // the hills: nowhere higher than 1.59 degrees (sin 1.6 deg = 0.0279), so only points that low need them
+      if (z < 0.028 && Math.asin(z) / DEG < ridgeDeg(Math.atan2(x, y))) continue;
       if (i < mk) c++; else c2++;
     }
     return c * sc + c2 * sc2;
   }
 
   // ----------------------------------------------------------- panels
+  // set an element's text or markup only when it changes: a write, even of the same text, makes the
+  // browser lay the page out again, and on a phone that cost the moving sky a frame
+  function put(el, prop, v) {
+    if (typeof el === "string") el = $(el);
+    v = String(v);
+    if (prop === "textContent") { if (el.textContent !== v) el.textContent = v; return; }
+    if (el._html === v && el.innerHTML === el._out) return;  // unchanged, and nothing else wrote it since
+    el.innerHTML = v; el._html = v; el._out = el.innerHTML;
+  }
   function updatePanels() {
     if (!R) return;
     var cam = camera(), sc = R.e.scale, sc2 = R.e.scale2;
@@ -804,30 +876,30 @@
     var vl = R.e.draw.sl ? inViewCount(R.e.draw.sl, cam, R.e.slScale, R.e.slScale) : 0;
     var vc = R.e.draw.ctc ? inViewCount(R.e.draw.ctc, cam, R.e.ctcScale, R.e.ctcScale) : 0;
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
-    $("nCtc").textContent = fmt(R.e.count.ctc || 0); $("vCtc").textContent = fmt(vc);
+    put("nCtc", "textContent", fmt(R.e.count.ctc || 0)); put("vCtc", "textContent", fmt(vc));
     // what each row's brightness rests on, in small print under its name
-    $("slTag").textContent = S.slt ? "measured: by satellite type (2023)" : "measured: Gen2 Mini (2023)";
-    $("ctcTag").textContent = "measured: " + CTC_NAME[S.ctc] + " (2025)";
-    $("boleyTag").textContent = "model: Lambertian sphere (Boley 2026)";
-    $("nBoley").textContent = fmt(nb); $("nMini").textContent = fmt(nm); $("nStars").textContent = fmt(ns);
-    $("nSl").textContent = fmt(nl); $("vSl").textContent = fmt(vl);
+    put("slTag", "textContent", S.slt ? "measured (2023)" : "measured: Gen2 Mini (2023)");
+    put("ctcTag", "textContent", "measured: " + CTC_NAME[S.ctc] + " (2025)");
+    put("boleyTag", "textContent", "model: Lambertian sphere (Boley 2026)");
+    put("nBoley", "textContent", fmt(nb)); put("nMini", "textContent", fmt(nm)); put("nStars", "textContent", fmt(ns));
+    put("nSl", "textContent", fmt(nl)); put("vSl", "textContent", fmt(vl));
     // over the IAU research limit for its altitude: a night-time measure, so none while the Sun is up
     var b7 = R.e.overIau, night = R.e.sunEl < 0;
-    $("bSl").textContent = night ? fmt(b7.sl || 0) : "–";
-    $("bCtc").textContent = night ? fmt(b7.ctc || 0) : "–";
-    $("bBoley").textContent = night ? fmt(b7.boley) : "–";
-    $("bMini").textContent = night ? fmt(b7.mini) : "–";
+    put("bSl", "textContent", night ? fmt(b7.sl || 0) : "–");
+    put("bCtc", "textContent", night ? fmt(b7.ctc || 0) : "–");
+    put("bBoley", "textContent", night ? fmt(b7.boley) : "–");
+    put("bMini", "textContent", night ? fmt(b7.mini) : "–");
     ["sl", "ctc", "boley", "mini"].forEach(function (m) {
       var id = { sl: "rowSl", ctc: "rowCtc", boley: "rowBoley", mini: "rowMini" }[m];
       $(id).className = "c-" + m + (isShown(m) ? " sel" : "");
       $(id).setAttribute("aria-pressed", isShown(m));
     });
-    $("vBoley").textContent = fmt(vb); $("vMini").textContent = fmt(vm); $("vStars").textContent = fmt(vs);
-    $("empTag").textContent = "measured: " + EMP_NAME[S.emp] + ", scaled up";
+    put("vBoley", "textContent", fmt(vb)); put("vMini", "textContent", fmt(vm)); put("vStars", "textContent", fmt(vs));
+    put("empTag", "textContent", "measured: " + EMP_NAME[S.emp] + ", scaled up");
     var em = P.EMPIRICAL[S.emp], out = R.e.miniOut || 0, eo = $("empOut");
     if (isShown("mini") && nm >= 0.5 && out >= 0.5) {
-      eo.innerHTML = fmt(out) + " of the " + fmt(nm) + " are at phase angles outside the " + EMP_SHORT[S.emp] +
-        " measurements (" + em.lo + "&ndash;" + em.hi + "&deg;), where the fit is extrapolated.";
+      put(eo, "innerHTML", fmt(out) + " of the " + fmt(nm) + " are at phase angles outside the " + EMP_SHORT[S.emp] +
+        " measurements (" + em.lo + "&ndash;" + em.hi + "&deg;), where the fit is extrapolated.");
       eo.style.display = "";
     } else eo.style.display = "none";
 
@@ -836,7 +908,7 @@
     var ratio = $("ratio"), txt;
     var gv = R.e.glint && S.show.sm ? R.e.glint.visible : 0;
     var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints) are bright enough." : "";
-    if (!keys.length) txt = "No satellites are chosen to be shown (Satellites on the sky).";
+    if (!keys.length) txt = "No satellites are chosen to be shown (the checkboxes in the table).";
     else if (nSel < 0.5 && ns === 0 && gv >= 0.5) txt = "The sky is still too bright for the stars and these satellites." + flashTxt;
     else if (nSel < 0.5 && ns === 0) txt = "The sky is still too bright for anything to show.";
     else if (nSel < 0.5) txt = "None of the satellites shown is visible anywhere in the sky right now." + flashTxt;
@@ -850,7 +922,7 @@
       txt = "Across the whole sky, stars still outnumber satellites <b>" +
         (r2 >= 10 ? fmt(r2) : r2.toFixed(1)) + " to 1</b>.";
     }
-    ratio.innerHTML = txt;
+    put(ratio, "innerHTML", txt);
     var pt = R.e.parts, sp = $("split");
     if (nSel >= 0.5 && keys.length > 1) {
       var parts = [];
@@ -858,24 +930,26 @@
         " in the sun-synchronous ring, " + fmt(pt.i30[S.model]) + " in the shells near 30&deg;)" : ""));
       if (S.show.ctc) parts.push(fmt(R.e.count.ctc || 0) + " China's CTC filings");
       if (S.show.sl) parts.push(fmt(R.e.count.sl || 0) + " today's Starlink");
-      sp.innerHTML = "Of these, " + parts.join(", ") + ".";
+      put(sp, "innerHTML", "Of these, " + parts.join(", ") + ".");
       sp.style.display = "";
     } else if (pt && nSel >= 0.5 && S.show.sm) {
-      sp.innerHTML = "Of these, " + fmt(pt.ring[S.model]) + " are in the sun-synchronous ring and " +
-        fmt(pt.i30[S.model]) + " in the shells near 30&deg;.";
+      put(sp, "innerHTML", "Of these, " + fmt(pt.ring[S.model]) + " are in the sun-synchronous ring and " +
+        fmt(pt.i30[S.model]) + " in the shells near 30&deg;.");
       sp.style.display = "";
     } else sp.style.display = "none";
 
     var el = R.sun.el, sunTxt = "Sun " + Math.abs(el).toFixed(1) + "° " +
       (el < 0 ? "below" : "above") + " the horizon. ";
     if (N.kind === "normal") {
-      sunTxt += "Sunset " + sunTime(N.ref) + ", sunrise " + sunTime(N.ref + N.len / 60) + ", sun time.";
+      sunTxt += S.lon === null ? "Sunset " + sunTime(N.ref) + ", sunrise " + sunTime(N.ref + N.len / 60) + ", sun time." :
+        "Sunset " + clockTime(N.ref, true) + ", sunrise " + clockTime(N.ref + N.len / 60) + " (" + sunTime(N.ref) + " and " +
+        sunTime(N.ref + N.len / 60) + " sun time).";
     } else if (N.kind === "polar_night") {
       sunTxt += "The Sun does not rise at this latitude on this date. Time runs from local solar noon.";
     } else {
       sunTxt += "The Sun does not set at this latitude on this date, so the sky never gets dark.";
     }
-    $("sunInfo").textContent = sunTxt;
+    put("sunInfo", "textContent", sunTxt);
 
     // what is on the sky, on the sky itself, so a screen recording or screenshot says what it shows
     var inView = { boley: vb, mini: vm, ctc: vc, sl: vl }, nv = 0, what = [];
@@ -885,9 +959,9 @@
     if (S.show.ctc) what.push("China's CTC filings as " + CTC_NAME[S.ctc]);
     if (S.show.sl) what.push("today's Starlink");
     var col = keys.length === 1 ? "var(--" + keys[0] + ")" : "var(--text, #e8eef8)";
-    $("chipView").innerHTML = "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " +
+    put("chipView", "innerHTML", "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " +
       fmt(vs) + " stars<br><span style='color:var(--dim)'>in this view &middot; " +
-      (what.length ? what.join("<br>+ ") : "no satellites shown") + "</span>";
+      (what.length ? what.join("<br>+ ") : "no satellites shown") + "</span>");
     // the phone's one caption: the same facts, shorter
     var shortWhat = [];
     if (S.show.sm) shortWhat.push("Starmind " + (S.model === "boley" ? "no mitigation" : "optimistic (" + EMP_SHORT[S.emp] + ")"));
@@ -896,7 +970,8 @@
     PHONE.view = "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " + fmt(vs) +
       " stars in view<br><span style='color:var(--dim)'>" + (shortWhat.length ? shortWhat.join(" + ") : "no satellites shown") + "</span>";
     phoneChip();
-    ["sm", "ctc", "sl"].forEach(function (k) { $("show_" + k).checked = S.show[k]; });
+    $("show_sl").checked = S.show.sl; $("show_ctc").checked = S.show.ctc;
+    $("show_boley").checked = S.show.sm && S.model === "boley"; $("show_mini").checked = S.show.sm && S.model === "mini";
 
     var msg = $("msg"), show = "";
     if (N.kind === "midnight_sun") show = "The Sun does not set here on this date. The sky never gets dark enough to see these.";
@@ -913,27 +988,28 @@
           "Try another date: the season matters a great deal.";
       else show = "Nothing from " + name + " is visible at this moment. The curve below shows when it is.";
     }
-    msg.textContent = show; msg.style.display = show ? "block" : "none";
+    put(msg, "textContent", show); msg.style.display = show ? "block" : "none";
 
     var gi = $("glintInfo"), g = S.show.sm ? R.e.glint : null;
     $("glintRow2").style.display = S.glint >= 0 ? "" : "none";
     $("glintRow3").style.display = S.glint >= 0 ? "" : "none";
     $("btnAntiSky").style.display = S.glint >= 0 ? "" : "none";
-    $("btnAntiSky").classList.toggle("cue", !!g && g.visible >= 0.5 && !antiUsed);
-    if (!g) gi.textContent = !S.show.sm && S.glint >= 0 ?
-      "Glints are drawn for the Starmind arrays only, and Starmind is not shown." : "";
-    else if (g.visible < 0.5) gi.innerHTML = "No satellite is flashing visibly at this moment.";
-    else gi.innerHTML = "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
+    if (!g) put(gi, "textContent", !S.show.sm && S.glint >= 0 ?
+      "Glints are drawn for the Starmind arrays only, and Starmind is not shown." : "");
+    else if (g.visible < 0.5) put(gi, "innerHTML", "No satellite is flashing visibly at this moment.");
+    else put(gi, "innerHTML", "Flashing at this moment, whole sky: <b>" + fmt(g.visible) + "</b> visible, " +
       fmt(g.brighter0) + " brighter than magnitude 0, " + fmt(g.brighter4) +
       " brighter than Venus (&minus;4). Brightest " + (g.brightest < 0 ? "&minus;" : "") +
-      Math.abs(g.brightest).toFixed(1) + ".";
+      Math.abs(g.brightest).toFixed(1) + ".");
 
     var aimable = R.e.hist[primary()] && P.ringAzimuth(R.e.hist[primary()], S.fov) !== null;
     $("btnAim").disabled = !aimable;
   }
 
   function updateTimeReadout() {
-    var lst = lstNow(), t = S.t, txt = sunTime(lst) + " sun time";
+    pointDay();
+    var lst = lstNow(), t = S.t, ck = clockTime(lst), txt = ck ? ck + " (" + sunTime(lst) + " sun time)" : sunTime(lst) + " sun time";
+    if (document.activeElement !== $("clockIn")) $("clockIn").value = clockHHMM(lst);
     if (N.kind === "normal") {
       if (t < 0) txt += " &middot; " + Math.round(-t) + " min before sunset";
       else if (t <= N.len / 2) txt += " &middot; " + Math.round(t) + " min after sunset";
@@ -941,15 +1017,15 @@
       else txt += " &middot; " + Math.round(t - N.len) + " min after sunrise";
     }
     var el = R ? R.sun.el : P.sunAltAz(S.lat, lst, N.dec).el;
-    $("timeReadout").innerHTML = txt + " &middot; Sun " + (el < 0 ? "&minus;" : "") + Math.abs(el).toFixed(1) + "&deg;";
+    put("timeReadout", "innerHTML", txt + " &middot; Sun " + (el < 0 ? "&minus;" : "") + Math.abs(el).toFixed(1) + "&deg;");
     var d = new Date(S.date + "T12:00:00");
     var ds = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    $("chipWhen").innerHTML = ds + " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
+    put("chipWhen", "innerHTML", ds + " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
       " &middot; Sun " + Math.abs(el).toFixed(1) + "&deg; " + (el < 0 ? "below" : "above") + " horizon" +
       "<br>" + txt + (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
-      (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
-    $("moonInfo").textContent = S.moon && R && R.moon ? moonText(R.moon, false) : "";
-    PHONE.when = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " &middot; " + sunTime(lst) +
+      (playing ? "<br><span class='speed'>" + speedText() + "</span>" : ""));
+    put("moonInfo", "textContent", S.moon && R && R.moon ? moonText(R.moon, false) : "");
+    PHONE.when = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " &middot; " + (ck || sunTime(lst)) +
       " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
       (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
       (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
@@ -976,7 +1052,7 @@
 
   // ------------------------------------------------------------ curve
   var curve = { key: "", data: {}, job: 0, done: false };
-  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.moon, S.slt].join("|"); }
+  function curveKey() { return [S.lat, S.date, S.bortle, S.n, S.spread, S.emp, S.ctc, S.moon, S.slt, S.moon && S.lon].join("|"); }
   function startCurve() {
     var key = curveKey();
     if (key === curve.key) return;
@@ -1078,11 +1154,11 @@
       out.push("<text x='" + (padL - 6) + "' y='" + (y + 4) + "' fill='#8b97a8' font-size='10.5' text-anchor='end'>" +
         fmt(v) + "</text>");
     });
-    // time axis: sunset, whole sun-time hours, sunrise
-    var ticks = [];
+    // time axis: sunset, whole hours (clock hours with a longitude, else sun time), sunrise
+    var ticks = [], dk = S.lon === null ? 0 : clockShift(N.ref + N.len / 120);
     if (N.kind === "normal") { ticks.push([0, "sunset"]); ticks.push([N.len, "sunrise"]); }
-    for (var hr = Math.ceil(N.ref + N.lo / 60); hr <= N.ref + N.hi / 60; hr++) {
-      var t = (hr - N.ref) * 60;
+    for (var hr = Math.ceil(N.ref + dk + N.lo / 60); hr <= N.ref + dk + N.hi / 60; hr++) {
+      var t = (hr - dk - N.ref) * 60;
       if (N.kind === "normal" && (Math.abs(t) < 40 || Math.abs(t - N.len) < 40)) continue;
       if (mod(hr, 3) === 0) ticks.push([t, sunTime(hr).replace(":00", "")]);
     }
@@ -1378,7 +1454,12 @@
   }
 
   // -------------------------------------------------------- the loop
-  var dirty = true, playing = false, lastTs = 0, needEval = true, lastCurveT = null;
+  var dirty = true, playing = false, lastTs = 0, needEval = true, lastCurveT = null, lastPanels = 0;
+  // Pointing the phone at the sky: tgt is the view the sensors ask for, cur the one drawn, eased
+  // toward it each frame to take out the sensors' jitter. off turns the sensors' arbitrary heading
+  // into the compass's; user is the heading nudged by a sideways drag.
+  var pointStep = function () {}, pointDay = function () {};
+  var PT = { on: false, tgt: null, cur: null, off: null, abs: false, user: 0, seen: 0 };
   function refresh() {
     if (needEval) { needEval = false; evalAsync(); }
     if (dirty) { draw(); dirty = false; }
@@ -1395,6 +1476,7 @@
       needEval = true; dirty = true;
     }
     lastTs = ts;
+    if (PT.on && PT.tgt) pointStep(ts);
     refresh();
     requestAnimationFrame(tick);
   }
@@ -1422,7 +1504,6 @@
       }
       sel.value = v;
     });
-    $("smN").textContent = fmt(S.n);
     $("ringWhat").textContent = full() ? "the whole filing: the sun-synchronous ring and the shells near 30°" :
       S.n >= 500000 ? "the sun-synchronous ring alone" :
       "the sun-synchronous ring thinned from the 500,000 filed";
@@ -1442,13 +1523,7 @@
     $("motion").value = S.motion;
     $("glint").value = String(S.glint); $("glintLobe").value = String(S.glintLobe);
     $("glintTilt").value = String(S.glintTilt);
-    latHint(); placeSync();
-    function segUpdate() {
-      Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
-        b.classList.toggle("on", b.dataset.model === S.model);
-      });
-    }
-    segUpdate();
+    latHint(); lonSync(); placeSync();
     function empUpdate() {
       Array.prototype.forEach.call(document.querySelectorAll("#empSeg button"), function (b) {
         var on = b.dataset.emp === S.emp;
@@ -1477,7 +1552,7 @@
         // choosing which Starlink is a choice about the optimistic case: show it
         if (S.emp === b.dataset.emp) { setModel("mini"); return; }
         S.emp = b.dataset.emp; empUpdate();
-        S.show.sm = true; if (S.model !== "mini") { S.model = "mini"; segUpdate(); }
+        S.show.sm = true; S.model = "mini";
         // a new mitigated count: the instant, the night curve and then the year strip are recomputed
         // (the strip starts when the curve is done, as when the date or place changes)
         year = { key: null, data: [], job: year.job + 1, done: false };
@@ -1515,10 +1590,28 @@
       if (!isFinite(v)) { this.value = S.lat; return; }
       S.lat = Math.round(clamp(v, -89, 89) * 10) / 10; this.value = S.lat; latHint(); placeSync(); nightChanged();
     });
+    $("lon").addEventListener("change", function () {
+      var v = parseFloat(this.value);
+      S.lon = isFinite(v) ? Math.round(clamp(v, -180, 180) * 10) / 10 : null; S.tz = null;
+      lonSync(); placeSync(); clockChanged();
+    });
+    // a clock time typed in: the nearest moment of this night with that time on the clock
+    $("clockIn").addEventListener("change", function () {
+      var m = /^(\d{1,2}):(\d{2})/.exec(this.value);
+      if (!m || S.lon === null) return;
+      var h = Number(m[1]) + Number(m[2]) / 60, mid = N.ref + (N.lo + N.hi) / 120, best = null;
+      for (var k = -1; k <= 2; k++) {
+        var lst = h + 24 * k - clockShift(mid), t = (lst - N.ref) * 60;
+        if (t >= N.lo - 1 && t <= N.hi + 1 && (best === null || Math.abs(t - S.t) < Math.abs(best - S.t))) best = t;
+      }
+      if (best === null) { updateTimeReadout(); return; }
+      S.t = clamp(Math.round(best), N.lo, N.hi); $("time").value = S.t; physicsChanged();
+    });
     $("place").addEventListener("change", function () {
       if (!this.value) return;
       var v = this.value.split("|");
       S.lat = Number(v[0]); S.bortle = Number(v[1]);
+      S.lon = v[2] !== undefined ? Number(v[2]) : null; S.tz = v[3] || null; lonSync();
       $("lat").value = S.lat; $("bortle").value = S.bortle;
       $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";
       latHint(); nightChanged();
@@ -1528,33 +1621,30 @@
       if (!navigator.geolocation) { btn.textContent = "Not available"; return; }
       btn.textContent = "Locating…";
       navigator.geolocation.getCurrentPosition(function (pos) {
-        S.lat = Math.round(pos.coords.latitude * 10) / 10; $("lat").value = S.lat; latHint(); placeSync();
+        S.lat = Math.round(pos.coords.latitude * 10) / 10; $("lat").value = S.lat; latHint();
+        S.lon = Math.round(pos.coords.longitude * 10) / 10; S.tz = null; lonSync(); placeSync();
         btn.textContent = "Use my location"; nightChanged();
       }, function () { btn.textContent = "Location unavailable"; },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 });
     });
     function showChanged() { dirty = true; updatePanels(); drawCurve(); drawYear(); writeHash(); }
-    ["sm", "ctc", "sl"].forEach(function (k) {
-      $("show_" + k).addEventListener("change", function () { S.show[k] = this.checked; showChanged(); });
-    });
     // m: a Starmind brightness case (shows Starmind), or "sl" / "ctc" (shows that constellation;
     // a second click on its row or label hides it again)
     function setModel(m, toggle) {
       if (m === "sl" || m === "ctc") {
         S.show[m] = toggle ? !S.show[m] : true;
+      } else if (toggle && S.show.sm && S.model === m) {
+        S.show.sm = false;   // a second click on the case shown hides Starmind
       } else {
-        S.model = m; S.show.sm = true; segUpdate();
+        S.model = m; S.show.sm = true;
       }
       showChanged();
     }
-    Array.prototype.forEach.call(document.querySelectorAll("#modelSeg button"), function (b) {
-      b.addEventListener("click", function () { setModel(b.dataset.model); });
-    });
-    // The two rows of the counts table switch the model too.
+    // The rows of the counts table, each with its checkbox, choose what is drawn on the sky.
     [["rowBoley", "boley"], ["rowMini", "mini"], ["rowSl", "sl"], ["rowCtc", "ctc"]].forEach(function (r) {
       var row = $(r[0]);
       row.tabIndex = 0; row.setAttribute("role", "button");
-      row.title = r[1] === "sl" || r[1] === "ctc" ? "Show or hide on the sky" : "Show this case";
+      row.title = "Show or hide on the sky";
       row.addEventListener("click", function () { setModel(r[1], true); });
       row.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setModel(r[1], true); }
@@ -1571,6 +1661,7 @@
       setMoon(this.checked); startCurve(); physicsChanged(false);
     });
     $("sltOn").checked = S.slt;
+    $("sltLab").addEventListener("click", function (e) { e.stopPropagation(); });   // not the row's toggle
     $("sltOn").addEventListener("change", function () {
       S.slt = this.checked; writeHash(); startCurve(); physicsChanged(false);
     });
@@ -1596,28 +1687,212 @@
     $("glintTilt").addEventListener("change", function () { S.glintTilt = Number(this.value); physicsChanged(false); });
     function lookAnti() {
       if (!R) return;
-      antiUsed = true; $("btnAntiSky").classList.remove("cue");
       S.az = mod(R.sun.az / DEG + 180, 360);
       S.el = clamp(-R.sun.el, 15, 60); viewChanged();
     }
     $("btnAnti").addEventListener("click", lookAnti);
     $("btnAntiSky").addEventListener("click", lookAnti);
     $("motion").addEventListener("change", function () { S.motion = this.value; orbitT = 0; needEval = true; });
-    $("btnPlay").addEventListener("click", function () {
-      playing = !playing; this.textContent = playing ? "Pause" : "Play";
+    // Play in the panel and on the sky (so it works in fullscreen), one state
+    function togglePlay() {
+      playing = !playing; $("btnPlay").textContent = $("btnPlaySky").textContent = playing ? "Pause" : "Play";
       needEval = true;
+    }
+    $("btnPlay").addEventListener("click", togglePlay);
+    $("btnPlaySky").addEventListener("click", togglePlay);
+    // the notes under the counts table, folded away until asked for
+    $("numMore").addEventListener("click", function () {
+      var open = $("numNotes").hidden;
+      $("numNotes").hidden = !open; this.setAttribute("aria-expanded", open ? "true" : "false");
+      this.textContent = open ? "Fewer details" : "More about these numbers";
     });
     $("btnAim").addEventListener("click", function () {
       if (!R) return;
       var az = P.ringAzimuth(R.e.hist[primary()], S.fov);
       if (az !== null) { S.az = az; viewChanged(); }
     });
-    // iPhones cannot put a page element in fullscreen: no button there
-    if (!$("skywrap").requestFullscreen) $("btnFull").style.display = "none";
+    // Fullscreen: the browser's where it has it; iPhones cannot put a page element in fullscreen,
+    // so there the sky fills the window instead (pfull). Turning a phone sideways does the same,
+    // and turning it back undoes it.
+    var autoFull = false;
+    function fullLabel() {
+      var on = !!document.fullscreenElement || $("skywrap").classList.contains("pfull");
+      $("btnFull").innerHTML = on ? "<span class='long'>Exit fullscreen</span><span class='short'>Exit</span>" : "Fullscreen";
+    }
+    function setPfull(on) {
+      if (!on && PT.on) { pointStop(); return; }        // pointing is a fullscreen mode: leaving one ends both
+      $("skywrap").classList.toggle("pfull", on); document.body.classList.toggle("pfullLock", on);
+      if (on) window.scrollTo(0, 0);
+      fullLabel(); resize(); requestAnimationFrame(resize);
+    }
     $("btnFull").addEventListener("click", function () {
       var el = $("skywrap");
+      autoFull = false;
       if (document.fullscreenElement) document.exitFullscreen();
-      else if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.classList.contains("pfull")) setPfull(false);
+      else if (el.requestFullscreen) el.requestFullscreen().catch(function () { setPfull(true); });
+      else setPfull(true);
+    });
+    document.addEventListener("fullscreenchange", fullLabel);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && $("skywrap").classList.contains("pfull")) { autoFull = false; setPfull(false); }
+    });
+    var PHONE_Q = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
+    function onTurn() {
+      if (!PHONE_Q || !PHONE_Q.matches || Math.min(screen.width, screen.height) > 600) return;
+      var landscape = window.innerWidth > window.innerHeight, on = $("skywrap").classList.contains("pfull");
+      if (landscape && !on && !document.fullscreenElement) { autoFull = true; setPfull(true); }
+      else if (!landscape && on && autoFull) { autoFull = false; setPfull(false); }
+    }
+    window.addEventListener("orientationchange", function () { setTimeout(onTurn, 250); });
+    window.addEventListener("resize", onTurn);
+    // Point at the sky: the view follows the phone (device orientation; nothing leaves the browser)
+    if (PHONE_Q && PHONE_Q.matches) $("btnPoint").style.display = "";
+    // the sky at this moment, if it is night here now: the night of today or of yesterday (after
+    // midnight) whose range holds the present instant. Needs the longitude, which ties sun time to clocks.
+    function goNow() {
+      if (S.lon === null) return "Add your longitude (or Use my location) to see the sky as it is now.";
+      var ms = Date.now(), keep = S.date, local = new Date(ms + S.lon / 15 * 3600e3);
+      for (var k = 0; k <= 1; k++) {
+        var d = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - k));
+        S.date = d.toISOString().slice(0, 10);
+        var n = computeNight();
+        var lst = (ms - d.getTime()) / 3600e3 + S.lon / 15 + n.eot, t = (lst - n.ref) * 60;
+        if (t >= n.lo && t <= n.hi) {
+          $("date").value = S.date; nightChanged(Math.round(t));
+          return "";
+        }
+      }
+      S.date = keep;
+      return "day";
+    }
+    // while pointing in daylight, a line on the sky says which moment it shows instead
+    pointDay = function () {
+      var el = $("pointDay");
+      if (!PT.on || !PT.day) { el.style.display = "none"; return; }
+      var lst = lstNow(), ck = clockTime(lst);
+      el.textContent = "Daylight now: showing tonight at " + (ck || sunTime(lst) + " sun time");
+      el.style.display = "block";
+    };
+    function pointUI() {
+      $("btnPoint").innerHTML = PT.on ? "<span class='long'>Stop pointing</span><span class='short'>Stop</span>"
+        : "<span class='long'>Point at the sky</span><span class='short'>Point</span>";
+      $("btnPoint").setAttribute("aria-pressed", PT.on ? "true" : "false");
+      $("skywrap").classList.toggle("pointing", PT.on);
+    }
+    var ptTimer = null;
+    function pointMsg(text, ms) {
+      var m = $("pointMsg"); m.textContent = text; m.style.display = text ? "block" : "none";
+      clearTimeout(ptTimer); if (text && ms) ptTimer = setTimeout(function () { m.style.display = "none"; }, ms);
+    }
+    function onOrient(e) {
+      if (!PT.on || e.alpha === null || e.beta === null) return;
+      var abs = e.type === "deviceorientationabsolute" || e.absolute === true;
+      if (PT.abs && !abs) return;                       // Android sends both kinds: keep the absolute one
+      if (abs) { PT.abs = true; PT.off = 0; }
+      else if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
+        // iPhone: alpha starts from an arbitrary heading; the compass sets it. Taken while the phone is
+        // within 50 degrees of flat, where the compass heading is that of the phone's top.
+        var d = mod(e.alpha + e.webkitCompassHeading, 360);
+        if (Math.abs(e.beta) < 50 && Math.abs(e.gamma) < 50)
+          PT.off = PT.off === null ? d : mod(PT.off + 0.1 * (mod(d - PT.off + 180, 360) - 180), 360);
+        else if (PT.off === null) PT.off = d;
+      } else if (PT.off === null) PT.off = 0;
+      PT.raw = [e.alpha - PT.off, e.beta, e.gamma];
+      PT.tgt = pointBasis(PT.raw);
+      if (!PT.cur) PT.cur = PT.tgt;
+      if (!PT.seen && $("pointMsg").textContent.indexOf("Waiting") === 0)
+        pointMsg("Hold the phone up to the sky. Drag sideways to line up with a star you know.", 6000);
+      PT.seen++;
+    }
+    // the view from the angles: R = Rz(alpha) Rx(beta) Ry(gamma) takes the phone's axes (x right,
+    // y top, z out of the screen) to east, north, up; the camera looks out of the back (-z), and the
+    // screen's own right and up turn with the screen's orientation
+    function pointBasis(a) {
+      var al = a[0] * DEG, be = a[1] * DEG, ga = a[2] * DEG;
+      var cA = Math.cos(al), sA = Math.sin(al), cB = Math.cos(be), sB = Math.sin(be), cG = Math.cos(ga), sG = Math.sin(ga);
+      var X = [cA * cG - sA * sB * sG, sA * cG + cA * sB * sG, -cB * sG];
+      var Y = [-sA * cB, cA * cB, sB];
+      var Z = [cA * sG + sA * sB * cG, sA * sG - cA * sB * cG, cB * cG];
+      var th = (typeof window.orientation === "number" ? window.orientation :
+        (screen.orientation && screen.orientation.angle) || 0) * DEG;
+      var c = Math.cos(th), s = Math.sin(th), u = PT.user * DEG, cu = Math.cos(u), su = Math.sin(u);
+      function turn(v) { return [v[0] * cu + v[1] * su, -v[0] * su + v[1] * cu, v[2]]; }
+      return { f: turn([-Z[0], -Z[1], -Z[2]]), r: turn([c * X[0] - s * Y[0], c * X[1] - s * Y[1], c * X[2] - s * Y[2]]),
+               u: turn([s * X[0] + c * Y[0], s * X[1] + c * Y[1], s * X[2] + c * Y[2]]) };
+    }
+    function norm(v) { var n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; }
+    function ease(a, b, k) { return [a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1]), a[2] + k * (b[2] - a[2])]; }
+    var ptLast = 0;
+    pointStep = function (ts) {
+      var k = 1 - Math.exp(-(ptLast ? Math.min(ts - ptLast, 100) : 16) / 60);   // about 60 ms to settle
+      ptLast = ts;
+      var c = PT.cur, t = PT.tgt;
+      var f = norm(ease(c.f, t.f, k)), up = ease(c.u, t.u, k), dd = up[0] * f[0] + up[1] * f[1] + up[2] * f[2];
+      up = norm([up[0] - dd * f[0], up[1] - dd * f[1], up[2] - dd * f[2]]);
+      var r = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]];
+      var moved = Math.abs(f[0] - c.f[0]) + Math.abs(f[1] - c.f[1]) + Math.abs(f[2] - c.f[2]) +
+        Math.abs(up[0] - c.u[0]) + Math.abs(up[1] - c.u[1]) + Math.abs(up[2] - c.u[2]);
+      PT.cur = { f: f, r: r, u: up };
+      if (moved > 1e-5) {
+        dirty = true;
+        S.az = mod(Math.atan2(f[0], f[1]) / DEG, 360); S.el = Math.asin(clamp(f[2], -1, 1)) / DEG;
+        if (!(ts - lastPanels < 400)) { lastPanels = ts; updatePanels(); }
+      }
+    };
+    function pointStart() {
+      PT.on = true; PT.tgt = PT.cur = null; PT.off = null; PT.abs = false; PT.seen = 0; ptLast = 0;
+      window.addEventListener("deviceorientationabsolute", onOrient);
+      window.addEventListener("deviceorientation", onOrient);
+      // the sky fills the screen, and stays so when the phone flips between portrait and landscape
+      autoFull = false;
+      if (document.fullscreenElement) document.exitFullscreen();
+      setPfull(true);
+      var now = goNow();
+      PT.day = now === "day";
+      pointUI(); pointDay();
+      pointMsg(now && !PT.day ? now : "Waiting for the phone's motion sensors\u2026", now && !PT.day ? 5000 : 0);
+      setTimeout(function () {
+        if (PT.on && !PT.seen) {
+          pointStop();
+          pointMsg(window.isSecureContext ? "This device sends no orientation: it may have no motion sensors, " +
+            "or motion access is off in the browser's settings." : "Pointing needs the secure (https) address of the page.", 7000);
+        }
+      }, 2500);
+    }
+    function pointStop() {
+      PT.on = false; PT.cur = PT.tgt = null; PT.day = false; pointDay();
+      window.removeEventListener("deviceorientationabsolute", onOrient);
+      window.removeEventListener("deviceorientation", onOrient);
+      S.el = clamp(S.el, -10, 89.5);
+      autoFull = false; setPfull(false);
+      pointUI(); pointMsg("", 0); viewChanged();
+    }
+    $("btnPoint").addEventListener("click", function () {
+      if (PT.on) { pointStop(); return; }
+      var D = window.DeviceOrientationEvent;
+      if (!D) {
+        pointMsg(window.isSecureContext ? "This browser gives the page no access to the motion sensors." :
+          "Pointing needs the secure (https) address of the page.", 7000);
+        return;
+      }
+      if (typeof D.requestPermission === "function") {
+        // iPhone and iPad: ask, from this tap
+        D.requestPermission().then(function (r) {
+          if (r === "granted") pointStart();
+          else pointMsg("Motion access was not allowed. To allow it, reload the page and tap Point again.", 7000);
+        }).catch(function () {
+          pointMsg(window.isSecureContext ? "Motion access is not available here." :
+            "Pointing needs the secure (https) address of the page.", 7000);
+        });
+      } else pointStart();
+    });
+    pointUI();
+    // the header sentence, folded on phones
+    $("introBtn").addEventListener("click", function () {
+      var open = !document.querySelector("header").classList.contains("open");
+      document.querySelector("header").classList.toggle("open", open);
+      this.textContent = open ? "Less" : "More info"; this.setAttribute("aria-expanded", open ? "true" : "false");
     });
     function jump(which) {
       var pk = curvePeaks()[which];
@@ -1669,6 +1944,10 @@
         var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         S.fov = clamp(pinch0.fov * pinch0.d / Math.max(d, 1), 20, 120);
         $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
+      } else if (ids.length === 1 && PT.on) {
+        PT.user = mod(PT.user - dx * S.fov / rect.width + 180, 360) - 180;
+        if (PT.tgt) PT.tgt = pointBasis(PT.raw);
+        return;
       } else if (ids.length === 1) {
         var degPerPx = S.fov / rect.width;
         S.az = mod(S.az - dx * degPerPx, 360);
@@ -1710,9 +1989,29 @@
   function placeSync() {
     var sel = $("place"), want = S.lat + "|" + S.bortle, hit = "";
     Array.prototype.forEach.call(sel.options, function (o) {
-      if (o.value && o.value.split("|").map(Number).join("|") === want) hit = o.value;
+      if (o.value && o.value.split("|").slice(0, 2).map(Number).join("|") === want &&
+          (S.lon === null || Number(o.value.split("|")[2]) === S.lon)) hit = o.value;
     });
     sel.value = hit;
+  }
+  function lonSync() {
+    $("lon").value = S.lon === null ? "" : S.lon;
+    $("lonEW").textContent = "\u00B0 " + (S.lon !== null && S.lon < 0 ? "W" : "E") +
+      (S.lon !== null && S.lon < 0 ? " (" + Math.abs(S.lon) + "\u00B0 west)" : "");
+    $("clockRow").style.display = S.lon === null ? "none" : "";
+  }
+  // clock times changed, not the sky (the Moon moves with longitude)
+  function clockChanged() {
+    writeHash(); updateTimeReadout(); drawCurve();
+    if (S.moon) { startCurve(); physicsChanged(false); } else if (R) updatePanels();
+  }
+  // "17:50" for the clock-time box
+  function clockHHMM(lst) {
+    if (S.lon === null) return "";
+    var c = clockTime(lst, true), m = /^(\d+):(\d+) (am|pm)/.exec(c || "");
+    if (!m) return "";
+    var h = Number(m[1]) % 12 + (m[3] === "pm" ? 12 : 0);
+    return (h < 10 ? "0" : "") + h + ":" + m[2];
   }
   function latHint() {
     $("latNS").textContent = "\u00B0 " + (S.lat >= 0 ? "N" : "S") + (S.lat < 0 ? " (" + Math.abs(S.lat) + "\u00B0 south)" : "");
