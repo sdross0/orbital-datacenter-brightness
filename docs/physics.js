@@ -746,6 +746,8 @@
           }
 
           var inB = VB < vls, inM = VM < vls, bin = -1;
+          // slSeen, seenCount: bit 1 the measured model, bit 2 no mitigation
+          if (opts.seen && (inB || inM)) opts.seen[idBase + p * per + k] |= (inM ? 1 : 0) | (inB ? 2 : 0);
           if (inB || inM) {
             nB += inB ? 1 : 0; nM += inM ? 1 : 0;
             if (second) { nB2 += inB ? 1 : 0; nM2 += inM ? 1 : 0; }
@@ -834,6 +836,62 @@
     if (e.draw && f.draw) e.draw.sl = f.draw.mini;
     if (e.vel && f.vel) e.vel.sl = f.vel.mini;
     return e;
+  }
+
+  /** How many different satellites of today's Starlink are visible at some moment of the SEEN_MIN
+   *  minutes that start at opts.lst: the same whole-sky test as count.sl, every SEEN_STEP seconds,
+   *  with the satellites, the observer and the sky's brightness all moving on. Never less than
+   *  count.sl at the first moment. */
+  var SEEN_MIN = 10, SEEN_STEP = 10;
+  function slSeen(sl, opts) {
+    var seen = new Uint8Array(sl.nFull), o = {}, n = 0, t0 = opts.t || 0;
+    for (var k in opts) o[k] = opts[k];
+    o.emp = "sl"; o.glint = null; o.sub = slSub(sl); o.local = false; o.vel = false; o.seen = seen;
+    for (var x = 0; x <= SEEN_MIN * 60; x += SEEN_STEP) {
+      o.lst = opts.lst + x / 3600; o.t = t0 + x;
+      evaluate(sl, o);
+    }
+    for (var i = 0; i < seen.length; i++) n += seen[i] & 1;
+    return n;
+  }
+
+  /** A thinner sample of sub: about `keep` of each plane's satellites, each standing for as many
+   *  more, half by half, so a count over it estimates the count over sub. */
+  function thinSub(cons, sub, keep) {
+    var used = [], was = [0, 0], now = [0, 0];
+    var split = cons.split === undefined ? cons.groups.length : cons.split;
+    for (var g = 0; g < cons.groups.length; g++) {
+      var u = keep >= 1 ? sub.used[g] : Math.max(pyRound(sub.used[g] * keep), 1), h = g >= split ? 1 : 0;
+      used.push(u); was[h] += cons.groups[g].nPlanes * sub.used[g]; now[h] += cons.groups[g].nPlanes * u;
+    }
+    var s2 = sub.scale2 === undefined ? sub.scale : sub.scale2;
+    return { used: used, scale: sub.scale * was[0] / now[0], scale2: now[1] ? s2 * was[1] / now[1] : s2 };
+  }
+  /** slSeen for any constellation: different satellites visible at some moment of the SEEN_MIN
+   *  minutes from opts.lst, every `step` seconds, for the measured model (mini) and no mitigation
+   *  (boley), each satellite of the sample `sub` standing for sub.scale; raw: satellites of the
+   *  sample itself, the larger of the two. */
+  function seenCount(cons, sub, opts, step) {
+    var tot = 0, idSplit = -1, o = {}, t0 = opts.t || 0;
+    for (var g = 0; g < cons.groups.length; g++) {
+      if (g === cons.split) idSplit = tot;
+      tot += cons.groups[g].nPlanes * cons.groups[g].per;
+    }
+    if (idSplit < 0) idSplit = tot;
+    var seen = new Uint8Array(tot), m = [0, 0], b = [0, 0];
+    for (var k in opts) o[k] = opts[k];
+    o.glint = null; o.sub = sub; o.local = false; o.vel = false; o.seen = seen;
+    for (var x = 0; x <= SEEN_MIN * 60; x += step || SEEN_STEP) {
+      o.lst = opts.lst + x / 3600; o.t = t0 + x;
+      evaluate(cons, o);
+    }
+    for (var i = 0; i < tot; i++) {
+      var v = seen[i];
+      if (v) { var h = i >= idSplit ? 1 : 0; m[h] += v & 1; b[h] += v >> 1; }
+    }
+    var s2 = sub.scale2 === undefined ? sub.scale : sub.scale2;
+    return { mini: m[0] * sub.scale + m[1] * s2, boley: b[0] * sub.scale + b[1] * s2,
+             raw: Math.max(m[0] + m[1], b[0] + b[1]) };
   }
 
   /** China's CTC filings (variant "ctc") at the same instant as e, added to it like withStarlink:
@@ -983,7 +1041,7 @@
     addGlow: addGlow, nelm: nelm, airglow: airglow, skyContext: skyContext, skyAt: skyAt,
     decodeBase64: decodeBase64, loadConstellation: loadConstellation, combine: combine,
     loadStars: loadStars, subsample: subsample, evaluate: evaluate, nightPoint: nightPoint, monthPeak: monthPeak,
-    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, withCtc: withCtc, withOthers: withOthers, iauLimit: iauLimit,
+    monthStepper: monthStepper, EMPIRICAL: EMPIRICAL, withStarlink: withStarlink, slSeen: slSeen, seenCount: seenCount, thinSub: thinSub, SEEN_MIN: SEEN_MIN, withCtc: withCtc, withOthers: withOthers, iauLimit: iauLimit,
     _moonGeo: moonGeo, moonAxes: moonAxes, moonState: moonState, moonSky: moonSky, julianDate: julianDate,
     evaluateStars: evaluateStars, ringAzimuth: ringAzimuth, pyRound: pyRound, gauss2: gauss2,
     SKY: { A_SUN: A_SUN, THETA0: THETA0, BELT_MAG: BELT_MAG, SHADOW_MAG: SHADOW_MAG,
