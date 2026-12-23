@@ -1859,3 +1859,87 @@ after it. The app now uses the second.
   satellite type" off, which every count published before 21 December used. Links
   with `st=1` made earlier on 21 December open with the corrected brightness.
 - **Validation.** `validate_web.py`: 0 mismatches (option off, as before).
+
+# Revision 20, 23 December 2026: 10 minutes of watching, the Moon left out, more in view than in the whole sky
+
+No existing number changes.
+
+## How many in 10 minutes
+
+Under the Starlink row the counts table now also says how many different
+satellites are visible at some moment of the 10 minutes that start at the time
+shown (`slSeen` in `docs/physics.js`): the whole-sky test of the count at one
+moment, repeated every 10 seconds, with the satellites, the observer, the
+twilight and the Moon all moving on. A sentence above the sky gives it beside the
+same count for Starmind, optimistic and with no mitigation (`seenCount`).
+
+- **Why.** Near the edge of visibility a Starlink is bright enough for only 1 to
+  1.6 minutes on average, so a count of 0 or 1 at one moment does not mean an empty
+  sky. Different Starlinks at 37.2 degrees N on 21 December, by type:
+
+| sky, start (after sunset) | at one moment | 5 min | 10 min | 15 min | 20 min |
+|---|---|---|---|---|---|
+| Bortle 1, no Moon, 75 min | 37 | 131 | 229 | 325 | 415 |
+| Bortle 4, no Moon, 75 min | 25 | 99 | 177 | 250 | 313 |
+| Bortle 4, no Moon, 120 min | 3.2 | 15 | 22 | 28 | 32 |
+| Bortle 4, that night's Moon, 75 min | 1.2 | 5.8 | 10 | 14 | 17 |
+| Bortle 4, that night's Moon, 54 min | 0.3 | 1.7 | 3.7 | 7.3 | 11 |
+
+- **Why 10 minutes.** No standard watching time was found. Advice on dark
+  adaptation starts at about 10 minutes, and that is several times longer than one
+  Starlink stays visible. The number grows nearly in proportion to the time, so
+  one duration is enough.
+- **Averaged.** The Starlink number is the mean over six arrangements of the
+  satellites, each half an hour of orbital motion from the last, since at small
+  counts one arrangement differs from another by a few satellites (1 to 6 in the
+  last row).
+- **Limits.** It counts the whole sky, which nobody watches at once, so expect to
+  notice fewer. It is a statistical sky, not tonight's passes.
+- **Step.** Every 10 seconds finds 222 Starlinks where every 5 seconds finds 223
+  (30 seconds: 217).
+- **Starmind.** The whole filing at 37.2 degrees N, optimistic (V3) / no mitigation,
+  every satellite every 10 seconds, one arrangement:
+
+| date, start (after sunset), sky | at one moment | in 10 minutes |
+|---|---|---|
+| 21 Dec, 75 min, Bortle 1, no Moon | 15,898 / 77,555 | 77,202 / 147,234 |
+| 21 Dec, 200 min, Bortle 1, no Moon | 391 / 22,126 | 1,362 / 59,697 |
+| 21 Jun, 90 min, Bortle 4, no Moon | 139 / 14,023 | 2,559 / 32,457 |
+| 21 Dec, 54 min, Bortle 4, that night's Moon | 0 / 40,636 | 0 / 110,779 |
+
+  Its satellites are higher and stay in sight longer, so 10 minutes holds 2 to 10
+  times the count at one moment (the most near the edge of visibility), where
+  Starlink's holds 6 to 10 times. The app counts a sample of about 100,000 of the
+  satellites (`thinSub`) every 20 seconds: in these four cases within 3% of the
+  full count (2,629 for 2,559 at worst). Where fewer than 200 of the sample show,
+  it is the mean over eight arrangements. Numbers are shown to two figures.
+- **Validation.** `validate_web.py` compares the Starlink count with
+  `sky_view.seen_count` in every case ("by satellite type" off, no Moon) and the
+  Starmind counts in three (every 60 seconds, both models; the thinned sample
+  within 3% of the full one): 0 mismatches. `python3 validate_web.py i/n` runs
+  every n-th case, so the parts can run side by side.
+
+## When the Moon is left out
+
+The Moon stays off by default, so that the default numbers are those published
+before it was added on 21 December 2026. Near full Moon they are then far from what anyone sees: on 21
+December 2026 (94% lit) at Bortle 4, about 69 Starlinks in 10 minutes without the
+Moon and about 4 with it. So with the Moon off, the Sun below the horizon, the
+Moon above it, and its light enough to take 0.1 magnitude or more from the
+limiting magnitude at the zenith, the caption on the sky reads "Moon 94% lit, 35
+degrees up in the E, not included" with a link that turns the Moon on, and the
+sentence above the sky says the same. The caption is on the sky itself so that a
+screenshot or recording carries it.
+
+## More in view than in the whole sky
+
+The whole-sky counts test each satellite against the sky at the zenith (plus the
+Moon's light at the satellite), the convention of the published tables; the
+picture and the in-view counts test it against the sky at its own position. In
+twilight and moonlight parts of the sky are darker than the zenith, so the
+in-view count can exceed the whole-sky count: on 21 December, 54 minutes after
+sunset with the Moon, optimistic Starmind is 0 in the whole sky and 51 in a view
+to the east. The counts are unchanged. When a row that is shown has more in view
+than in the whole sky, a line under the table now says why; and when the
+whole-sky count is 0 but satellites are drawn, the page no longer says that none
+is visible.

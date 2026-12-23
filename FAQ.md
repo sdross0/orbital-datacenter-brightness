@@ -45,6 +45,32 @@ moment, depending on the season. Unticking "by satellite type" draws every one
 as a Mini, as the app did until December 21, 2026 (about 10 to 20).
 ASSUMPTIONS.md Revisions 13, 14, 16 and 19.
 
+## The app says 0 Starlinks, but I went out and saw some. Why?
+
+The table counts one moment, and each Starlink is bright enough to see for only a
+minute or two. The line under the Starlink row gives the number of different ones
+visible at some point in the next 10 minutes, across the whole sky. It can be
+several when the count at the moment is 0. Nobody watches the whole sky at once,
+so expect to notice fewer. It stands for a typical sky at that place, date and
+time, not tonight's actual passes. ASSUMPTIONS.md Revision 20.
+
+## Why does the app say the Moon is not included?
+
+The Moon's light is off unless you turn it on, so that the numbers match those
+published before the Moon was added. Near full Moon that matters a great deal: on
+December 21, 2026 from a suburban sky at 37 degrees N, about 69 Starlinks show in
+10 minutes without the Moon and about 4 with it. So when the Moon is up at night
+and bright enough to matter, the sky and the sentence above it say that its light
+is left out, with a link that turns it on.
+
+## The table shows 0 in the whole sky but some in this view. How?
+
+The whole-sky count tests every satellite against the brightness of the sky
+overhead, the convention of the published tables. The picture and the in-view
+count test each satellite against the sky where it is. In twilight and moonlight
+parts of the sky are darker than overhead, and satellites there can show while
+the whole-sky count is 0. The table says so when it happens.
+
 ## What about China's constellations?
 
 They are on the sky by default, with Starmind and today's Starlink; switch any off with

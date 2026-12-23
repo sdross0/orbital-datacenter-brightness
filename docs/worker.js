@@ -5,6 +5,8 @@
 //
 // Messages in: { id, kind, ... } with kind
 //   "eval"   one instant, opts as physics.evaluate takes them (sub made here from n)
+//   "seen"   different Starlinks visible over the next 10 minutes (physics.slSeen), opts likewise;
+//            with what: "sm", Starmind in both cases on a thinner sample (physics.seenCount): keep, step
 //   "night"  points of the night curve: { pts: [{ lat, lst, dec, ra, art }] }
 //   "month"  one month of the year strip: { lat, year, month, day, art, emp }
 // Today's Starlink (variant "sl") and the CTC filings (variant "ctc") are added to each of them
@@ -46,6 +48,8 @@ self.onmessage = function (ev) {
       q.opts.sub = sub;
       result = P.withOthers(P.evaluate(c, q.opts), sl, ctc, q.opts);
       tr = transfers(result);
+    } else if (q.kind === "seen") {
+      result = q.what === "sm" ? P.seenCount(c, P.thinSub(c, sub, q.keep), q.opts, q.step) : P.slSeen(sl, q.opts);
     } else if (q.kind === "night") {
       result = q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, sl, ctc); });
     } else if (q.kind === "month") {

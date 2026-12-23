@@ -64,6 +64,15 @@ for d, lat, m, extra in (((2026, 9, 22), 37.2, 80, {}), ((2026, 9, 22), 37.2, 15
     CASES.append(dict(date=d, lat=lat, mins=m, dusk=True, full=True, **extra))
 
 
+# Starmind over 10 minutes (sky_view.seen_count against physics.seenCount), every 60 s: three cases
+for i in (4, 18, 25):
+    CASES[i]["seen_sm"] = True
+# python3 validate_web.py i/n: every n-th case from the i-th, to run the parts side by side
+if len(sys.argv) > 1:
+    _i, _n = map(int, sys.argv[1].split("/"))
+    CASES = CASES[_i::_n]
+
+
 def python_side():
     cons_by_spread, full_by_spread = {}, {}
     sl = L.build_starlink()
@@ -110,9 +119,15 @@ def python_side():
                                                    c["dusk"], model) for cons, scale in pp)
         r["whole_sl"] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                                c["dusk"], bortle, "sl") for cons, scale in sl_parts)
+        r["seen_sl"] = SV.seen_count(sl, y, mo, d, c["lat"], c["mins"], c["dusk"], bortle)
         r["drawn_sl"] = sum(len(P.visible_altaz(cons, c["lat"], dec, ra, ref, signed, 90.0,
                                                 bortle, "sl")[0][0]) * scale
                             for cons, scale in sl_parts)
+        if c.get("seen_sm"):
+            for model in ("boley", "mini"):
+                r["seen_" + model] = sum(SV.seen_count(cons, y, mo, d, c["lat"], c["mins"], c["dusk"],
+                                                       bortle, model, step=60) * scale
+                                         for cons, scale in parts)
         for model in ("ctcq", "ctcg"):
             r["whole_" + model] = sum(SV.whole_sky_count(cons, scale, y, mo, d, c["lat"], c["mins"],
                                                          c["dusk"], bortle, model) for cons, scale in ctc_parts)
@@ -157,7 +172,12 @@ for (const r of cases) {
   const st = ODC.evaluateStars(stars, { lat: c.lat, lst: r.lst, dec: r.dec, raSun: r.ra, art: art });
   // the mitigated case measured on Starlink V3 (Mallama et al. 2026) instead of the Gen2 Mini
   const o3 = Object.assign({}, opts, { emp: "v3" }), e3 = ODC.evaluate(cons, o3);
+  const sm = c.seen_sm ? ODC.seenCount(cons, sub, opts, 60) : { boley: null, mini: null };
+  // a thinner sample estimates the same count: within 3%
+  const th = c.seen_sm ? ODC.seenCount(cons, ODC.thinSub(cons, sub, 0.1), opts, 60) : null;
   out.push({
+    seen_boley: sm.boley, seen_mini: sm.mini,
+    thin_ok: !th || (Math.abs(th.boley - sm.boley) <= 0.03 * sm.boley + 30 && Math.abs(th.mini - sm.mini) <= 0.03 * sm.mini + 30),
     whole_boley: e.count.boley, whole_mini: e.count.mini,
     drawn_boley: drawn(e.draw.boley, e), drawn_mini: drawn(e.draw.mini, e),
     drawn_stars: st.draw.n / 4, stars: st.count, sun_el: e.sunEl,
@@ -166,7 +186,7 @@ for (const r of cases) {
     whole_v3: e3.count.mini, drawn_v3: drawn(e3.draw.mini, e3), ring90_v3: ODC.ringAzimuth(e3.hist.mini, 90),
     i30_v3: e3.parts ? e3.parts.i30.mini : null,
     boley_same: e3.count.boley === e.count.boley,
-    whole_sl: e.count.sl, drawn_sl: e.draw.sl.n / 4 * e.slScale,
+    whole_sl: e.count.sl, seen_sl: ODC.slSeen(sl, opts), drawn_sl: e.draw.sl.n / 4 * e.slScale,
     iau_boley: e.overIau.boley, iau_mini: e.overIau.mini, iau_sl: e.overIau.sl, iau_ctcq: e.overIau.ctc,
     whole_ctcq: e.count.ctc, whole_ctcg: e.ctcEmps.ctcg, drawn_ctcq: e.draw.ctc.n / 4 * e.ctcScale,
     ctc_same: e.ctcEmps.ctcq === e.count.ctc,
@@ -195,7 +215,7 @@ def main():
         js = json.loads(res.stdout)
 
     keys = ("whole_boley", "whole_mini", "whole_v3", "drawn_boley", "drawn_mini", "drawn_v3",
-            "stars", "drawn_stars", "whole_sl", "drawn_sl", "iau_boley", "iau_mini", "iau_sl",
+            "stars", "drawn_stars", "whole_sl", "seen_sl", "drawn_sl", "iau_boley", "iau_mini", "iau_sl",
             "whole_ctcq", "whole_ctcg", "drawn_ctcq", "iau_ctcq")
     worst, bad = 0.0, 0
     print("%-34s %-12s %9s %9s %6s" % ("case", "quantity", "python", "browser", "diff"))
@@ -207,7 +227,8 @@ def main():
             " B%d" % c["bortle"] if "bortle" in c else "",
             " sp%d" % c["spread"] if "spread" in c else "",
             " n%dk" % (c["n_sats"] // 1000) if "n_sats" in c else "")
-        for k in keys + (("i30_boley", "i30_mini", "i30_v3") if c.get("full") else ()):
+        for k in keys + (("i30_boley", "i30_mini", "i30_v3") if c.get("full") else ()) \
+                + (("seen_boley", "seen_mini") if c.get("seen_sm") else ()):
             diff = j[k] - p[k]
             worst = max(worst, abs(diff))
             flag = "" if abs(diff) <= MAX_DIFF else "  <-- MISMATCH"
@@ -216,6 +237,9 @@ def main():
             tag = ""
         if not j["boley_same"]:
             print("  the no-mitigation count changed with the measured model")
+            bad += 1
+        if not j["thin_ok"]:
+            print("  the thinned 10-minute Starmind count is more than 3% from the full one")
             bad += 1
         if not j["ctc_same"]:
             print("  the CTC count beside the chosen basis differs from it")

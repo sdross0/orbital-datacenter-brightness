@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-21i";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-23a";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -227,6 +227,7 @@
       var o = {}; for (var k in q.opts) o[k] = q.opts[k]; o.sub = sub;
       return P.withOthers(P.evaluate(c, o), slCons, ctcCons, o);
     }
+    if (q.kind === "seen") return q.what === "sm" ? P.seenCount(c, P.thinSub(c, sub, q.keep), q.opts, q.step) : P.slSeen(slCons, q.opts);
     if (q.kind === "night") return q.pts.map(function (o) { return P.nightPoint(c, sub, stars, o, slCons, ctcCons); });
     return P.monthPeak(c, sub, stars, q.lat, q.year, q.month, q.day, q.art, q.emp, slCons, ctcCons, q.ctc, q.slt);
   }
@@ -293,8 +294,8 @@
   }
   function lstNow() { return N.ref + S.t / 60.0; }
   // the Moon for physics.js (opts.moon): the date and the Sun's RA, or null with it off
-  function moonOpt() {
-    if (!S.moon) return null;
+  function moonOpt(anyway) {
+    if (!S.moon && !anyway) return null;
     var ymd = S.date.split("-").map(Number);
     return { y: ymd[0], m: ymd[1], d: ymd[2], ra: N.ra, lon: S.lon === null ? 0 : S.lon };
   }
@@ -318,9 +319,16 @@
       P.evaluateStars(stars, { lat: S.lat, lst: lst, dec: N.dec, raSun: N.ra, art: art, moon: mopt });
     var sa = P.sunAltAz(S.lat, lst, N.dec), mo = mopt ? P.moonState(S.lat, lst, N.dec, mopt) : null;
     var szen = P.addGlow(P.skyBrightness(sa.el), art);
+    // with the Moon off: the Moon as it is, if at night its light would matter (it would take 0.1
+    // magnitude or more from the faintest thing visible overhead), for the notice that it is left out
+    var moOff = null;
+    if (!mopt && sa.el < 0) {
+      var m2 = P.moonState(S.lat, lst, N.dec, moonOpt(true));
+      if (m2.kfac > 0 && P.limitingMag(szen) - P.limitingMag(P.addGlow(szen, P.moonSky(m2, m2.enu[2], 1))) >= 0.1) moOff = m2;
+    }
     // the eye adapts to the moonlit sky too: the exposure follows the zenith with the Moon's light
     if (mo && mo.kfac > 0) szen = P.addGlow(szen, P.moonSky(mo, mo.enu[2], 1));
-    R = { e: e, st: st, sun: sa, moon: mo, szen: szen, tEval: tEval, lst: lst, stKey: stKey };
+    R = { e: e, st: st, sun: sa, moon: mo, moonOff: moOff, szen: szen, tEval: tEval, lst: lst, stKey: stKey };
     uploadPoints();
     dirty = true;
   }
@@ -351,6 +359,56 @@
       }
       if (evalKey() !== key || lstNow() !== o.lst || orbitT !== o.t) evalAsync();
     }, function (err) { evalBusy = false; console.error(err); });
+  }
+
+  // How many different satellites show over the next 10 minutes: today's Starlink (physics.slSeen),
+  // for the line under its row, and Starmind in both cases (physics.seenCount), for the sentence
+  // above the sky. Starlink is the mean over SEEN_ARR arrangements of the satellites (half an hour of
+  // orbital motion apart), so a small count is not one draw's luck and does not flicker as they
+  // move. Starmind is counted on a sample of about SM_KEEP satellites every SM_STEP seconds (within
+  // 2% of every satellite every 10 s), and where few of the sample show, over SM_ARR arrangements.
+  // One arrangement per call, so the moving sky never waits long for the worker.
+  var SEEN_ARR = 6, SM_ARR = 8, SM_KEEP = 100000, SM_STEP = 20;
+  var seen = { key: "", n: null, sm: null, lst: 0, nSm: 0, busy: false, at: -1e9, timer: 0 };
+  function seenKey() {
+    return [S.lat, S.date, S.bortle, S.moon, S.slt, S.moon && S.lon, S.n, S.spread, S.emp, lstNow()].join("|");
+  }
+  function seenAsync() {
+    if (!slCons || seen.busy || seen.timer || seen.key === seenKey()) return;
+    seen.timer = setTimeout(function () {
+      seen.timer = 0; seen.busy = true; seen.at = performance.now();
+      var o = evalOpts(), key = seenKey(), i = 0, sum = 0, j = 0, mi = 0, bo = 0, live = playing, nSm = S.n;
+      o.local = o.vel = false; o.glint = null;
+      function end() { seen.busy = false; if (R) updatePanels(); }   // asks again if anything changed
+      function fail(err) { seen.busy = false; seen.key = key; console.error(err); }
+      function stale() { return !playing && seenKey() !== key; }     // the settings moved on
+      function opt(t) { var q = {}; for (var k in o) q[k] = o[k]; q.t = t; return q; }
+      function starmind() {
+        if (stale()) { end(); return; }
+        call({ kind: "seen", what: "sm", keep: Math.min(1, SM_KEEP / nSm), step: SM_STEP, opts: opt(1800 * j) }).then(function (r) {
+          mi += r.mini; bo += r.boley;
+          if (++j < SM_ARR && r.raw < 200 && !live) { starmind(); return; }
+          seen.sm = { mini: mi / j, boley: bo / j }; seen.lst = o.lst; seen.nSm = nSm; seen.key = key; end();
+        }, fail);
+      }
+      (function next() {
+        if (stale()) { end(); return; }
+        call({ kind: "seen", opts: opt(1800 * i) }).then(function (n) {
+          sum += n;
+          if (++i < SEEN_ARR) { next(); return; }
+          seen.n = sum / SEEN_ARR;
+          if (R && !stale()) updatePanels();
+          starmind();
+        }, fail);
+      })();
+    }, Math.max(playing ? 1500 - (performance.now() - seen.at) : 0, 60));
+  }
+  // "about 180", to two figures; "fewer than 1"; "none"
+  function about(x) {
+    if (x === 0) return "none";
+    if (x < 0.95) return "fewer than 1";
+    var p = Math.pow(10, Math.max(Math.floor(Math.log10(x)) - 1, 0));
+    return "about " + fmt(Math.round(x / p) * p);
   }
 
   // --------------------------------------------------------------- GL
@@ -876,6 +934,10 @@
     var vl = R.e.draw.sl ? inViewCount(R.e.draw.sl, cam, R.e.slScale, R.e.slScale) : 0;
     var vc = R.e.draw.ctc ? inViewCount(R.e.draw.ctc, cam, R.e.ctcScale, R.e.ctcScale) : 0;
     var nb = R.e.count.boley, nm = R.e.count.mini, ns = R.st.count, nl = R.e.count.sl || 0;
+    // drawn anywhere in the sky: each tested against the sky where it is, not the sky overhead
+    function drawnAll(g, a, b) { if (!g) return 0; var mk = g.mark >= 0 ? g.mark : g.n; return mk / 4 * a + (g.n - mk) / 4 * b; }
+    var loc = { boley: drawnAll(R.e.draw.boley, sc, sc2), mini: drawnAll(R.e.draw.mini, sc, sc2),
+                sl: drawnAll(R.e.draw.sl, R.e.slScale, R.e.slScale), ctc: drawnAll(R.e.draw.ctc, R.e.ctcScale, R.e.ctcScale) };
     put("nCtc", "textContent", fmt(R.e.count.ctc || 0)); put("vCtc", "textContent", fmt(vc));
     // what each row's brightness rests on, in small print under its name
     put("slTag", "textContent", S.slt ? "measured (2023, 2025)" : "measured: Gen2 Mini (2023)");
@@ -883,6 +945,25 @@
     put("boleyTag", "textContent", "model: Lambertian sphere (Boley 2026)");
     put("nBoley", "textContent", fmt(nb)); put("nMini", "textContent", fmt(nm)); put("nStars", "textContent", fmt(ns));
     put("nSl", "textContent", fmt(nl)); put("vSl", "textContent", fmt(vl));
+    seenAsync();
+    // a satellite is in sight for a minute or two, so far more are seen in a sitting than at once
+    var sn = seen.n === null ? null : Math.max(seen.n, nl);
+    put("slSeen", "textContent", sn === null ? "" : about(sn) + " in " + P.SEEN_MIN + " minutes of watching the whole sky");
+    // the sentence above the sky: today and Starmind in the same units, for the time they were counted at
+    var hl = "", moTxt = "";
+    if (seen.n !== null && seen.sm) {
+      var hw = clockTime(seen.lst, true) || sunTime(seen.lst) + " sun time";
+      if (seen.n === 0 && seen.sm.mini === 0 && seen.sm.boley === 0)
+        hl = "In the " + P.SEEN_MIN + " minutes from " + hw + ", no Starlink or Starmind satellite is bright enough to see anywhere in the sky.";
+      else hl = "In " + P.SEEN_MIN + " minutes of watching the whole sky from " + hw + ": <b class='c-sl'>" + about(seen.n) +
+        "</b> of today&rsquo;s Starlinks. With " + fmt(seen.nSm) + " Starmind satellites: <b class='c-mini'>" + about(seen.sm.mini) +
+        "</b> (optimistic) to <b class='c-boley'>" +
+        (seen.sm.mini >= 0.95 ? about(seen.sm.boley).replace("about ", "") : about(seen.sm.boley)) + "</b> (no mitigation).";
+      if (R.moonOff) moTxt = " <span class='moonOff'>The Moon is up, " + Math.round(100 * R.moonOff.frac) +
+        "% lit, and its light is not counted. <button class='moonAdd'>Show the Moon</button></span>";
+    }
+    put("headline", "innerHTML", hl + moTxt);
+    $("headline").className = seen.key === seenKey() ? "" : "stale";
     // over the IAU research limit for its altitude: a night-time measure, so none while the Sun is up
     var b7 = R.e.overIau, night = R.e.sunEl < 0;
     put("bSl", "textContent", night ? fmt(b7.sl || 0) : "–");
@@ -903,12 +984,18 @@
       eo.style.display = "";
     } else eo.style.display = "none";
 
-    var keys = shown(), nSel = 0;
-    keys.forEach(function (m) { nSel += R.e.count[m] || 0; });
+    var keys = shown(), nSel = 0, nLoc = 0;
+    keys.forEach(function (m) { nSel += R.e.count[m] || 0; nLoc += loc[m] || 0; });
+    // more in this view than in the whole sky, for a row that is shown: say why
+    var inV = { boley: vb, mini: vm, ctc: vc, sl: vl };
+    var odd = keys.some(function (m) { return Math.round(inV[m]) > Math.round(R.e.count[m] || 0); });
+    $("viewNote").style.display = odd ? "" : "none";
     var ratio = $("ratio"), txt;
     var gv = R.e.glint && S.show.sm ? R.e.glint.visible : 0;
     var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints) are bright enough." : "";
     if (!keys.length) txt = "No satellites are chosen to be shown (the checkboxes in the table).";
+    else if (nSel < 0.5 && nLoc >= 0.5 && gv < 0.5) txt = fmt(nLoc) + " satellite" + (Math.round(nLoc) === 1 ? " shows" : "s show") +
+      " in the darker parts of the sky, though none passes the whole-sky test.";
     else if (nSel < 0.5 && ns === 0 && gv >= 0.5) txt = "The sky is still too bright for the stars and these satellites." + flashTxt;
     else if (nSel < 0.5 && ns === 0) txt = "The sky is still too bright for anything to show.";
     else if (nSel < 0.5) txt = "None of the satellites shown is visible anywhere in the sky right now." + flashTxt;
@@ -976,6 +1063,7 @@
     var msg = $("msg"), show = "";
     if (N.kind === "midnight_sun") show = "The Sun does not set here on this date. The sky never gets dark enough to see these.";
     else if (gv >= 0.5) show = "";   // flashes showing: the glint panel says how many
+    else if (nLoc >= 0.5) show = "";   // some are drawn, in the darker parts of the sky
     else if (el > -3 && nSel < 0.5) show = "The sky is still too bright. Move later into the night.";
     else if (nSel < 0.5 && curve.done) {
       var anyTonight = Object.keys(curve.data).some(function (t) {
@@ -986,6 +1074,8 @@
       else if (!anyTonight)
         show = "Nothing from " + name + " is visible at any time tonight at this latitude and date. " +
           "Try another date: the season matters a great deal.";
+      else if (S.show.sl && sn >= 0.95) show = "None of the satellites shown is visible at this moment, but about " + fmt(sn) +
+        " Starlink" + (sn >= 1.5 ? "s" : "") + " will be at some point in the next " + P.SEEN_MIN + " minutes.";
       else show = "Nothing from " + name + " is visible at this moment. The curve below shows when it is.";
     }
     put(msg, "textContent", show); msg.style.display = show ? "block" : "none";
@@ -1022,18 +1112,24 @@
     var ds = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     put("chipWhen", "innerHTML", ds + " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
       " &middot; Sun " + Math.abs(el).toFixed(1) + "&deg; " + (el < 0 ? "below" : "above") + " horizon" +
-      "<br>" + txt + (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
+      "<br>" + txt + (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : moonOffTxt(false)) +
       (playing ? "<br><span class='speed'>" + speedText() + "</span>" : ""));
     put("moonInfo", "textContent", S.moon && R && R.moon ? moonText(R.moon, false) : "");
     PHONE.when = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " &middot; " + (ck || sunTime(lst)) +
       " &middot; " + Math.abs(S.lat).toFixed(1) + "&deg; " + (S.lat >= 0 ? "N" : "S") +
-      (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : "") +
+      (S.moon && R && R.moon ? "<br>" + moonText(R.moon, true) : moonOffTxt(true)) +
       (playing ? "<br><span class='speed'>" + speedText() + "</span>" : "");
     phoneChip();
   }
   // Phones: one short caption on the sky instead of the two chips (the rest is right under the sky)
   var PHONE = { when: "", view: "" };
   function phoneChip() { $("chipPhone").innerHTML = PHONE.when + (PHONE.view ? "<br>" + PHONE.view : ""); }
+  // with the Moon off while its light would matter: on the sky, so a screenshot or recording says so
+  function moonOffTxt(phone) {
+    if (!R || !R.moonOff) return "";
+    return "<br><span class='moonOff'>" + (phone ? "Moon " + Math.round(100 * R.moonOff.frac) + "% lit" : moonText(R.moonOff, true)) +
+      ", not included &middot; <button class='moonAdd'>show it</button></span>";
+  }
   // "Moon 92% lit, waxing, 42° up in the E" or "Moon below the horizon (92% lit)"
   function moonText(mo, short) {
     var lit = Math.round(100 * mo.frac) + "% lit";
@@ -1667,6 +1763,11 @@
     });
     $("btnMoon").addEventListener("click", function () {
       setMoon(!S.moon); startCurve(); physicsChanged(false);
+    });
+    // "show it" in the notice that the Moon is left out (on the sky and above it)
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest(".moonAdd") || S.moon) return;
+      setMoon(true); startCurve(); physicsChanged(false);
     });
     $("bortle").addEventListener("input", function () {
       S.bortle = Number(this.value); $("bortleName").textContent = "(" + BORTLE_NAMES[S.bortle] + ")";

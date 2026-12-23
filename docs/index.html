@@ -94,6 +94,7 @@
     body table.num .rk { width: 13px; height: 13px; margin-right: 5px; }
     body table.num td:first-child > .small, body table.num td:first-child > label.sub { margin-left: 18px; }
     body table.num td { padding-left: 6px; } body table.num td:first-child { padding-left: 0; }
+    body table.num tr.seen td:first-child { padding-left: 18px; }
     #skyButtons .long { display: none; } #skyButtons .short { display: inline; }
   }
   #pointMsg { display: none; top: 30%; left: 50%; transform: translateX(-50%); max-width: 80%; text-align: center;
@@ -103,6 +104,15 @@
   #skywrap.pointing #btnAim, #skywrap.pointing #btnAntiSky, #skywrap.pointing #chipCursor { display: none !important; }
   #btnPoint[aria-pressed="true"] { border-color: #9cc2ff; color: #d6e6ff; }
   #btnMoon[aria-pressed="true"] { border-color: #e9dfb8; color: #f3ecd2; }
+  #headline { margin: 0 0 8px; font-size: 1rem; line-height: 1.4; min-height: 1.4em; transition: opacity .2s; }
+  #headline.stale { opacity: .55; }
+  #headline b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #headline .c-sl { color: var(--sl); } #headline .c-mini { color: var(--mini); } #headline .c-boley { color: var(--boley); }
+  .moonOff { color: #e9dfb8; }
+  button.moonAdd { pointer-events: auto; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: #f3ecd2;
+    text-decoration: underline; cursor: pointer; text-shadow: inherit; }
+  /* phones: the caption on the sky already says the Moon is left out */
+  @media (max-width: 640px) { #headline { font-size: .86rem; line-height: 1.35; } #headline .moonOff { display: none; } }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
     border-radius: 6px; color: var(--text); display: none; pointer-events: none; }
@@ -165,6 +175,7 @@
   #rowSl:not(.sel):hover td:first-child, #rowCtc:not(.sel):hover td:first-child { text-decoration: underline; }
   #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible, #rowCtc:focus-visible { outline: 1px dotted var(--dim); }
   table.num thead th { vertical-align: bottom; padding-left: 8px; }
+  table.num tr.seen td { white-space: normal; padding: 0 0 6px 22px; font-size: .8rem; color: var(--sl); }
   table.num td:first-child .small { white-space: normal; display: inline-block; line-height: 1.25; }
   table.num td.b7, table.num tr.sel td.b7 { font-size: .82rem; font-weight: 400; opacity: .85; }
   table.num tbody tr:first-child td { padding-top: 5px; }
@@ -203,6 +214,7 @@
 
 <main>
   <section>
+    <p id="headline" aria-live="polite"></p>
     <div id="skywrap" aria-label="Simulated sky. Drag to look around, scroll or pinch to zoom.">
       <canvas id="sky"></canvas>
       <canvas id="overlay"></canvas>
@@ -254,12 +266,14 @@
         <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
           <tr id="rowSl" class="c-sl"><td><input type="checkbox" class="rk" id="show_sl" tabindex="-1" aria-hidden="true">Today's Starlink<br><span class="small" id="slTag" style="font-weight:400"></span><label class="small sub" id="sltLab"><input type="checkbox" id="sltOn"> by satellite type</label></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr class="seen"><td colspan="4" class="small" id="slSeen" title="Different Starlinks that are visible at some moment of the next 10 minutes. Each is in sight for only a minute or two"></td></tr>
           <tr id="rowCtc" class="c-ctc"><td><input type="checkbox" class="rk" id="show_ctc" tabindex="-1" aria-hidden="true">China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
           <tr id="rowMini" class="c-mini"><td><input type="checkbox" class="rk" id="show_mini" tabindex="-1" aria-hidden="true">Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
           <tr id="rowBoley" class="c-boley"><td><input type="checkbox" class="rk" id="show_boley" tabindex="-1" aria-hidden="true">Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400"></span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
           <tr class="c-star"><td><span class="rk"></span>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
       </table>
+      <p class="small" id="viewNote" style="display:none;margin:6px 0 0">More show in this view than in the whole sky because the whole-sky count tests every satellite against the sky overhead, and this part of the sky is darker than that.</p>
       <p id="ratio"></p>
       <button class="more" id="numMore" aria-expanded="false" aria-controls="numNotes">More about these numbers</button>
       <div id="numNotes" hidden>
@@ -490,6 +504,22 @@
   passes. Later and larger samples put the Mini's own mean brightness 0.5 to 0.7 magnitudes above the 2023
   fit used here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>),
   so the count may still be low.</p>
+  <p id="notesSeen"><b>In 10 minutes.</b> The table counts satellites at one moment, but each Starlink is bright
+  enough to see for only a minute or two, so far more are seen in a sitting than at once. The line under the
+  Starlink row counts the different ones that are visible at some point in the 10 minutes from the time shown,
+  with the sky darkening and the Moon moving as they would. There is no standard watching time; 10 minutes is
+  about what eyes need to begin adapting to the dark, and long enough for several rounds of satellites. It covers
+  the whole sky, and nobody watches all of it at once, so expect to notice fewer. The sentence above the sky
+  gives the same count for Starmind in both cases, so today and the filing are compared in the same units.
+  Starmind's satellites are higher and stay in sight longer, so their 10-minute count is only 2 to 10 times
+  the count at one moment, where Starlink's is 6 to 10 times. It is counted on a sample of about 100,000 of
+  the satellites every 20 seconds, which is within 3% of counting them all.</p>
+  <p id="notesMoonOff"><b>When the Moon is left out.</b> The Moon is off unless you turn it on, so that the
+  numbers match those published before it was added. When it is above the horizon at night and bright enough
+  to take a tenth of a magnitude or more from the faintest thing visible overhead, the sky and the sentence
+  above it say that its light is not included, with a link that turns it on. Near full Moon the difference is
+  large: on 21 December 2026 from a suburban sky at 37&deg; N, about 69 Starlinks in 10 minutes without the
+  Moon and about 4 with it.</p>
   <p id="notesCtc"><b>China's CTC filings</b> are CTC-1 and CTC-2, filed with the International
   Telecommunication Union on 24 December 2025 (CHN2025-79441 and CHN2025-79398, in the ITU's public
   <a href="https://www.itu.int/ITU-R/space/asreceived/Publication/AsReceived">as-received database</a>), 96,714
@@ -613,9 +643,9 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-21i"></script>
-<script src="physics.js?v=2026-12-21i"></script>
-<script src="moonmap.js?v=2026-12-21i"></script>
-<script src="app.js?v=2026-12-21i"></script>
+<script src="data.js?v=2026-12-23a"></script>
+<script src="physics.js?v=2026-12-23a"></script>
+<script src="moonmap.js?v=2026-12-23a"></script>
+<script src="app.js?v=2026-12-23a"></script>
 </body>
 </html>

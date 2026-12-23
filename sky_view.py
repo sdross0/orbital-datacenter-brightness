@@ -164,6 +164,26 @@ def whole_sky_count(cons, scale, year, month, day, lat, mins, dusk=True,
         tot += (lit & np.isfinite(V) & (a > -0.005) & (V < vl)).sum() * scale
     return tot
 
+
+def seen_count(cons, year, month, day, lat, mins, dusk=True, bortle=1, model="sl",
+               minutes=10, step=10):
+    """Different satellites visible at some moment of the `minutes` that start at `mins`, every
+    `step` seconds: whole_sky_count's test, with the satellites, observer and sky moving on."""
+    dec, _ = solar.sun(year, month, day)
+    ref = solar.sunset_lst(lat, dec) if dusk else solar.sunrise_lst(lat, dec)
+    s, f = L.sun_dir(dec), L.brightness_fn(model)
+    seen = [False] * len(cons)
+    for x in range(0, minutes * 60 + 1, step):
+        lst = ref + (mins if dusk else -mins) / 60.0 + x / 3600.0
+        vl = float(T.limiting_mag(T.add_glow(T.sky_brightness(L.sun_elevation(lat, lst, dec)),
+                                             BORTLE_SQM[bortle])))
+        r, u, e, n = L.observer(lat, lst)
+        for i, c in enumerate(cons):
+            a, z, dd, V, lit = f(L.propagate(c, float(x)), r, u, e, n, s)
+            seen[i] = seen[i] | (lit & np.isfinite(V) & (a > -0.005) & (V < vl))
+    return float(sum(m.sum() for m in seen))
+
+
 BORTLE_SQM = T.BORTLE
 
 

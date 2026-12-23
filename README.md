@@ -543,6 +543,11 @@ default. At 500,000 or fewer (the menu in its first line) it shows the
 sun-synchronous ring alone, as before, and links made before then still open on
 the ring with the numbers they showed.
 
+Since 23 December 2026 a sentence above the sky gives the number of different
+satellites visible at some point in 10 minutes of watching, for today's Starlink
+and for Starmind in both cases, and the app says when a bright Moon is up but its
+light is not included (ASSUMPTIONS.md Revision 20).
+
 The site is the `docs/` folder: four static files, no server. It can be hosted
 anywhere that serves plain HTML, or opened locally by double-clicking
 `docs/index.html`. To rebuild it after changing the physics:
