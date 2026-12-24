@@ -1943,3 +1943,47 @@ to the east. The counts are unchanged. When a row that is shown has more in view
 than in the whole sky, a line under the table now says why; and when the
 whole-sky count is 0 but satellites are drawn, the page no longer says that none
 is visible.
+
+# Revision 21, 24 December 2026: a tidier page
+
+Nothing computed changes; `docs/physics.js` is untouched. The page was checked
+against ten common interface rules (less text, nothing that jumps as it loads,
+targets a thumb can hit, and so on) and changed where it fell short.
+
+- **Nothing jumps while loading.** The sentence above the sky, the tags under the
+  rows and the number columns keep their space from the start, with two gray bars
+  where the sentence will be. Chromium's layout-shift score on load went from
+  0.037 to about 0.015 on a desktop and to 0.004 on a phone.
+- **Less text beside the controls.** Each explanation is one line with a link to
+  its note, 125 words where there were 311. What was cut is in the notes; the
+  remark on the plane spread, which was only beside its control, is now a note.
+- **Said once.** The 10-minute Starlink count is in the sentence above the sky
+  only, not also under the Starlink row (Revision 20).
+- **More settings** now holds the trial glints and "Today's Starlink by satellite
+  type". Both work as before and links carry them as before.
+- **Phones.** The IAU column is under "More about these numbers" as one line; the
+  links that jump to a peak, a solstice or an extreme of the year are buttons 36
+  pixels high; and the notes are folded under "Notes and sources", opening when
+  a link to one of them is followed or the page is opened at one. The page is
+  about 4 screens long where it was 17. On a desktop the column and the notes are
+  where they were.
+- **The optimistic case is drawn first.** A fresh visit chose between the two
+  Starmind cases at random, so that neither looked like the forecast. Since the
+  sentence above the sky now gives both numbers whichever is drawn (Revision 20),
+  every visit opens on the optimistic one, and two people at the same address see
+  the same sky. It is still not a forecast: it assumes that the mitigation carries
+  over to a satellite about nine times larger. Links carry their case (`m=`) and
+  open as made.
+- **Color by group.** A button on the sky tints the satellites with the table's
+  colors (green Starlink, magenta CTC, blue or orange Starmind), with the caption
+  as the key, so that a still picture shows which is which. Off by default; a link
+  carries it (`cl=1`). The tint has the luminance of the white it replaces before
+  the tone curve, and 92 to 94% of it on the screen (measured on one view for blue,
+  magenta and green). No count depends on it.
+- **No getting stuck zoomed in.** On a phone, zooming the page itself (rather than
+  the sky) could fill the screen with the sky, which kept every pinch for its own
+  field of view, so nothing could zoom the page back out short of a reload. While
+  the page is zoomed the sky now leaves touches to the browser. Double taps no
+  longer zoom, menus and number fields use 16-pixel type on touch screens (iOS
+  zooms in to smaller ones and stays there), and a "Zoom out" button shows on the
+  sky when its field of view is under 60 degrees.

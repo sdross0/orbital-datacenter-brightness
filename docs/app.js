@@ -10,7 +10,8 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-23b";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-24c";   // also the ?v= on the scripts in index.html
+  var HASH0 = location.hash;      // as the page was opened: a link to a note (#notesIau) or a view
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -123,11 +124,11 @@
   // from December 17, 2026, with today's Starlink as well since December 21; links carry s= and
   // open as they were made, and links made before December 17 carry none and open with the one
   // case their m= names.
-  var S = { lat: 37.2, date: todayISO(), t: 80, model: Math.random() < 0.5 ? "boley" : "mini", emp: "v3", ctc: "q",
+  var S = { lat: 37.2, date: todayISO(), t: 80, model: "mini", emp: "v3", ctc: "q",
             show: { sm: true, ctc: true, sl: true },
             bortle: 1, n: 1000000,
             spread: 10, az: 315, el: 25, fov: 90, grid: false, motion: "sats10",
-            glint: 1, glintLobe: 1, glintTilt: 0, moon: false, slt: true,
+            glint: 1, glintLobe: 1, glintTilt: 0, moon: false, slt: true, color: false,
             lon: -80.4, tz: "America/New_York" };   // longitude (east) and zone: clock times only (December 2026)
   var autoAim = true, elFromHash = false;
 
@@ -171,6 +172,7 @@
     if (q.gt === "20" || q.gt === "0") S.glintTilt = Number(q.gt);
     // the Moon is off unless a link turns it on (December 2026)
     if (q.mo === "1") S.moon = true;
+    if (q.cl === "1") S.color = true;          // satellites in their groups' colors
     // the default place has a longitude and zone since December 21, 2026; links made before carry
     // lat= but no lon= and open in sun time, as made
     if ((v = num("lon", -180, 180)) !== null) S.lon = Math.round(v * 10) / 10;
@@ -190,7 +192,7 @@
         "&b=" + S.bortle + "&n=" + S.n + "&sp=" + S.spread + "&az=" + Math.round(S.az) +
         "&el=" + Math.round(S.el) + "&fov=" + Math.round(S.fov) +
         "&g=" + S.glint + (S.glint >= 0 ? "&gw=" + S.glintLobe + "&gt=" + S.glintTilt : "") +
-        (S.moon ? "&mo=1" : "") + "&st=" + (S.slt ? 1 : 0) +
+        (S.moon ? "&mo=1" : "") + (S.color ? "&cl=1" : "") + "&st=" + (S.slt ? 1 : 0) +
         (S.lon !== null ? "&lon=" + S.lon : "") + (S.tz ? "&tz=" + encodeURIComponent(S.tz) : "");
       history.replaceState(null, "", "#" + s);
     }, 300);
@@ -487,6 +489,22 @@
     "  o = vec4(uDirect > 0.5 ? tone(v) : v, 1.0);",
     "}"].join("\n");
 
+  // "Color by group": the table's and charts' colors (index.html, :root) as light. More saturated than on
+  // the page, since the tone curve pales them, and scaled to the luminance of the white they replace, so a
+  // satellite is as bright in color as without.
+  var GROUP_RGB = (function () {
+    var hex = { sl: "8fd19e", ctc: "d9a0e0", mini: "7ab8ff", boley: "ff9a3c" }, out = {};
+    function lum(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+    Object.keys(hex).forEach(function (m) {
+      var c = [0, 2, 4].map(function (i) { return parseInt(hex[m].substr(i, 2), 16) / 255; });
+      var top = Math.max(c[0], c[1], c[2]);
+      c = c.map(function (x) { return Math.pow(x / top, 2.2 * 2.2); });
+      var k = lum([0.95, 0.97, 1.0]) / lum(c);
+      out[m] = c.map(function (x) { return x * k; });
+    });
+    return out;
+  })();
+
   var VS_PTS = "#version 300 es\nprecision highp float;\n" + GLSL_COMMON + "\n" + [
     "layout(location=0) in vec3 aDir0; layout(location=1) in float aMag; layout(location=2) in vec3 aCol;",
     // velocity (km/s) and range (km) at the last evaluation: carried along the orbit for uDt seconds
@@ -675,7 +693,7 @@
     shown().forEach(function (m) {
       if (!nSat[m]) return;
       var hasVel = !!(R.e.vel && R.e.vel[m]);
-      pts(bufSat[m], nSat[m], SIGMA_SAT, null, [0.95, 0.97, 1.0], hasVel ? bufVel[m] : null, evalLag());
+      pts(bufSat[m], nSat[m], SIGMA_SAT, null, S.color ? GROUP_RGB[m] : [0.95, 0.97, 1.0], hasVel ? bufVel[m] : null, evalLag());
     });
     gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
     gl.disableVertexAttribArray(3);
@@ -948,7 +966,6 @@
     seenAsync();
     // a satellite is in sight for a minute or two, so far more are seen in a sitting than at once
     var sn = seen.n === null ? null : Math.max(seen.n, nl);
-    put("slSeen", "textContent", sn === null ? "" : about(sn) + " in " + P.SEEN_MIN + " minutes of watching the whole sky");
     // the sentence above the sky: today and Starmind in the same units, for the time they were counted at
     var hl = "", moTxt = "";
     if (seen.n !== null && seen.sm) {
@@ -976,6 +993,10 @@
     put("bCtc", "textContent", night ? fmt(b7.ctc || 0) : "–");
     put("bBoley", "textContent", night ? fmt(b7.boley) : "–");
     put("bMini", "textContent", night ? fmt(b7.mini) : "–");
+    // phones: the column is folded under "More about these numbers"
+    put("b7Phone", "innerHTML", !night ? "" : "Over the IAU limit now: <span class='c-sl'>" + fmt(b7.sl || 0) + " Starlink</span>, <span class='c-ctc'>" +
+      fmt(b7.ctc || 0) + " CTC</span>, <span class='c-mini'>" + fmt(b7.mini) + " Starmind optimistic</span>, <span class='c-boley'>" +
+      fmt(b7.boley) + " with no mitigation</span>.");
     ["sl", "ctc", "boley", "mini"].forEach(function (m) {
       var id = { sl: "rowSl", ctc: "rowCtc", boley: "rowBoley", mini: "rowMini" }[m];
       $(id).className = "c-" + m + (isShown(m) ? " sel" : "");
@@ -998,7 +1019,7 @@
     $("viewNote").style.display = odd ? "" : "none";
     var ratio = $("ratio"), txt;
     var gv = R.e.glint && S.show.sm ? R.e.glint.visible : 0;
-    var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints) are bright enough." : "";
+    var flashTxt = gv >= 0.5 ? " Only flashes from the arrays (" + fmt(gv) + ", see Glints under More settings) are bright enough." : "";
     if (!keys.length) txt = "No satellites are chosen to be shown (the checkboxes in the table).";
     else if (nSel < 0.5 && nLoc >= 0.5 && gv < 0.5) txt = fmt(nLoc) + " satellite" + (Math.round(nLoc) === 1 ? " shows" : "s show") +
       " in the darker parts of the sky, though none passes the whole-sky test.";
@@ -1047,19 +1068,21 @@
     // what is on the sky, on the sky itself, so a screen recording or screenshot says what it shows
     var inView = { boley: vb, mini: vm, ctc: vc, sl: vl }, nv = 0, what = [];
     keys.forEach(function (m) { nv += inView[m]; });
-    if (S.show.sm) what.push("Starmind, " + (S.model === "boley" ? "no mitigation" :
-      "optimistic mitigation as " + EMP_NAME[S.emp]));
-    if (S.show.ctc) what.push("China's CTC filings as " + CTC_NAME[S.ctc]);
-    if (S.show.sl) what.push("today's Starlink");
+    // in color mode the names carry their colors: the caption is the key
+    function key(m, txt) { return S.color ? "<span class='c-" + m + "'>" + txt + "</span>" : txt; }
+    if (S.show.sm) what.push(key(S.model, "Starmind, " + (S.model === "boley" ? "no mitigation" :
+      "optimistic mitigation as " + EMP_NAME[S.emp])));
+    if (S.show.ctc) what.push(key("ctc", "China's CTC filings as " + CTC_NAME[S.ctc]));
+    if (S.show.sl) what.push(key("sl", "today's Starlink"));
     var col = keys.length === 1 ? "var(--" + keys[0] + ")" : "var(--text, #e8eef8)";
     put("chipView", "innerHTML", "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " +
       fmt(vs) + " stars<br><span style='color:var(--dim)'>in this view &middot; " +
       (what.length ? what.join("<br>+ ") : "no satellites shown") + "</span>");
     // the phone's one caption: the same facts, shorter
     var shortWhat = [];
-    if (S.show.sm) shortWhat.push("Starmind " + (S.model === "boley" ? "no mitigation" : "optimistic (" + EMP_SHORT[S.emp] + ")"));
-    if (S.show.ctc) shortWhat.push("CTC (" + CTC_NAME[S.ctc] + ")");
-    if (S.show.sl) shortWhat.push("Starlink");
+    if (S.show.sm) shortWhat.push(key(S.model, "Starmind " + (S.model === "boley" ? "no mitigation" : "optimistic (" + EMP_SHORT[S.emp] + ")")));
+    if (S.show.ctc) shortWhat.push(key("ctc", "CTC (" + CTC_NAME[S.ctc] + ")"));
+    if (S.show.sl) shortWhat.push(key("sl", "Starlink"));
     PHONE.view = "<span style='color:" + col + "'>" + fmt(nv) + " satellites</span> &middot; " + fmt(vs) +
       " stars in view<br><span style='color:var(--dim)'>" + (shortWhat.length ? shortWhat.join(" + ") : "no satellites shown") + "</span>";
     phoneChip();
@@ -1763,9 +1786,18 @@
       setMoon(this.checked); startCurve(); physicsChanged(false);
     });
     $("sltOn").checked = S.slt;
-    $("sltLab").addEventListener("click", function (e) { e.stopPropagation(); });   // not the row's toggle
     $("sltOn").addEventListener("change", function () {
       S.slt = this.checked; writeHash(); startCurve(); physicsChanged(false);
+    });
+    function setColor(on) {
+      S.color = on;
+      $("btnColor").innerHTML = "<span class='long'>" + (on ? "Natural color" : "Color by group") +
+        "</span><span class='short'>Color: " + (on ? "on" : "off") + "</span>";
+      $("btnColor").setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    setColor(S.color);
+    $("btnColor").addEventListener("click", function () {
+      setColor(!S.color); dirty = true; if (R) updatePanels(); writeHash();
     });
     $("btnMoon").addEventListener("click", function () {
       setMoon(!S.moon); startCurve(); physicsChanged(false);
@@ -1807,6 +1839,20 @@
     }
     $("btnPlay").addEventListener("click", togglePlay);
     $("btnPlaySky").addEventListener("click", togglePlay);
+    // the notes at the foot of the page: folded on phones (index.html), opened by their button, by a
+    // link to one of them, or by arriving at one (#notesIau)
+    function openNotes(on) {
+      $("notes").classList.toggle("open", on); $("notesBtn").setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    $("notesBtn").addEventListener("click", function () { openNotes(!$("notes").classList.contains("open")); });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href^='#notes']");
+      if (a) openNotes(true);
+    });
+    if (/^#notes/.test(HASH0)) {
+      openNotes(true);
+      var nt = document.getElementById(HASH0.slice(1)); if (nt) nt.scrollIntoView();
+    }
     // the notes under the counts table, folded away until asked for
     $("numMore").addEventListener("click", function () {
       var open = $("numNotes").hidden;
@@ -2031,8 +2077,31 @@
 
     // drag, wheel and pinch on the sky
     var wrap = $("skywrap"), ptrs = {}, pinch0 = null;
+    // When the page itself is zoomed in (a pinch that began outside the sky, a double tap, or iOS zooming
+    // to a menu), the sky can fill the screen; if it kept every touch, nothing would be left to pinch the
+    // page back out with. So then the touches are the browser's: .pagezoom gives them back (touch-action),
+    // and the sky ignores them until the page is at its own size again.
+    var vv = window.visualViewport;
+    function pageZoomed() { return !!vv && vv.scale > 1.02; }
+    function onPageZoom() {
+      var z = pageZoomed();
+      if (wrap.classList.contains("pagezoom") === z) return;
+      wrap.classList.toggle("pagezoom", z);
+      ptrs = {}; pinch0 = null; wrap.classList.remove("dragging");
+    }
+    if (vv) { vv.addEventListener("resize", onPageZoom); onPageZoom(); }
+    // the sky zoomed in: a button back to the opening width
+    function fovSync() {
+      $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
+      $("btnWide").style.display = S.fov < 60 ? "" : "none";
+    }
+    fovSync();
+    $("fov").addEventListener("input", fovSync);
+    $("btnWide").addEventListener("click", function () { S.fov = 90; fovSync(); viewChanged(); });
     wrap.addEventListener("pointerdown", function (e) {
       if (e.target.closest && e.target.closest("button, #skyButtons")) return;
+      if (pageZoomed()) return;
+      if (e.isPrimary) ptrs = {};            // a first finger: forget any whose lifting was missed
       wrap.setPointerCapture(e.pointerId); ptrs[e.pointerId] = [e.clientX, e.clientY];
       wrap.classList.add("dragging");
       var ids = Object.keys(ptrs);
@@ -2050,7 +2119,7 @@
       if (ids.length === 2 && pinch0) {
         var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         S.fov = clamp(pinch0.fov * pinch0.d / Math.max(d, 1), 20, 120);
-        $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
+        fovSync();
       } else if (ids.length === 1 && PT.on) {
         PT.user = mod(PT.user - dx * S.fov / rect.width + 180, 360) - 180;
         if (PT.tgt) PT.tgt = pointBasis(PT.raw);
@@ -2071,7 +2140,7 @@
     wrap.addEventListener("wheel", function (e) {
       e.preventDefault();
       S.fov = clamp(S.fov * Math.exp(e.deltaY * 0.0012), 20, 120);
-      $("fov").value = S.fov; $("fovOut").textContent = Math.round(S.fov) + "°";
+      fovSync();
       viewChanged();
     }, { passive: false });
 
