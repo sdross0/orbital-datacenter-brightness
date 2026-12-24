@@ -37,7 +37,7 @@
     main > section, main > aside { display: contents; }
     #skywrap { order: 1; } #boxWhen { order: 2; border-top: 0; padding-top: 10px; } #boxNums { order: 3; border-top: 1px solid var(--rule); padding-top: 12px; }
     #curveBox { order: 4; border-top: 1px solid var(--rule); } #yearBox { order: 5; } #boxWhere { order: 6; }
-    #boxModel { order: 7; } #boxGlint { order: 8; } #boxMore { order: 9; }
+    #boxModel { order: 7; } #boxMore { order: 9; }
   }
 
   /* ---------- the sky */
@@ -52,6 +52,11 @@
   /* the header sentence in full on wide screens; on phones folded after the count */
   #introBtn, .introDot { display: none; }
   #sky, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* the page itself is zoomed in: touches on the sky pan and pinch the page (app.js, onPageZoom) */
+  #skywrap.pagezoom { touch-action: auto; }
+  /* no zoom on a double tap, only on a pinch */
+  body { touch-action: manipulation; }
+  #btnWide { position: absolute; right: 10px; bottom: 56px; }
   #overlay { pointer-events: none; }
   .chip { position: absolute; padding: 2px 4px; font-size: .82rem; color: var(--text); pointer-events: none;
     font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 10px rgba(0,0,0,.8); }
@@ -82,8 +87,11 @@
       background: rgba(5, 8, 14, .5); border-radius: 4px; padding: 3px 6px; }
     #skywrap { overflow: visible; margin-bottom: 42px; }
     #sky, #overlay { border-radius: 6px; }
-    #skyButtons { bottom: -38px; left: 0; right: 0; flex-wrap: nowrap; }
+    #skyButtons { bottom: -38px; left: 0; right: 0; flex-wrap: nowrap; gap: 4px; }
+    body #skyButtons button { padding: 4px 5px; }
     #skywrap:fullscreen #skyButtons { bottom: 10px; left: 10px; right: 10px; }
+    /* six buttons on the narrowest phones */
+    @media (max-width: 360px) { body #skyButtons { gap: 3px; } body #skyButtons button { font-size: .68rem; padding: 4px 3px; } }
     /* the panel's Play is just below the sky: the sky's own only in fullscreen */
     #btnPlaySky { display: none; } #skywrap:fullscreen #btnPlaySky, #skywrap.pfull #btnPlaySky { display: inline-block; }
     #skywrap.pfull #skyButtons { bottom: 10px; left: 10px; right: 10px; }
@@ -94,7 +102,6 @@
     body table.num .rk { width: 13px; height: 13px; margin-right: 5px; }
     body table.num td:first-child > .small, body table.num td:first-child > label.sub { margin-left: 18px; }
     body table.num td { padding-left: 6px; } body table.num td:first-child { padding-left: 0; }
-    body table.num tr.seen td:first-child { padding-left: 18px; }
     #skyButtons .long { display: none; } #skyButtons .short { display: inline; }
   }
   #pointMsg { display: none; top: 30%; left: 50%; transform: translateX(-50%); max-width: 80%; text-align: center;
@@ -103,8 +110,15 @@
     background: rgba(5, 8, 14, .6); font-size: .8rem; }
   #skywrap.pointing #btnAim, #skywrap.pointing #btnAntiSky, #skywrap.pointing #chipCursor { display: none !important; }
   #btnPoint[aria-pressed="true"] { border-color: #9cc2ff; color: #d6e6ff; }
+  #btnColor[aria-pressed="true"] { border-color: #9cc2ff; color: #d6e6ff; }
   #btnMoon[aria-pressed="true"] { border-color: #e9dfb8; color: #f3ecd2; }
-  #headline { margin: 0 0 8px; font-size: 1rem; line-height: 1.4; min-height: 1.4em; transition: opacity .2s; }
+  /* two lines kept from the start, so the sky does not drop when the sentence arrives; while it is
+     being counted, two bars of the sentence's size */
+  #headline { margin: 0 0 8px; font-size: 1rem; line-height: 1.4; min-height: 2.8em; transition: opacity .2s; }
+  #headline:empty::before, #headline:empty::after { content: ""; display: block; height: .8em; margin: .3em 0 .6em;
+    border-radius: 4px; background: #1a2130; width: 96%; }
+  #headline:empty::after { width: 58%; margin-bottom: 0; }
+  #notesBtn { display: none; }
   #headline.stale { opacity: .55; }
   #headline b { font-weight: 600; font-variant-numeric: tabular-nums; }
   #headline .c-sl { color: var(--sl); } #headline .c-mini { color: var(--mini); } #headline .c-boley { color: var(--boley); }
@@ -113,8 +127,18 @@
     text-decoration: underline; cursor: pointer; text-shadow: inherit; }
   /* phones: the caption on the sky already says the Moon is left out */
   #headline .short { display: none; }
-  @media (max-width: 640px) { #headline { font-size: .86rem; line-height: 1.35; } #headline .moonOff, #headline .long { display: none; }
-    #headline .short { display: inline; } }
+  @media (max-width: 640px) { #headline { font-size: .86rem; line-height: 1.35; min-height: 2.7em; } #headline .moonOff, #headline .long { display: none; }
+    #headline .short { display: inline; }
+    /* the IAU column: under "More about these numbers" (#b7Phone) */
+    table.num th:nth-child(4), table.num td.b7 { display: none; }
+    /* links that jump (peaks, solstices, the year's extremes): buttons a thumb can hit */
+    body .links button { border: 1px solid #2a3549; border-radius: 6px; padding: 7px 9px; min-height: 36px; margin: 0 5px 6px 0; background: #0f1420; }
+    button.more { padding: 8px 0; margin: 0; }
+    /* the notes: folded until asked for, or until a link to one of them is followed */
+    #notesBtn { display: inline-block; font-size: .95rem; }
+    #notes:not(.open) > :not(#notesBtn) { display: none; }
+    #timeReadout { min-height: 2.9em; } }
+  @media (min-width: 641px) { #b7Phone { display: none; } }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
     border-radius: 6px; color: var(--text); display: none; pointer-events: none; }
@@ -170,18 +194,24 @@
   table.num td:first-child { text-align: left; font-size: .86rem; }
   table.num tr.sel td { font-size: 1.28rem; font-weight: 600; }
   table.num td:first-child { white-space: nowrap; }
+  /* room for the numbers before they arrive, so the names beside them do not re-wrap */
+  table.num td:nth-child(2), table.num td:nth-child(3) { min-width: 4.5rem; } table.num td.b7 { min-width: 3.3rem; }
+  table.num th:nth-child(4) { white-space: nowrap; }
+  #boxMore select { max-width: 100%; }
   table.num tr.sel td:first-child { font-size: .86rem; font-weight: 600; }
+  /* iOS zooms the page in to any field with smaller type when it is tapped, and leaves it zoomed */
+  @media (pointer: coarse) { body input, body select { font-size: 16px !important; max-width: 100%; }
+    #boxWhere #place { flex: 1 1 0; min-width: 0; } #boxWhen #date { flex: 1 1 0; min-width: 0; } }
   .c-boley { color: var(--boley); } .c-mini { color: var(--mini); } .c-sl { color: var(--sl); } .c-ctc { color: var(--ctc); } .c-star { color: var(--star); }
   #rowBoley, #rowMini, #rowSl, #rowCtc { cursor: pointer; }
   #rowBoley:not(.sel):hover td:first-child, #rowMini:not(.sel):hover td:first-child,
   #rowSl:not(.sel):hover td:first-child, #rowCtc:not(.sel):hover td:first-child { text-decoration: underline; }
   #rowBoley:focus-visible, #rowMini:focus-visible, #rowSl:focus-visible, #rowCtc:focus-visible { outline: 1px dotted var(--dim); }
   table.num thead th { vertical-align: bottom; padding-left: 8px; }
-  table.num tr.seen td { white-space: normal; padding: 0 0 6px 22px; font-size: .8rem; color: var(--sl); }
   table.num td:first-child .small { white-space: normal; display: inline-block; line-height: 1.25; }
   table.num td.b7, table.num tr.sel td.b7 { font-size: .82rem; font-weight: 400; opacity: .85; }
   table.num tbody tr:first-child td { padding-top: 5px; }
-  #ratio { margin: 8px 0 0; font-size: .95rem; }
+  #ratio { margin: 8px 0 0; font-size: .95rem; min-height: 2.9em; }
   #curve { width: 100%; height: 150px; display: block; cursor: crosshair; }
   #curveBox { border-top: 0; padding-top: 10px; }
   #year { width: 100%; height: 150px; display: block; cursor: pointer; }
@@ -227,10 +257,12 @@
       <div id="msg"></div>
       <div class="chip" id="pointMsg"></div>
       <div class="chip" id="pointDay"></div>
+      <button id="btnWide" title="Back to a 90 degree view" style="display:none">Zoom out</button>
       <div id="skyButtons">
         <button id="btnPlaySky" title="Play or pause the motion of the sky" style="min-width:4.2rem">Play</button>
         <button id="btnAntiSky" title="Turn to where glints flash: low in the sky opposite the Sun" style="display:none"><span class="long">Look opposite the Sun</span><span class="short">Opposite the Sun</span></button>
         <button id="btnMoon" title="Show the Moon where it is at this moment, and the light it adds to the sky" aria-pressed="false"><span class="long">Show the Moon</span><span class="short">Moon: off</span></button>
+        <button id="btnColor" title="Tint each satellite by its group, in the colors of the table: Starlink green, CTC magenta, Starmind blue (optimistic) or orange (no mitigation). Stars keep their own colors" aria-pressed="false"><span class="long">Color by group</span><span class="short">Color: off</span></button>
         <button id="btnAim" title="Turn to the fullest part of the sky at this moment"><span class="long">Aim at densest sky</span><span class="short">Densest sky</span></button>
         <button id="btnPoint" title="The view follows your phone: hold it up to the sky" aria-pressed="false" style="display:none">Point at the sky</button>
         <button id="btnFull" title="Fullscreen">Fullscreen</button>
@@ -267,11 +299,10 @@
       <table class="num">
         <thead><tr><th></th><th>whole sky</th><th>in this view</th><th title="Brighter than the IAU's recommended limit for astronomical research: magnitude 7.0 for satellites up to 550 km, fainter with altitude above that. Sunlit and above the horizon, whatever the sky's brightness">over the<br>IAU limit</th></tr></thead>
         <tbody>
-          <tr id="rowSl" class="c-sl"><td><input type="checkbox" class="rk" id="show_sl" tabindex="-1" aria-hidden="true">Today's Starlink<br><span class="small" id="slTag" style="font-weight:400"></span><label class="small sub" id="sltLab"><input type="checkbox" id="sltOn"> by satellite type</label></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
-          <tr class="seen"><td colspan="4" class="small" id="slSeen" title="Different Starlinks that are visible at some moment of the next 10 minutes. Each is in sight for only a minute or two"></td></tr>
-          <tr id="rowCtc" class="c-ctc"><td><input type="checkbox" class="rk" id="show_ctc" tabindex="-1" aria-hidden="true">China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400"></span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
-          <tr id="rowMini" class="c-mini"><td><input type="checkbox" class="rk" id="show_mini" tabindex="-1" aria-hidden="true">Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400"></span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
-          <tr id="rowBoley" class="c-boley"><td><input type="checkbox" class="rk" id="show_boley" tabindex="-1" aria-hidden="true">Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400"></span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
+          <tr id="rowSl" class="c-sl"><td><input type="checkbox" class="rk" id="show_sl" tabindex="-1" aria-hidden="true">Today's Starlink<br><span class="small" id="slTag" style="font-weight:400">measured (2023, 2025)</span></td><td id="nSl"></td><td id="vSl"></td><td class="b7" id="bSl"></td></tr>
+          <tr id="rowCtc" class="c-ctc"><td><input type="checkbox" class="rk" id="show_ctc" tabindex="-1" aria-hidden="true">China's CTC filings<br><span class="small" id="ctcTag" style="font-weight:400">measured: Qianfan (2025)</span></td><td id="nCtc"></td><td id="vCtc"></td><td class="b7" id="bCtc"></td></tr>
+          <tr id="rowMini" class="c-mini"><td><input type="checkbox" class="rk" id="show_mini" tabindex="-1" aria-hidden="true">Starmind, optimistic<br><span class="small" id="empTag" style="font-weight:400">measured: Starlink V3 (2026), scaled up</span></td><td id="nMini"></td><td id="vMini"></td><td class="b7" id="bMini"></td></tr>
+          <tr id="rowBoley" class="c-boley"><td><input type="checkbox" class="rk" id="show_boley" tabindex="-1" aria-hidden="true">Starmind, no mitigation<br><span class="small" id="boleyTag" style="font-weight:400">model: Lambertian sphere (Boley 2026)</span></td><td id="nBoley"></td><td id="vBoley"></td><td class="b7" id="bBoley"></td></tr>
           <tr class="c-star"><td><span class="rk"></span>Stars</td><td id="nStars"></td><td id="vStars"></td><td class="b7"></td></tr>
         </tbody>
       </table>
@@ -279,9 +310,10 @@
       <p id="ratio"></p>
       <button class="more" id="numMore" aria-expanded="false" aria-controls="numNotes">More about these numbers</button>
       <div id="numNotes" hidden>
-      <div class="small" style="margin-bottom:6px">The checkboxes choose what is drawn on the sky. Starmind is drawn one case at a time; which one shows first is chosen at random on each visit, so neither is presented as the expected outcome.</div>
+      <div class="small" style="margin-bottom:6px">The checkboxes choose what is drawn on the sky. Starmind is drawn one case at a time, the optimistic one unless you or a link choose the other. Neither is the expected outcome.</div>
       <div class="small" id="split" style="display:none"></div>
       <div class="small" id="empOut" style="display:none;margin-top:6px"></div>
+      <div class="small" id="b7Phone" style="margin-top:6px"></div>
       <div class="small" id="b7Note" style="margin-top:6px">Over the IAU limit: brighter than the IAU&rsquo;s recommended limit for astronomical research, magnitude 7.0 up to 550&nbsp;km and fainter with altitude (7.65 at 1,002&nbsp;km). Counted above the horizon whatever the sky&rsquo;s brightness, since a telescope records them all (<a href="#notesIau">notes</a>).</div>
       <div class="small" id="sunInfo" style="margin-top:8px"></div>
       </div>
@@ -325,8 +357,7 @@
           aria-label="Longitude in degrees, negative for west. Optional: it sets clock times only.">
         <span class="small" id="lonEW">&deg; E</span>
       </div>
-      <div class="small" style="margin-top:6px">A place sets latitude and light pollution. Longitude is optional and
-        only gives clock times: the sky depends on latitude and sun time (see the notes).</div>
+      <div class="small" style="margin-top:6px">Longitude only sets clock times (<a href="#notesLat">notes</a>).</div>
     </div>
     <div class="box" id="boxWhen">
       <div class="lab">When</div>
@@ -359,59 +390,25 @@
       </div>
     </div>
     <div class="box" id="boxModel">
-      <div class="lab">Starmind, optimistic</div>
-      <div class="small">Scales the measured brightness of</div>
+      <div class="lab">Starmind, optimistic: scaled from</div>
       <div class="seg" id="empSeg" style="margin-top:4px" aria-label="Measured Starlink brightness the optimistic case is scaled from">
         <button data-emp="mini23">Gen2 Mini (2023)</button>
         <button data-emp="v3">Starlink V3 (2026)</button>
       </div>
-      <div class="small" style="margin-top:4px">V3 is the default, since SpaceX has said AI1 uses scaled-up V3 solar technology; links made before December 12, 2026 open with Gen2 Mini, as published. Each is scaled to AI1&rsquo;s 1,000&nbsp;m&sup2;; neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
-      <div class="lab" style="margin-top:12px">CTC brightness</div>
-      <div class="small">China&rsquo;s filings are drawn as bright as the Chinese satellites measured so far</div>
+      <div class="small" style="margin-top:4px">Neither is a prediction of AI1&rsquo;s brightness (<a href="#notesEmp">notes</a>).</div>
+      <div class="lab" style="margin-top:12px">China&rsquo;s CTC filings: drawn as bright as</div>
       <div class="seg" id="ctcSeg" style="margin-top:4px" aria-label="Measured Chinese satellites the CTC filings are drawn as">
         <button data-ctc="q">Qianfan (2025)</button>
         <button data-ctc="g">Guowang (2025)</button>
       </div>
-      <div class="small" style="margin-top:4px">Both measured while raising their orbits; nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
+      <div class="small" style="margin-top:4px">Nothing is known of the CTC satellites themselves (<a href="#notesCtc">notes</a>).</div>
       <div class="lab" style="margin-top:12px">Light pollution <span class="small" id="bortleName"></span></div>
       <input type="range" id="bortle" min="1" max="8" step="1" aria-label="Bortle class">
       <div class="small" style="margin-top:2px">Not sure? Look up your sky&rsquo;s class on <a href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener noreferrer">lightpollutionmap.info</a>.</div>
       <div class="lab" style="margin-top:12px">Moon</div>
       <label class="small"><input type="checkbox" id="moonOn"> Show the Moon and its light on the sky</label>
       <div class="small" id="moonInfo" style="margin-top:2px"></div>
-      <div class="small" style="margin-top:4px">Off unless chosen: the published numbers are for a sky with no Moon
-        up. On, the Moon is where it is for this date and time and brightens the sky as measured, so fewer
-        faint satellites and stars show (<a href="#notesMoon">notes</a>).</div>
-    </div>
-    <div class="box" id="boxGlint">
-      <div class="lab">Glints from the solar arrays <span class="small">(trial)</span></div>
-      <div class="row">
-        <label class="small" for="glint">Pointing error</label>
-        <select id="glint">
-          <option value="-1">Off</option>
-          <option value="0">None: arrays exactly on the Sun</option>
-          <option value="0.5">0.5&deg;</option><option value="1" selected>1&deg;</option>
-          <option value="2">2&deg;</option><option value="5">5&deg;</option>
-        </select>
-      </div>
-      <div class="row" id="glintRow2">
-        <label class="small" for="glintLobe">Panels</label>
-        <select id="glintLobe">
-          <option value="0">optically flat</option>
-          <option value="1" selected>slightly wavy (1&deg;)</option>
-        </select>
-        <button id="btnAnti">Look opposite the Sun</button>
-      </div>
-      <div class="row" id="glintRow3">
-        <label class="small" for="glintTilt">Arrays aimed</label>
-        <select id="glintTilt" style="max-width:100%">
-          <option value="0" selected>at the Sun</option>
-          <option value="20">20&deg; toward the ground (Jangid 2026)</option>
-        </select>
-      </div>
-      <div class="small" id="glintInfo" style="margin-top:6px"></div>
-      <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed off the Sun, by error or on purpose.
-        Watch in real time, looking opposite the Sun, near sunset or sunrise. How it works: the notes.</p>
+      <div class="small" style="margin-top:4px">Off unless chosen, as in the published numbers (<a href="#notesMoon">notes</a>).</div>
     </div>
     <div class="box" id="boxMore">
       <details>
@@ -440,16 +437,48 @@
         <div class="row">
           <label class="small"><input type="checkbox" id="grid"> Altitude circles and compass lines</label>
         </div>
-        <p class="small" style="margin:8px 0 0">Below 1,000,000 the satellites are the sun-synchronous ring
-          alone, thinned evenly. The plane spread is the one number here that is not from SpaceX's filing, and it
-          applies to the ring only. It barely moves the no-mitigation count and moves the optimistic one by up to
-          an order of magnitude. See the notes below.</p>
+        <div class="row">
+          <label class="small" id="sltLab"><input type="checkbox" id="sltOn"> Today&rsquo;s Starlink by satellite type</label>
+        </div>
+        <p class="small" style="margin:8px 0 0">Below 1,000,000 the satellites are the ring alone. The plane spread is
+          not from SpaceX&rsquo;s filing (<a href="#notesSpread">notes</a>).</p>
+        <div id="boxGlint">
+      <div class="lab" style="margin-top:14px">Glints from the solar arrays <span class="small">(trial)</span></div>
+      <div class="row">
+        <label class="small" for="glint">Pointing error</label>
+        <select id="glint">
+          <option value="-1">Off</option>
+          <option value="0">None: arrays exactly on the Sun</option>
+          <option value="0.5">0.5&deg;</option><option value="1" selected>1&deg;</option>
+          <option value="2">2&deg;</option><option value="5">5&deg;</option>
+        </select>
+      </div>
+      <div class="row" id="glintRow2">
+        <label class="small" for="glintLobe">Panels</label>
+        <select id="glintLobe">
+          <option value="0">optically flat</option>
+          <option value="1" selected>slightly wavy (1&deg;)</option>
+        </select>
+        <button id="btnAnti">Look opposite the Sun</button>
+      </div>
+      <div class="row" id="glintRow3">
+        <label class="small" for="glintTilt">Arrays aimed</label>
+        <select id="glintTilt" style="max-width:100%">
+          <option value="0" selected>at the Sun</option>
+          <option value="20">20&deg; toward the ground (Jangid 2026)</option>
+        </select>
+      </div>
+      <div class="small" id="glintInfo" style="margin-top:6px"></div>
+      <p class="small" style="margin:8px 0 0">Mirror flashes from arrays pointed off the Sun. Watch in real time,
+        opposite the Sun, near sunset or sunrise (<a href="#notesGlint">notes</a>).</p>
+        </div>
       </details>
     </div>
   </aside>
 </main>
 
 <section id="notes">
+  <button class="more" id="notesBtn" aria-expanded="false">Notes and sources</button>
   <h2>What this is</h2>
   <div class="cols">
   <p><b>Orbits.</b> Table 1 of SpaceX's 29 May 2026 supplement to the FCC (ICFS File No.
@@ -507,11 +536,11 @@
   fit used here (Mallama &amp; Cole 2025, <a href="https://arxiv.org/abs/2507.00107">arXiv:2507.00107</a>),
   so the count may still be low.</p>
   <p id="notesSeen"><b>In 10 minutes.</b> The table counts satellites at one moment, but each Starlink is bright
-  enough to see for only a minute or two, so far more are seen in a sitting than at once. The line under the
-  Starlink row counts the different ones that are visible at some point in the 10 minutes from the time shown,
+  enough to see for only a minute or two, so far more are seen in a sitting than at once. The sentence above
+  the sky counts the different ones that are visible at some point in the 10 minutes from the time shown,
   with the sky darkening and the Moon moving as they would. There is no standard watching time; 10 minutes is
   about what eyes need to begin adapting to the dark, and long enough for several rounds of satellites. It covers
-  the whole sky, and nobody watches all of it at once, so expect to notice fewer. The sentence above the sky
+  the whole sky, and nobody watches all of it at once, so expect to notice fewer. It
   gives the same count for Starmind in both cases, so today and the filing are compared in the same units.
   Starmind's satellites are higher and stay in sight longer, so their 10-minute count is only 2 to 10 times
   the count at one moment, where Starlink's is 6 to 10 times. It is counted on a sample of about 100,000 of
@@ -550,14 +579,23 @@
   expected brightness for these spacecraft, and one published magnitude and phase function would
   collapse the range. The IAU's recommendations to operators ask for just that: a public model of a
   satellite's brightness, built on its materials' measured reflectance and validated against observations
-  from the ground. Which model the page shows first is chosen at random on each visit, so that
-  neither is presented as the expected outcome; the table always gives both. For the same reason the
-  charts offer their lows as well as their peaks.</p>
+  from the ground. The page draws the optimistic one first (until 24 December 2026 it
+  chose at random on each visit). That is not a forecast: the sentence above the sky, the table and the charts
+  always give both, and the charts offer their lows as well as their peaks.</p>
+  <p id="notesColor"><b>Color by group.</b> To the eye these satellites are near white, and that is how they are drawn.
+  The button on the sky tints them by group instead, in the colors of the table and charts, with the caption on
+  the sky as the key; stars keep their own colors. Only the hue changes: each satellite is nearly as bright as in
+  white (within 10% on the screen), and no count depends on it. The brightest ones still look white in the middle, with the color
+  around them.</p>
   <p><b>Sky brightness</b> follows the Sun through twilight, calibrated to measurement at the zenith and
   modeled in shape across the rest of the sky, with artificial skyglow added from the light pollution
   setting. A satellite or star is drawn only if it is bright enough to see against the sky at its own
   position, so the picture and the in-view counts agree. The whole-sky counts use the limit at the
   zenith, the convention the published tables use. The Moon is not modeled.</p>
+  <p id="notesSpread"><b>Fewer satellites, and the plane spread</b> (More settings). Below 1,000,000 the satellites
+  are the sun-synchronous ring alone, thinned evenly. The plane spread is the one number here that is not from
+  SpaceX's filing, and it applies to the ring only. It barely moves the no-mitigation count and moves the
+  optimistic one by up to an order of magnitude.</p>
   <p><b>Stars</b> are real: 8,912 stars brighter than magnitude 6.5 from the HYG catalog, in their correct
   positions for the date.</p>
   <p><b>Season matters more than you would guess</b>, especially for the optimistic model. Near a
@@ -577,7 +615,7 @@
   the clock and holds the orbits, because at that speed each satellite would lap the sky every few
   seconds and all you would see is flicker; any one moment of it is statistically the same sky. While
   playing, the speed is shown in the corner of the sky, so a screen recording carries it.</p>
-  <p><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
+  <p id="notesLat"><b>Latitude only.</b> This constellation is fixed to the Sun, so only latitude and sun time matter, not
   longitude (the Moon is the exception: see below). A longitude, if given, turns sun time into clock time: the
   place's time zone for the presets, otherwise your browser's if it fits the longitude, otherwise whole hours from
   the longitude (&ldquo;UTC+n&rdquo;). Sunset and sunrise are for the Sun's center on a level horizon, without
@@ -615,7 +653,7 @@
   drag turns the view to line it up with a star or landmark you know. After dark it jumps to the present moment (it needs
   the longitude for that), so the stars match the real sky; in daylight it keeps the evening chosen and says so. The satellites stand for a latitude, date and sun time:
   where they are thick, how fast they move and how bright they are, not passes you can wait for overhead.</p>
-  <p><b>Glints (trial).</b> The two models treat each satellite as a dull average. A flat solar array is also a
+  <p id="notesGlint"><b>Glints (trial).</b> The two models treat each satellite as a dull average. A flat solar array is also a
   mirror. Facing the Sun exactly, it sends sunlight straight back toward the Sun, where no one on the night side
   can see it. A small pointing error lets the reflection land on the ground as a flash a few seconds long. Each
   satellite here gets a fixed random error of the size chosen; 840 m<sup>2</sup> of array, 5% mirror reflectance.
@@ -645,9 +683,9 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-23b"></script>
-<script src="physics.js?v=2026-12-23b"></script>
-<script src="moonmap.js?v=2026-12-23b"></script>
-<script src="app.js?v=2026-12-23b"></script>
+<script src="data.js?v=2026-12-24c"></script>
+<script src="physics.js?v=2026-12-24c"></script>
+<script src="moonmap.js?v=2026-12-24c"></script>
+<script src="app.js?v=2026-12-24c"></script>
 </body>
 </html>

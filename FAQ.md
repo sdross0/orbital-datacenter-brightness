@@ -48,7 +48,7 @@ ASSUMPTIONS.md Revisions 13, 14, 16 and 19.
 ## The app says 0 Starlinks, but I went out and saw some. Why?
 
 The table counts one moment, and each Starlink is bright enough to see for only a
-minute or two. The line under the Starlink row gives the number of different ones
+minute or two. The sentence above the sky gives the number of different ones
 visible at some point in the next 10 minutes, across the whole sky. It can be
 several when the count at the moment is 0. Nobody watches the whole sky at once,
 so expect to notice fewer. It stands for a typical sky at that place, date and
