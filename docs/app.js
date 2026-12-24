@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-23a";   // also the ?v= on the scripts in index.html
+  var VERSION = "2026-12-23b";   // also the ?v= on the scripts in index.html
   var P = window.ODC;
   var DEG = Math.PI / 180;
   var POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -953,12 +953,18 @@
     var hl = "", moTxt = "";
     if (seen.n !== null && seen.sm) {
       var hw = clockTime(seen.lst, true) || sunTime(seen.lst) + " sun time";
+      // .long, and for phones .short: the time and the 1,000,000 are just above and below it there,
+      // and the two Starmind numbers carry their rows' colors
+      var bare = function (x) { return about(x).replace("about ", ""); };
       if (seen.n === 0 && seen.sm.mini === 0 && seen.sm.boley === 0)
-        hl = "In the " + P.SEEN_MIN + " minutes from " + hw + ", no Starlink or Starmind satellite is bright enough to see anywhere in the sky.";
-      else hl = "In " + P.SEEN_MIN + " minutes of watching the whole sky from " + hw + ": <b class='c-sl'>" + about(seen.n) +
+        hl = "<span class='long'>In the " + P.SEEN_MIN + " minutes from " + hw + ", no Starlink or Starmind satellite is bright enough to see anywhere in the sky.</span>" +
+          "<span class='short'>No Starlink or Starmind satellite shows in the next " + P.SEEN_MIN + " minutes.</span>";
+      else hl = "<span class='long'>In " + P.SEEN_MIN + " minutes of watching the whole sky from " + hw + ": <b class='c-sl'>" + about(seen.n) +
         "</b> of today&rsquo;s Starlinks. With " + fmt(seen.nSm) + " Starmind satellites: <b class='c-mini'>" + about(seen.sm.mini) +
         "</b> (optimistic) to <b class='c-boley'>" +
-        (seen.sm.mini >= 0.95 ? about(seen.sm.boley).replace("about ", "") : about(seen.sm.boley)) + "</b> (no mitigation).";
+        (seen.sm.mini >= 0.95 ? bare(seen.sm.boley) : about(seen.sm.boley)) + "</b> (no mitigation).</span>" +
+        "<span class='short'>In " + P.SEEN_MIN + " minutes, whole sky: <b class='c-sl'>" + about(seen.n) + "</b> Starlinks today. With Starmind: <b class='c-mini'>" +
+        bare(seen.sm.mini) + "</b> to <b class='c-boley'>" + bare(seen.sm.boley) + "</b>.</span>";
       if (R.moonOff) moTxt = " <span class='moonOff'>The Moon is up, " + Math.round(100 * R.moonOff.frac) +
         "% lit, and its light is not counted. <button class='moonAdd'>Show the Moon</button></span>";
     }

@@ -112,7 +112,9 @@
   button.moonAdd { pointer-events: auto; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: #f3ecd2;
     text-decoration: underline; cursor: pointer; text-shadow: inherit; }
   /* phones: the caption on the sky already says the Moon is left out */
-  @media (max-width: 640px) { #headline { font-size: .86rem; line-height: 1.35; } #headline .moonOff { display: none; } }
+  #headline .short { display: none; }
+  @media (max-width: 640px) { #headline { font-size: .86rem; line-height: 1.35; } #headline .moonOff, #headline .long { display: none; }
+    #headline .short { display: inline; } }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     max-width: 30rem; text-align: center; background: rgba(5, 8, 14, .78); padding: 12px 16px;
     border-radius: 6px; color: var(--text); display: none; pointer-events: none; }
@@ -643,9 +645,9 @@
 
 <!-- The ?v= on each script must change whenever the scripts do (use app.js's VERSION): browsers
      keep the scripts for ten minutes, and a new page with the old scripts breaks. -->
-<script src="data.js?v=2026-12-23a"></script>
-<script src="physics.js?v=2026-12-23a"></script>
-<script src="moonmap.js?v=2026-12-23a"></script>
-<script src="app.js?v=2026-12-23a"></script>
+<script src="data.js?v=2026-12-23b"></script>
+<script src="physics.js?v=2026-12-23b"></script>
+<script src="moonmap.js?v=2026-12-23b"></script>
+<script src="app.js?v=2026-12-23b"></script>
 </body>
 </html>
